@@ -60,7 +60,6 @@ Codes without a prefix are the names the HTML specification gives the error. Cod
 | `eof-in-tag` | An open or closing tag has no `>` before the end of the file. | `<div class="a"`, `<p>a</p` |
 | `unexpected-character-in-attribute-name` | An attribute name holds a quote or `<`, usually because an earlier value was quoted wrongly, the `=` before a value is missing, or a tag's `>` is missing before the next tag. | `<li class="a' data-x="y">`, `<button type"button">`, `<div class="a"<p>` |
 | `unexpected-character-in-unquoted-attribute-value` | An unquoted value holds a quote or `<`, so the tag takes in the markup after it. | `<li id=b<span>x</span></li>` |
-| `unexpected-solidus-in-tag` | A `/` in an open tag is not followed by `>`. The browser ignores it, and so does the parser, which reads the attributes after it. | `<img src="a" / >` |
 | `x-invalid-end-tag` | A closing tag matches no open element. The message names the element that is open there, if any. | `<p>a</p></div>` |
 | `x-unclosed-element` | An element that needs a closing tag never gets one, including a `<script>`, `<style>`, `<textarea>` or `<title>` that takes in the rest of the file. | `<div><p>a</p>` |
 | `x-misplaced-twig-tag` | `{% else %}`, `{% elseif %}` or `{% plural %}` sits where Twig rejects it: `else` outside `if`, `for` and `guard`, `elseif` outside `if`, `plural` outside `trans`, or `else` and `elseif` after an `else`. | `{% if a %}{% else %}{% elseif b %}{% endif %}` |
@@ -74,8 +73,7 @@ brackets, so a code can be switched off by name.
 ### Working with other rules
 
 - **The other `twig-html` rules never fix a tag with `eof-in-tag`,
-  `unexpected-character-in-attribute-name`, `unexpected-character-in-unquoted-attribute-value` or
-  `unexpected-solidus-in-tag`.** `quotes` and `attrs-newline` may still report it without a fix, and
+  `unexpected-character-in-attribute-name` or `unexpected-character-in-unquoted-attribute-value`.** `quotes` and `attrs-newline` may still report it without a fix, and
   `indent` and `multiline-html-element-content-newline` leave the element's content alone.
 - **A comment or raw-text element that runs to the end of the file holds the rest of the file as its
   text**, as in a browser, so the other rules leave that text alone. `indent` also leaves alone a
@@ -100,6 +98,9 @@ brackets, so a code can be switched off by name.
 | A problem whose code is switched off | You chose not to hear about it | Each code, default `true` |
 
 ### Not checked at all
+
+- **A `/` in an open tag that is not followed by `>`,** such as `<img src="a" / alt="b">`. A browser
+  ignores it, and so does the parser, which reads the attributes after it, so nothing is misread.
 
 - **Unknown Twig tags, filters, functions and tests.** Which ones exist depends on the extensions the
   site loads, such as Drupal's modules, so they cannot be known from the template.
@@ -137,7 +138,6 @@ brackets, so a code can be switched off by name.
 | `eof-in-tag` | `true` | Report tags with no `>` before the end of the file. |
 | `unexpected-character-in-attribute-name` | `true` | Report attribute names that hold a quote or `<`. |
 | `unexpected-character-in-unquoted-attribute-value` | `true` | Report unquoted values that hold a quote or `<`. |
-| `unexpected-solidus-in-tag` | `true` | Report a `/` in an open tag that is not followed by `>`. |
 | `x-invalid-end-tag` | `true` | Report closing tags that match no open element. |
 | `x-misplaced-twig-tag` | `true` | Report `else`, `elseif` and `plural` tags in the wrong place. |
 | `x-unclosed-element` | `true` | Report elements that never get a closing tag. |

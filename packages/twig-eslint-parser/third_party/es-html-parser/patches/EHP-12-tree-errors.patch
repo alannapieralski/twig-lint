@@ -231,7 +231,7 @@ index eb9bf31..d7b7341 100644
 +  selfClosedElementsByName: Map<string, AnyContextualNode>;
  };
 diff --git a/src/types/parse-error.ts b/src/types/parse-error.ts
-index 9b04520..f2a6f2e 100644
+index aa4afc7..3d71048 100644
 --- a/src/types/parse-error.ts
 +++ b/src/types/parse-error.ts
 @@ -1,9 +1,13 @@

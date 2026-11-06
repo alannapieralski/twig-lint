@@ -84,7 +84,6 @@ function isKeptByPolicy(error: ParseError, policy: TwigPolicy): boolean {
     case 'eof-in-tag':
     case 'unexpected-character-in-attribute-name':
     case 'unexpected-character-in-unquoted-attribute-value':
-    case 'unexpected-solidus-in-tag':
       return isOpenTagSameOnEveryBranch(error.tagStart, policy);
     case 'x-invalid-end-tag':
       return isEndTagKept(error, policy);

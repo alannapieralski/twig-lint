@@ -4,9 +4,9 @@ Description: Read malformed open tags as the HTML tokenizer does, reporting each
  or "<" in an unquoted value is part of the value and reports
  "unexpected-character-in-unquoted-attribute-value", unless a Twig tag was
  read earlier in that value, where the template decides the quoting. A "/"
- not followed by ">" reports "unexpected-solidus-in-tag" and is ignored, so
- the attributes after it are read; upstream took them into the open tag
- end.
+ not followed by ">" is ignored, as a browser ignores it, so the attributes
+ after it are read; upstream took them into the open tag end. It is not
+ reported: the tag is read exactly as a browser reads it.
 Author: Numiko
 Origin: vendor
 Forwarded: no
@@ -133,7 +133,7 @@ index 3764493..90de5ad 100644
  }
  
 diff --git a/src/tokenizer/handlers/attributes.ts b/src/tokenizer/handlers/attributes.ts
-index d4409b6..7f20ec2 100644
+index d4409b6..3c1c2e9 100644
 --- a/src/tokenizer/handlers/attributes.ts
 +++ b/src/tokenizer/handlers/attributes.ts
 @@ -1,11 +1,33 @@
@@ -172,18 +172,17 @@ index d4409b6..7f20ec2 100644
      return parseTagEnd(state);
    }
  
-@@ -22,6 +44,10 @@ export function parse(chars: CharsBuffer, state: TokenizerState) {
+@@ -22,6 +44,9 @@ export function parse(chars: CharsBuffer, state: TokenizerState) {
  }
  
  export function parseTemplate(kind: TemplateKind, state: TokenizerState) {
 +  if (state.decisionBuffer.value().startsWith("/")) {
-+    reportCharacterInOpenTag(state, "unexpected-solidus-in-tag", startOfDecisionBuffer(state));
 +    state.decisionBuffer.removeFirst();
 +  }
    if (kind === "comment") {
      state.decisionBuffer.clear();
      state.sourceCode.next();
-@@ -50,11 +76,19 @@ function parseStandaloneTemplate(state: TokenizerState) {
+@@ -50,11 +75,18 @@ function parseStandaloneTemplate(state: TokenizerState) {
    state.sourceCode.next();
  }
  
@@ -192,7 +191,6 @@ index d4409b6..7f20ec2 100644
 +}
 +
 +function ignoreStraySolidus(state: TokenizerState) {
-+  reportCharacterInOpenTag(state, "unexpected-solidus-in-tag", startOfDecisionBuffer(state));
 +  state.decisionBuffer.clear();
 +}
 +
@@ -204,7 +202,7 @@ index d4409b6..7f20ec2 100644
    state.decisionBuffer.clear();
    state.currentContext = TokenizerContextTypes.OpenTagEnd;
    state.contextParams[TokenizerContextTypes.OpenTagEnd] = { tagName: tagName! };
-@@ -62,11 +96,8 @@ function parseTagEnd(state: TokenizerState) {
+@@ -62,11 +94,8 @@ function parseTagEnd(state: TokenizerState) {
  }
  
  function parseNoneWhitespace(chars: CharsBuffer, state: TokenizerState) {
@@ -255,10 +253,10 @@ index 5303359..50d56aa 100644
    const tagName = pushOpenTagStart(state);
  
 diff --git a/src/types/parse-error.ts b/src/types/parse-error.ts
-index 6066844..9b04520 100644
+index 6066844..aa4afc7 100644
 --- a/src/types/parse-error.ts
 +++ b/src/types/parse-error.ts
-@@ -2,4 +2,10 @@ import { Range } from "./range.js";
+@@ -2,4 +2,9 @@ import { Range } from "./range.js";
  
  export type ParseError =
    | { code: "eof-in-comment"; range: Range }
@@ -268,8 +266,7 @@ index 6066844..9b04520 100644
 +
 +export type OpenTagCharacterErrorCode =
 +  | "unexpected-character-in-attribute-name"
-+  | "unexpected-character-in-unquoted-attribute-value"
-+  | "unexpected-solidus-in-tag";
++  | "unexpected-character-in-unquoted-attribute-value";
 diff --git a/src/types/tokenizer-state.ts b/src/types/tokenizer-state.ts
 index 21ac8a6..f56e26c 100644
 --- a/src/types/tokenizer-state.ts

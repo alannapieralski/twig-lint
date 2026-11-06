@@ -11,5 +11,4 @@ export type ParseError =
 
 export type OpenTagCharacterErrorCode =
   | "unexpected-character-in-attribute-name"
-  | "unexpected-character-in-unquoted-attribute-value"
-  | "unexpected-solidus-in-tag";
+  | "unexpected-character-in-unquoted-attribute-value";

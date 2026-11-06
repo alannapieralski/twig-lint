@@ -7,7 +7,6 @@ export const DIAGNOSTIC_CODES = [
   'eof-in-tag',
   'unexpected-character-in-attribute-name',
   'unexpected-character-in-unquoted-attribute-value',
-  'unexpected-solidus-in-tag',
   'x-invalid-end-tag',
   'x-misplaced-twig-tag',
   'x-unclosed-element',
@@ -50,7 +49,6 @@ export const MARKUP_ERROR_MESSAGES: MarkupErrorMessages = {
   'eof-in-tag': () => 'This tag never ends with ">", so the markup after it is read as part of the tag. Add the ">".',
   'unexpected-character-in-attribute-name': () => 'An attribute name contains a quote or "<", so an attribute value was probably quoted wrongly. Check the quotes before it.',
   'unexpected-character-in-unquoted-attribute-value': () => 'An unquoted attribute value contains a quote or "<", so the tag takes in the markup after it. Quote the value or close the tag.',
-  'unexpected-solidus-in-tag': () => 'A "/" in this tag is not followed by ">", so it is ignored. Remove it, or add ">" after it if the tag ends there.',
   'x-invalid-end-tag': describeInvalidEndTag,
   'x-unclosed-element': (error, text) => `${openTagTextOf(error.element, text)} is never closed. Add its closing tag.`,
 };

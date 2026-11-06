@@ -45,7 +45,6 @@ export function parse(chars: CharsBuffer, state: TokenizerState) {
 
 export function parseTemplate(kind: TemplateKind, state: TokenizerState) {
   if (state.decisionBuffer.value().startsWith("/")) {
-    reportCharacterInOpenTag(state, "unexpected-solidus-in-tag", startOfDecisionBuffer(state));
     state.decisionBuffer.removeFirst();
   }
   if (kind === "comment") {
@@ -81,7 +80,6 @@ function startOfDecisionBuffer(state: TokenizerState): number {
 }
 
 function ignoreStraySolidus(state: TokenizerState) {
-  reportCharacterInOpenTag(state, "unexpected-solidus-in-tag", startOfDecisionBuffer(state));
   state.decisionBuffer.clear();
 }
 

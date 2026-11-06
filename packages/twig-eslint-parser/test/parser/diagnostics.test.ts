@@ -65,9 +65,10 @@ describe('eof-in-comment', () => {
   });
 });
 
-describe('unexpected-solidus-in-tag', () => {
-  it.each(['<div/ class="x"\n  id="y">z</div>', '<img src="a" / >'])('reports a / that does not end the tag: %j', (code) => {
-    expect(codesOf(code)).toEqual(['unexpected-solidus-in-tag']);
+describe('a / that does not end the tag', () => {
+  it.each(['<div/ class="x"\n  id="y">z</div>', '<img src="a" / >', '<div {% if a %}/{% endif %} class="x">y</div>'])('is ignored, as a browser ignores it, and not reported: %j', (code) => {
+    expect(codesOf(code)).toEqual([]);
+    expect(parseForESLint(code).services.twig.unreadableTagStarts).toEqual([]);
   });
 
   it('reads the attributes after the /, as a browser does', () => {
