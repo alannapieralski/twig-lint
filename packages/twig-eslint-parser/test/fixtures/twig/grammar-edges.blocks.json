@@ -195,6 +195,18 @@
         },
         {
             "source": "{{ a is foo bar }}",
+            "error": "Unknown \"foo bar\" test."
+        },
+        {
+            "source": "{{ a is defined b }}",
+            "error": "Unknown \"defined b\" test. Did you mean \"defined\"?"
+        },
+        {
+            "source": "{% if x is empty y %}",
+            "error": "Unknown \"empty y\" test. Did you mean \"empty\"?"
+        },
+        {
+            "source": "{{ a is foo }}",
             "error": null
         },
         {

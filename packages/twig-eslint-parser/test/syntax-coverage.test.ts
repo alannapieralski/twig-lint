@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parseForESLint } from '../src/index.js';
-import { TAGS_LEFT_UNCONVERTED, TESTS_WITH_ONE_MANDATORY_ARGUMENT } from '../src/twig/syntax.js';
+import { CORE_TESTS, TAGS_LEFT_UNCONVERTED } from '../src/twig/syntax.js';
 import { CONVERTED_TAGS } from '../src/twig/tag-grammar.js';
 import { BINARY_OPERATORS, PRECEDENCE_BY_OTHER_INFIX_OPERATOR, PREFIX_OPERATORS, TWIG_OPERATORS } from '../src/twig/operators.js';
 import { tokenizeTwig } from '../src/twig/tokens.js';
@@ -189,8 +189,10 @@ describe(`Twig ${inventory.twig} syntax coverage`, () => {
     expect(unclassified, 'Add these to TAG_GRAMMARS in src/twig/tag-grammar.ts or TAGS_LEFT_UNCONVERTED in src/twig/syntax.ts').toEqual([]);
   });
 
-  it('knows which tests take one argument without brackets', () => {
-    expect([...TESTS_WITH_ONE_MANDATORY_ARGUMENT].sort(), 'Update TESTS_WITH_ONE_MANDATORY_ARGUMENT in src/twig/syntax.ts').toEqual([...inventory.testsWithOneMandatoryArgument].sort());
+  it('knows every core test and which ones take one argument without brackets', () => {
+    expect([...CORE_TESTS.keys()].sort(), 'Update CORE_TESTS in src/twig/syntax.ts').toEqual([...inventory.tests].sort());
+    const takingOneArgument = [...CORE_TESTS].filter(([, test]) => test.hasOneMandatoryArgument).map(([name]) => name);
+    expect(takingOneArgument.sort(), 'Update CORE_TESTS in src/twig/syntax.ts').toEqual([...inventory.testsWithOneMandatoryArgument].sort());
   });
 
   it('gives every operator the precedence and associativity Twig gives it', () => {
@@ -226,6 +228,6 @@ describe(`Twig ${inventory.twig} syntax coverage`, () => {
 
   const testsAsWritten = inventory.tests.map((test) => (inventory.testsWithOneMandatoryArgument.includes(test) ? `${test} b` : test));
   it.each(testsAsWritten.flatMap((test) => [`is ${test}`, `is not ${test}`]))('converts the test "a %s"', (test) => {
-    expect(checkParserOutput(`{{ a ${test} }}`), 'Update TESTS_WITH_ONE_MANDATORY_ARGUMENT in src/twig/syntax.ts').toEqual([]);
+    expect(checkParserOutput(`{{ a ${test} }}`), 'Update CORE_TESTS in src/twig/syntax.ts').toEqual([]);
   });
 });

@@ -4,7 +4,7 @@
 {{ f(matches = 1) }} {{ f(in: 1) }} {{ f(a.b: 1) }} {{ f(...a, b) }} {{ f(a, ...b) }} {{ f(a = 1, b: 2) }}
 {{ (in) => in }} {{ in => in }} {{ (x) => x }} {{ (a, b) => a }} {{ 1 => 2 }} {{ (a, 1) => x }} {{ (a, b) + 1 }} {{ -(a) => b }}
 {{ x|  and }} {{ x| and }} {{ x|in }} {{ {and: 1} }} {{ { and : 1} }} {{ {and} }} {{ {(a): 1} }} {{ {"a#{b}": 1} }} {{ {1: 2, 'c': 3} }} {{ {...a, b} }}
-{{ a is in }} {{ a is and }} {{ a is same as false }} {{ a is divisible by 3 }} {{ a is defined|length }} {{ a is not null }} {{ a is foo bar }} {{ a is same as }}
+{{ a is in }} {{ a is and }} {{ a is same as false }} {{ a is divisible by 3 }} {{ a is defined|length }} {{ a is not null }} {{ a is foo bar }} {{ a is defined b }} {% if x is empty y %}{% endif %} {{ a is foo }} {{ a is same as }}
 {{ (a)(1) }} {{ (a ~ b)|upper }} {{ a.() }} {{ a.(b) }} {{ a.0 }} {{ a[0](1) }} {{ 'x'|upper }} {{ [1, 2]|length }} {{ true(1) }}
 {{ a[1:2] }} {{ a[:2] }} {{ a[1:] }} {{ a[:] }} {{ a[] }} {{ [1,,2] }} {{ [,] }} {{ [] = x }} {{ [a, b] = x }} {{ {a, b} = x }} {{ a.b = 1 }}
 {{ 'a' 'b' }} {{ "#{a}" "b" }} {{ "a" "#{b}" }} {{ "a#{b}" 'c' }} {{ "" }} {{ "#{a}#{b}" }}

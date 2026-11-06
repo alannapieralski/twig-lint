@@ -37,7 +37,7 @@ if ($argc !== 2 || ($argv[1] !== '--stdin' && !is_dir($argv[1]))) {
 $environment = new Environment(new ArrayLoader([]));
 $environment->registerUndefinedFilterCallback(fn (string $name) => new TwigFilter($name, fn () => null));
 $environment->registerUndefinedFunctionCallback(fn (string $name) => new TwigFunction($name, fn () => null));
-$environment->registerUndefinedTestCallback(fn (string $name) => new TwigTest($name, fn () => null));
+$environment->registerUndefinedTestCallback(fn (string $name) => str_contains($name, ' ') ? false : new TwigTest($name, fn () => null));
 $twigVersion = Environment::VERSION;
 
 function findBlockSources(Environment $environment, string $code): array

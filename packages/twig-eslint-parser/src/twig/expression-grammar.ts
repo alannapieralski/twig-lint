@@ -1,11 +1,12 @@
 import { BINARY_OPERATORS, POSTFIX_OPERATORS, PRECEDENCE_BY_OTHER_INFIX_OPERATOR, PREFIX_OPERATORS, TERNARY_PRECEDENCE, TEST_PRECEDENCE } from './operators.js';
 import { parseMapping, parseSequence, parseStringExpression } from './literal-grammar.js';
-import { TESTS_WITH_ONE_MANDATORY_ARGUMENT } from './syntax.js';
+import { CORE_TESTS } from './syntax.js';
 import {
   advance,
   createIdentifier,
   createNode,
   createNumberLiteral,
+  currentToken,
   describeUnexpectedToken,
   expect,
   isAt,
@@ -21,6 +22,7 @@ import {
 import type { EstreeNode } from '../estree.js';
 import type { BinaryOperator } from './operators.js';
 import type { TwigTokenStream } from './token-stream.js';
+import type { TwigToken } from './tokens.js';
 
 type ParsedArguments = { readonly args: EstreeNode[]; readonly end: number };
 
@@ -166,16 +168,54 @@ function parseTestArguments(stream: TwigTokenStream, testName: string): ParsedAr
   if (isAt(stream, 'operator', '(')) {
     return parseArguments(stream, true);
   }
-  if (!TESTS_WITH_ONE_MANDATORY_ARGUMENT.has(testName)) {
+  if (!CORE_TESTS.get(testName)?.hasOneMandatoryArgument) {
     return undefined;
   }
   const argument = parseExpression(stream, TEST_PRECEDENCE);
   return { args: [argument], end: outerEndOf(stream, argument) };
 }
 
+function measureEditDistance(from: string, to: string): number {
+  let previousRow = Array.from({ length: to.length + 1 }, (_, index) => index);
+  for (const [fromIndex, fromCharacter] of [...from].entries()) {
+    const row = [fromIndex + 1];
+    for (const [toIndex, toCharacter] of [...to].entries()) {
+      const substitution = (previousRow[toIndex] ?? 0) + (fromCharacter === toCharacter ? 0 : 1);
+      row.push(Math.min((previousRow[toIndex + 1] ?? 0) + 1, (row[toIndex] ?? 0) + 1, substitution));
+    }
+    previousRow = row;
+  }
+  return previousRow[to.length] ?? 0;
+}
+
+/**
+ * Words the "Did you mean" part of an unknown-test message, as Twig's SyntaxError::addSuggestions() does: every core test
+ * within a third of the name's length in edits, or that contains the name, closest first and in Twig's order on a tie.
+ *
+ * @param testName - The test name Twig does not know.
+ * @returns The sentence to append, or "" when no test is close.
+ */
+function suggestCoreTests(testName: string): string {
+  const distances = [...CORE_TESTS.keys()].map((name) => ({ name, distance: measureEditDistance(testName, name) }));
+  const alternatives = distances.filter(({ name, distance }) => distance <= testName.length / 3 || name.includes(testName));
+  alternatives.sort((first, second) => first.distance - second.distance);
+  return alternatives.length > 0 ? ` Did you mean "${alternatives.map(({ name }) => name).join('", "')}"?` : '';
+}
+
+function readSecondWordOfTest(stream: TwigTokenStream, firstWord: TwigToken): TwigToken | undefined {
+  if (!isAt(stream, 'name')) {
+    return undefined;
+  }
+  const testName = `${firstWord.value} ${currentToken(stream).value}`;
+  if (!CORE_TESTS.has(testName)) {
+    throw new TwigGrammarError(`Unknown "${testName}" test.${suggestCoreTests(testName)}`);
+  }
+  return advance(stream);
+}
+
 function parseTest(stream: TwigTokenStream, subject: EstreeNode, estreeOperator: string): EstreeNode {
   const firstWord = expect(stream, 'name');
-  const secondWord = nextIf(stream, 'name');
+  const secondWord = readSecondWordOfTest(stream, firstWord);
   const testName = secondWord ? `${firstWord.value} ${secondWord.value}` : firstWord.value;
   const callee = createIdentifier(stream, firstWord);
   const testArguments = parseTestArguments(stream, testName);
