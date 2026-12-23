@@ -25,6 +25,7 @@ use Twig\Node\Expression\FilterExpression;
 use Twig\Node\Expression\FunctionExpression;
 use Twig\Node\Expression\GetAttrExpression;
 use Twig\Node\Expression\MacroReferenceExpression;
+use Twig\Node\Expression\TempNameExpression;
 use Twig\Node\Expression\Ternary\ConditionalTernary;
 use Twig\Node\Expression\Test\TrueTest;
 use Twig\Node\Expression\TestExpression;
@@ -65,7 +66,18 @@ function createTreeEnvironment(): Environment
 
 function describeConstant(mixed $value): string
 {
+    if (is_float($value) && !is_finite($value)) {
+        $value = null;
+    }
+
     return json_encode($value, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
+}
+
+function describeArgumentName(string $name): string
+{
+    $prefix = TempNameExpression::RESERVED_NAME_PREFIX;
+
+    return str_starts_with($name, $prefix) ? substr($name, strlen($prefix)) : $name;
 }
 
 function describeArguments(Node $arguments): string
@@ -74,13 +86,13 @@ function describeArguments(Node $arguments): string
     if ($arguments instanceof ArrayExpression) {
         foreach ($arguments->getKeyValuePairs() as ['key' => $key, 'value' => $value]) {
             $name = $key->hasAttribute('name') ? $key->getAttribute('name') : $key->getAttribute('value');
-            $described[] = (is_string($name) ? "$name: " : '') . describeExpression($value);
+            $described[] = (is_string($name) ? describeArgumentName($name) . ': ' : '') . describeExpression($value);
         }
 
         return '(' . implode(', ', $described) . ')';
     }
     foreach ($arguments as $name => $value) {
-        $described[] = (is_string($name) && !is_numeric($name) ? "$name: " : '') . describeExpression($value);
+        $described[] = (is_string($name) && !is_numeric($name) ? describeArgumentName($name) . ': ' : '') . describeExpression($value);
     }
 
     return '(' . implode(', ', $described) . ')';

@@ -400,6 +400,11 @@ describe('x-unparsed-twig for blocks Twig rejects', () => {
     ['a comma outside brackets in a condition', '{% if a, b %}{% endif %}'],
     ['a loop with a condition, which Twig 3 removed', '{% for item in items if item.visible %}{% endfor %}'],
     ['a list of set targets in brackets', '{% set [a, b] = x %}'],
+    ['a second value after an included template', "{% include 'a' b %}"],
+    ['a second value after the variables of with', '{% with a b %}{% endwith %}'],
+    ['a second value after a set value', '{% set a = 1 b %}'],
+    ['fewer set values than targets', '{% set a, b = 1 %}'],
+    ['an argument name that is not a plain name', '{{ f(a.b: 1) }}'],
   ])('reports %s', (_name, code) => {
     const [diagnostic] = diagnosticsOf(code);
 
@@ -408,6 +413,16 @@ describe('x-unparsed-twig for blocks Twig rejects', () => {
     });
 
     expect(diagnostic?.range[0]).toBe(0);
+  });
+
+  it.each([
+    ['an endblock that names another block', '{% block a %}x{% endblock b %}', '{% endblock'],
+    ['an endmacro that names another macro', '{% macro f() %}{% endmacro g %}', '{% endmacro'],
+  ])('reports %s', (_name, code, endTag) => {
+    expect(diagnosticsOf(code)).toEqual([expect.objectContaining({
+      code: 'x-unparsed-twig',
+      range: [code.indexOf(endTag), code.length] 
+    })]);
   });
 
   it('names what is wrong in the words Twig uses', () => {

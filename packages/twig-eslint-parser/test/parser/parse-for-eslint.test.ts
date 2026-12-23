@@ -1,7 +1,9 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { findTwigStrings, parseForESLint, readTwigServices } from '../../src/index.js';
+import { describeTree } from '../support/describe-tree.js';
 import { checkParserOutput } from '../support/output-checks.js';
+import type { EstreeNode } from '../../src/estree.js';
 import type { ParserOptions, TwigParserServices } from '../../src/index.js';
 
 type Node = {
@@ -829,20 +831,17 @@ describe('subscripts', () => {
 
 describe('blocks Twig refuses that still have a clear tree', () => {
   it.each([
-    ['a call of something other than a name', '{{ a[0](1) }}', 'ExpressionStatement'],
-    ['a plain argument after a spread one', '{{ f(...a, b) }}', 'ExpressionStatement'],
-    ['an empty list of targets', '{{ [] = x }}', 'ExpressionStatement'],
-    ['a reserved name as a target', '{% set true = 1 %}', 'VariableDeclaration'],
-    ['several targets around a body', '{% set a, b %}x{% endset %}', 'VariableDeclaration'],
-    ['a macro default that is not constant', '{% macro m(a = b) %}{% endmacro %}', 'ExpressionStatement'],
-    ['a parameter after a variadic one', '{% macro m(...a, b) %}{% endmacro %}', 'ExpressionStatement'],
-    ['a used template that is not a string', '{% use name %}', 'ExpressionStatement'],
-    ['a reserved name as an alias', "{% import 'm' as true %}", 'VariableDeclaration'],
-  ])('reads %s', (_name, code, type) => {
-    expect(onlyStatement(code)).toMatchObject({
-      type 
-    });
-
+    ['a call of something other than a name', '{{ a[0](1) }}', undefined, 'a[0](1)'],
+    ['a plain argument after a spread one', '{{ f(...a, b) }}', undefined, 'f((...a), b)'],
+    ['an empty list of targets', '{{ [] = x }}', undefined, '({} = x)'],
+    ['a reserved name as a target', '{% set true = 1 %}', 'set', 'true = 1'],
+    ['several targets around a body', '{% set a, b %}x{% endset %}', 'set', 'a, b'],
+    ['a macro default that is not constant', '{% macro m(a = b) %}{% endmacro %}', 'macro', 'm(a: b)'],
+    ['a parameter after a variadic one', '{% macro m(...a, b) %}{% endmacro %}', 'macro', 'm((...a), b)'],
+    ['a used template that is not a string', '{% use name %}', 'use', 'use(name)'],
+    ['a reserved name as an alias', "{% import 'm' as true %}", 'set', 'true = import("m")'],
+  ])('reads %s', (_name, code, tagName, tree) => {
+    expect(describeTree(onlyStatement(code) as unknown as EstreeNode, tagName)).toBe(tree);
     expect(checkParserOutput(code)).toEqual([]);
   });
 
