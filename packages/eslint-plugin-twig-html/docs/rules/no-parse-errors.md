@@ -126,7 +126,8 @@ brackets, so a code can be switched off by name.
 - More than one `{% extends %}`, or content outside blocks in a template that extends another, is not reported.
 - Wrong arguments to `extends`, `import`, `from`, `use`, `flush`, `deprecated`, `autoescape`, `guard` and `types` are not reported.
 - A macro argument named twice (`{% macro m(a, a) %}`) is not reported.
-- `is defined` after anything but a variable, attribute or constant (`a|default is defined`) is not reported.
+- `is defined` or `??` after anything but a variable, attribute or constant (`a|default is defined`,
+  `a|trim ?? b`) is not reported.
 - Destructuring into something other than a variable (`{% do [a.b, c] = x %}`) is not reported.
 
 ## Options
