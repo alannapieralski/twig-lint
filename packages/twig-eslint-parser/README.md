@@ -169,8 +169,8 @@ interpolate with `#{ }`, which becomes an expression. Two cases stay a plain `Li
 such as `'class'` in `{'class': ...}`, which cannot be template literals, and strings containing a
 backtick or `${`, which a template literal would read differently.
 
-`findInterpolatedStrings(code)` returns the range of every Twig string containing `#{ }`, using only
-the lexer. `eslint-plugin-twig-tailwind`'s processor uses it.
+`findTwigStrings(code)` returns the range and quote of every Twig string, and whether it contains
+`#{ }`, using only the lexer. `eslint-plugin-twig-tailwind`'s processor uses it.
 
 ## Helpers for rules
 

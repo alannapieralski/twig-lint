@@ -487,22 +487,22 @@ describe('createConfig() defaults', () => {
     expect(result.output ?? code).toContain('leading-snug');
   });
 
-  it('passes lineWrapping to the rule and still leaves Twig strings unwrapped', () => {
-    const rules = createConfig({
-      lineWrapping: {
-        preferSingleLine: true 
+  it.each([
+    "{% set classes = ['%s'] %}",
+    "<div{{ attributes.addClass('%s') }}>x</div>",
+  ])('never wraps a Twig string when the wrapping rule is configured, in %s', async (template) => {
+    const classes = Array.from({
+      length: 40 
+    }, () => 'gap-fl-sm').join(' ');
+
+    const result = await lint(template.replace('%s', classes), {
+      rules: {
+        'better-tailwindcss/enforce-consistent-line-wrapping': ['warn', {
+          preferSingleLine: true 
+        }] 
       } 
-    }).rules;
+    });
 
-    expect(rules?.['better-tailwindcss/enforce-consistent-line-wrapping']).toEqual(['warn', expect.objectContaining({
-      preferSingleLine: true,
-      selectors: expect.any(Array) 
-    })]);
-  });
-
-  it('throws on a lineWrapping option that is not an object', () => {
-    expect(() => createConfig({
-      lineWrapping: true 
-    } as never)).toThrow(TypeError);
+    expect(result.messages.map((message) => message.ruleId)).not.toContain('better-tailwindcss/enforce-consistent-line-wrapping');
   });
 });

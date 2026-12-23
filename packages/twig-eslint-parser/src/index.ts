@@ -24,7 +24,7 @@ export {
 } from './services.js';
 
 export {
-  findInterpolatedStrings 
+  findTwigStrings 
 } from './twig/strings.js';
 
 export type {

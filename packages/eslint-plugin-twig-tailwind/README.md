@@ -48,13 +48,12 @@ Each release supports only the better-tailwindcss versions in its `peerDependenc
 better-tailwindcss release is added there once it has been tested, so a newer one may not be
 supported yet.
 
-`createConfig()` takes three options, all optional:
+`createConfig()` takes two options, both optional:
 
 | Option | Default | Effect |
 |---|---|---|
 | `drupal` | `false` | Adds `DRUPAL_SELECTORS`, so Drupal's `addClass()` and `removeClass()` are linted (see [What gets linted](#what-gets-linted)) |
 | `selectors` | `[]` | Extra [better-tailwindcss selectors](https://github.com/schoero/eslint-plugin-better-tailwindcss/blob/main/docs/configuration/advanced.md), added to the built-in ones instead of replacing them |
-| `lineWrapping` | `{}` | Options for better-tailwindcss's [`enforce-consistent-line-wrapping`](https://github.com/schoero/eslint-plugin-better-tailwindcss/blob/main/docs/rules/enforce-consistent-line-wrapping.md), such as `{ preferSingleLine: true }` to keep a list on one line when it fits |
 
 An unknown option, or an option of the wrong type, throws when the config is built.
 
@@ -67,11 +66,7 @@ The config applies to `**/*.twig` and sets:
 - the `twig-tailwind/twig` processor (see [Interpolated strings](#interpolated-strings));
 - better-tailwindcss's selectors plus `TWIG_SELECTORS`, then `DRUPAL_SELECTORS` and your `selectors`
   when asked for;
-- better-tailwindcss's recommended rules, with `enforce-consistent-line-wrapping` limited to HTML
-  attributes such as `class=""`. Wrapping a string inside a Twig array or call splits it over
-  lines within its quotes, which reads badly and stops `removeClass()` matching, so a long list of
-  classes there is better split into more array items by hand. Set this rule's options with
-  `lineWrapping`: configuring the rule yourself replaces this limit;
+- better-tailwindcss's recommended rules;
 - `better-tailwindcss/enforce-canonical-classes` off. It can merge classes in a way that changes
   the page, such as `text-sm leading-snug md:text-lg` into `text-sm/snug md:text-lg`, which loses
   the line height from `md` up. To use it, turn it on as `['warn', { collapse: false }]`;
@@ -148,6 +143,14 @@ are linted and fixed as usual, and messages from other plugins are kept. The cla
 interpolated string are therefore not checked; use an array such as `['flex', modifier]` instead
 to keep them visible. [`no-twig-interpolation`](docs/rules/no-twig-interpolation.md) reports these strings. An ESLint config applies one processor per file, so
 if you set your own processor for `.twig` files, these strings are no longer silenced.
+
+## Line wrapping in Twig strings
+
+`better-tailwindcss/enforce-consistent-line-wrapping` wraps HTML attributes such as `class=""` only.
+The `twig-tailwind/twig` processor drops its reports inside Twig strings, whatever options you give
+the rule: wrapping a string inside a Twig array or call splits it over lines within its quotes,
+which reads badly and stops `removeClass()` matching. Split a long list of classes there into more
+array items by hand.
 
 ## CUBE CSS separators
 

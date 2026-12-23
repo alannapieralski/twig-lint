@@ -1,18 +1,30 @@
 import { containsGroupDelimiter, isGroupDelimiter } from './class-groups.js';
 import { offsetOf } from './file-spans.js';
 import type { Linter } from 'eslint';
+import type { TwigStringSummary } from 'twig-eslint-parser';
 import type { FileSpans } from './file-spans.js';
 
 const SILENCED_RULE_PREFIX = 'better-tailwindcss/';
+const LINE_WRAPPING_RULE = 'better-tailwindcss/enforce-consistent-line-wrapping';
 
-function isInsideInterpolatedString(message: Linter.LintMessage, spans: FileSpans): boolean {
+function twigStringsAround(message: Linter.LintMessage, spans: FileSpans): readonly TwigStringSummary[] {
   const offset = offsetOf(spans, message.line, message.column);
 
   if (offset === undefined) {
-    return false;
+    return [];
   }
 
-  return spans.interpolatedStrings.some(([start, end]) => offset >= start && offset < end);
+  return spans.twigStrings.filter(({ range: [start, end] }) => offset >= start && offset < end);
+}
+
+function isUnsafeInsideTwigString(message: Linter.LintMessage, spans: FileSpans): boolean {
+  const enclosingStrings = twigStringsAround(message, spans);
+
+  if (message.ruleId === LINE_WRAPPING_RULE) {
+    return enclosingStrings.length > 0;
+  }
+
+  return enclosingStrings.some((string) => string.isInterpolated);
 }
 
 function isAboutAGroupDelimiter(message: Linter.LintMessage, spans: FileSpans): boolean {
@@ -39,5 +51,5 @@ export function isSilencedMessage(message: Linter.LintMessage, spans: FileSpans)
     return false;
   }
 
-  return isInsideInterpolatedString(message, spans) || isAboutAGroupedClassList(message, spans);
+  return isUnsafeInsideTwigString(message, spans) || isAboutAGroupedClassList(message, spans);
 }

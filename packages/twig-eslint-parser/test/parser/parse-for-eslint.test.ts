@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { findInterpolatedStrings, parseForESLint, readTwigServices } from '../../src/index.js';
+import { findTwigStrings, parseForESLint, readTwigServices } from '../../src/index.js';
 import { checkParserOutput } from '../support/output-checks.js';
 import type { ParserOptions, TwigParserServices } from '../../src/index.js';
 
@@ -226,10 +226,12 @@ describe('strings and numbers', () => {
     });
   });
 
-  it('finds the range of every interpolated string, including ones nested inside another interpolation', () => {
+  it('marks every interpolated string, including ones nested inside another interpolation', () => {
     const code = '<p class="a #{b}">{% set c = [\'x\', "y #{z}", "p #{q ~ "r #{s}"}"] %}{{ \'plain #{no}\' }}</p>';
 
-    expect(findInterpolatedStrings(code).map((range) => code.slice(...range))).toEqual(['"y #{z}"', '"r #{s}"', '"p #{q ~ "r #{s}"}"']);
+    const interpolated = findTwigStrings(code).filter((string) => string.isInterpolated);
+
+    expect(interpolated.map((string) => code.slice(...string.range))).toEqual(['"y #{z}"', '"r #{s}"', '"p #{q ~ "r #{s}"}"']);
   });
 
   it('lists every Twig string with its quote, including ones in tags that never become JavaScript', () => {
