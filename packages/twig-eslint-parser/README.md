@@ -30,7 +30,11 @@ expressions:
    It builds ESTree nodes as it reads (`set` becomes a `var` declaration, `~` becomes `+`,
    `|filter` becomes `.filter`, `and` becomes `&&`, and so on). Every node keeps the source range
    it has in the template, so rule reports and autofixes land on the right characters. A block
-   Twig would reject is reported as `x-unparsed-twig` with Twig's message.
+   Twig would reject is reported as `x-unparsed-twig` with Twig's message. Where ESTree has no
+   operator for Twig's, `operator` holds the nearest one and `twigOperator` the real one (`~`, `in`,
+   `starts with`, `is not`), and a test keeps its whole name in `twigTest` (`same as`). `{% for %}`
+   is a `ForOfStatement`, `{% import %}` and `{% from %}` declare their names, and `{% extends %}`,
+   `{% use %}`, `{% include %}` and `{% embed %}` are calls named after the tag.
 4. Both trees are combined into one `Program`: the HTML in `body`, the Twig expressions in
    `twigBody`.
 
@@ -60,6 +64,18 @@ export default [
 ];
 ```
 
+ESLint's directive comments work inside Twig comments, which never reach the rendered page:
+
+```twig
+{# eslint-disable twig-html/indent #}
+<div>
+<p title="a"></p>
+{# eslint-disable-next-line twig-html/quotes -- kept as the CMS writes it #}
+<p title='b'></p>
+<p title='c'></p> {# eslint-disable-line twig-html/quotes #}
+</div>
+```
+
 Add rules that read HTML nodes, string literals or call expressions. For Tailwind CSS, use
 [`eslint-plugin-twig-tailwind`](https://github.com/alannapieralski/twig-lint/tree/main/packages/eslint-plugin-twig-tailwind) instead of wiring this up by hand.
 
@@ -82,12 +98,12 @@ silently.
 | Property | Meaning |
 |---|---|
 | `convertedBlockCount` | Twig blocks turned into ESTree nodes. |
-| `ignoredBlockCount` | Blocks with no expression worth parsing, such as `{% endif %}` or `{% extends %}`. |
+| `ignoredBlockCount` | Blocks with no expression worth parsing, such as `{% endif %}` or `{% trans %}`. |
 | `diagnostics` | Every problem the parser read past instead of throwing on, in source order: each has a `code`, a `message` and a `range`. The codes are `DIAGNOSTIC_CODES`, and [`twig-html/no-parse-errors`](../eslint-plugin-twig-html/docs/rules/no-parse-errors.md) lists what each one means and when it stays quiet. |
 | `unreadableTagStarts` | The start offset of every open tag the parser could not read cleanly: one with a stray quote or `<`, or no `>` before the end of the file. It is listed whether or not `diagnostics` reports the problem, so rules can leave such a tag alone. |
 | `blocks` | Every Twig block (`print`, `tag` or `comment`) with its range, which ends at the closing delimiter and leaves out the line break Twig removes after a tag, its tag name and `depthChange`: `1` for a tag that opens a nested block such as `{% if %}`, `-1` for one that closes it, `0` otherwise, including the short forms `{% set x = 1 %}`, `{% block title page_title %}` and Drupal's `{% trans 'Hello' %}`, which have no body. `bracketPairs` lists the offsets of each `{`, `[` or `(` and its closing bracket, read from the lexer, so strings and `#{ }` are never mistaken for brackets. `inlineComments` lists the range of each `# comment` inside the block. The `twig-html` rules use it, for example to keep attributes wrapped in a Twig block together and to indent the lines inside brackets. |
 | `omittedAttributes` | Attributes left out by `ignoreInterpolatedAttributes`, with their name, range, the `Attribute` node itself and its `owner`, the `Tag`, `ScriptTag` or `StyleTag` node it was taken from. `twig-tailwind/no-twig-interpolation` reports them, and every `twig-html` rule puts them back in their place among the owner's attributes. |
-| `strings` | Every Twig string literal, read from the lexer, with its range (quotes included), its `quote` (`'` or `"`) and whether it interpolates `#{ }`. It covers tags that never become ESTree nodes, such as `{% extends %}` and `{% trans %}`, and blocks that fail to convert. `twig-html/quotes` uses it. |
+| `strings` | Every Twig string literal, read from the lexer, with its range (quotes included), its `quote` (`'` or `"`) and whether it interpolates `#{ }`. It covers tags that never become ESTree nodes, such as `{% trans %}`, and blocks that fail to convert. `twig-html/quotes` uses it. |
 
 A problem is thrown only when the parser cannot build a tree with correct ranges: invalid Twig, such as an
 unclosed `{{`, and Twig tags that do not pair up. ESLint reports it as a parsing error with its position, and
@@ -186,6 +202,9 @@ Rules import these instead of keeping their own copies.
   thousands of `<li>` without their close tags), and the run fails with "Maximum call stack size exceeded". Above
   roughly 7,000 levels the parser stops first with a "nested too deeply" error, which ESLint reports as a
   parsing error for the file. The thresholds vary with the Node version.
+- **Some tags never reach `twigBody`**: `apply`, `autoescape`, a `block` with a body, `deprecated`,
+  `flush`, `guard`, `sandbox`, `trans`, `types`, `verbatim` and custom tags. `only`,
+  `ignore missing` and the names after `use ... with` are read and not kept, and `a[:]` reads as `a`.
 - **Oxlint** cannot use this parser: it does not support custom HTML parsers yet.
 
 ## Supported Twig

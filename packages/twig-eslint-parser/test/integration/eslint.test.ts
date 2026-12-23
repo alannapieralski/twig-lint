@@ -1,11 +1,12 @@
 import { ESLint } from 'eslint';
 import { describe, expect, it } from 'vitest';
 import twigParser from '../../src/index.js';
+import type { Linter } from 'eslint';
 
-async function lint(code: string) {
+async function lint(code: string, rules: Linter.RulesRecord = {}) {
   const eslint = new ESLint({
     overrideConfigFile: true,
-    overrideConfig: [{ files: ['**/*.twig'], languageOptions: { parser: twigParser } }],
+    overrideConfig: [{ files: ['**/*.twig'], languageOptions: { parser: twigParser }, rules }],
   });
   const [result] = await eslint.lintText(code, { filePath: 'template.html.twig' });
   if (!result) {
@@ -18,6 +19,19 @@ describe('twig-eslint-parser inside ESLint', () => {
   it('does not crash on Drupal docblock comments that contain {{ }}', async () => {
     const result = await lint('{# Use {{ content }} to print everything. #}<p class="flex">x</p>');
     expect(result.messages).toEqual([]);
+  });
+
+  it.each([
+    '{# eslint-disable no-restricted-syntax #}\n<p></p>',
+    '{#- eslint-disable-next-line no-restricted-syntax -#}\n<p></p>',
+    '<p></p> {# eslint-disable-line no-restricted-syntax -- a reason #}',
+  ])('obeys the directive in %j', async (code) => {
+    const result = await lint(code, { 'no-restricted-syntax': ['error', 'Tag'] });
+    expect(result.messages).toEqual([]);
+  });
+
+  it.each(['a {# b #} c', '<a title="{# b #}">x</a>', '<script>{# b #}</script>', '<!-- {# b #} -->', '{# a #}{# b #}', '<div {# b #}></div>'])('lints %j with a Twig comment in it', async (code) => {
+    expect((await lint(code)).messages).toEqual([]);
   });
 
   it('reports invalid Twig as a positioned parsing error', async () => {

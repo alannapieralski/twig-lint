@@ -75,6 +75,8 @@ The config applies to `**/*.twig` and sets:
 ESLint merges `settings`, so your `entryPoint` sits next to the selectors instead of replacing
 them. Override any rule in your own config object as usual.
 
+Rules can be switched off from a template with [ESLint directives in Twig comments](https://github.com/alannapieralski/twig-lint/tree/main/packages/twig-eslint-parser#usage).
+
 ### Path aliases
 
 Tailwind resolves `@import` with relative paths and package names only. If your CSS imports
