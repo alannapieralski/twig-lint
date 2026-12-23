@@ -40,15 +40,14 @@ expressions:
 
 The ESTree is only a vehicle for positions and structure. It does not mean what the Twig means
 (`a ~ b` looks like `a + b`), so run rules that read strings and structure on `.twig` files, not
-general JavaScript rules. There is no scope analysis, so `no-undef` and `no-unused-vars` report
-nothing. Many core rules look for JavaScript punctuation and crash on Twig, including
-`no-unexpected-multiline` from `js.configs.recommended`, so give the configs that turn them on a
-`files` pattern that leaves out `.twig`.
+general JavaScript rules. Many ESLint core rules crash on Twig, so turn them all off with
+`CORE_RULES_OFF` (see [Usage](#usage)). There is also no scope analysis, so `no-undef` and
+`no-unused-vars` report nothing.
 
 ## Installation
 
 ```sh
-npm install --save-dev twig-eslint-parser eslint
+npm install --save-dev twig-eslint-parser eslint @eslint/js
 ```
 
 Requires Node.js 20.19, 22.13 or 24 and later, and ESLint 8.57 or later, using flat config. The package is ESM only.
@@ -57,15 +56,20 @@ Requires Node.js 20.19, 22.13 or 24 and later, and ESLint 8.57 or later, using f
 
 ```js
 // eslint.config.js
-import twigParser from 'twig-eslint-parser';
+import twigParser, { CORE_RULES_OFF } from 'twig-eslint-parser';
 
 export default [
   {
     files: ['**/*.twig'],
     languageOptions: { parser: twigParser },
+    rules: CORE_RULES_OFF,
   },
 ];
 ```
+
+`CORE_RULES_OFF` turns off every ESLint core rule. A later config entry wins in ESLint, so put
+this one after any config that turns core rules on for every file, such as
+`js.configs.recommended`.
 
 ESLint's directive comments work inside Twig comments, which never reach the rendered page:
 

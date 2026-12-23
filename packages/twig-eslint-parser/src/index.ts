@@ -6,6 +6,7 @@ const { name, version } = createRequire(import.meta.url)('../package.json') as {
 export const meta = { name, version };
 
 export { parseForESLint };
+export { CORE_RULES_OFF } from './core-rules.js';
 export { readTwigServices } from './services.js';
 export { findInterpolatedStrings } from './twig/strings.js';
 export type { TwigQuote, TwigStringSummary } from './twig/strings.js';

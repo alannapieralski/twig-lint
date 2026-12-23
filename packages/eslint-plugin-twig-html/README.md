@@ -35,6 +35,8 @@ export default [twigHtml.configs.recommended];
 config, which uses the same parser. That config leaves `class` attributes containing Twig out of the tree; every `twig-html` rule
 still counts them, checks their quotes and leaves their values alone.
 
+It also turns off every ESLint core rule for these files, so put it after any config that turns them on (see [`CORE_RULES_OFF`](https://github.com/alannapieralski/twig-lint/tree/main/packages/twig-eslint-parser#usage)).
+
 Rules can be switched off from a template with [ESLint directives in Twig comments](https://github.com/alannapieralski/twig-lint/tree/main/packages/twig-eslint-parser#usage).
 
 ## Rules

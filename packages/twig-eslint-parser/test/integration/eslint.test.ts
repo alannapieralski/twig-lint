@@ -1,6 +1,7 @@
+import js from '@eslint/js';
 import { ESLint } from 'eslint';
 import { describe, expect, it } from 'vitest';
-import twigParser from '../../src/index.js';
+import twigParser, { CORE_RULES_OFF } from '../../src/index.js';
 import type { Linter } from 'eslint';
 
 async function lint(code: string, rules: Linter.RulesRecord = {}) {
@@ -36,6 +37,11 @@ describe('twig-eslint-parser inside ESLint', () => {
 
   it('does not look for JavaScript variables in Twig', async () => {
     const result = await lint('{% set a, b = 1, 2 %}{% from "f" import c %}{{ d is not null }}', { 'no-undef': 'error', 'no-unused-vars': 'error' });
+    expect(result.messages).toEqual([]);
+  });
+
+  it('runs no core rule on Twig once CORE_RULES_OFF follows the configs that turn them on', async () => {
+    const result = await lint('{% if a == b %}{{ c ~ d }}{% endif %}', { ...js.configs.all.rules, semi: 'error', indent: 'error', ...CORE_RULES_OFF });
     expect(result.messages).toEqual([]);
   });
 

@@ -1,5 +1,5 @@
 import { createRequire } from 'node:module';
-import twigParser from 'twig-eslint-parser';
+import twigParser, { CORE_RULES_OFF } from 'twig-eslint-parser';
 import { attrsNewline } from './rules/attrs-newline/index.js';
 import { indent } from './rules/indent/index.js';
 import { multilineHtmlElementContentNewline } from './rules/multiline-html-element-content-newline/index.js';
@@ -28,6 +28,7 @@ const recommended: Linter.Config = {
   plugins: { 'twig-html': plugin },
   languageOptions: { parser: twigParser },
   rules: {
+    ...CORE_RULES_OFF,
     'twig-html/attrs-newline': 'warn',
     'twig-html/indent': 'warn',
     'twig-html/multiline-html-element-content-newline': 'warn',

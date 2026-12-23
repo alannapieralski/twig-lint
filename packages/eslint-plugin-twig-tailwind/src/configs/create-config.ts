@@ -1,4 +1,4 @@
-import twigParser from 'twig-eslint-parser';
+import twigParser, { CORE_RULES_OFF } from 'twig-eslint-parser';
 import { DRUPAL_SELECTORS } from '../selectors/drupal.js';
 import { TWIG_SELECTORS } from '../selectors/twig.js';
 import { betterTailwindcss } from './better-tailwindcss.js';
@@ -28,6 +28,7 @@ export function createConfigFactory(plugin: ESLint.Plugin): (options?: ConfigOpt
         'better-tailwindcss': { selectors: [...classSelectors, ...(drupal ? DRUPAL_SELECTORS : []), ...selectors] },
       },
       rules: {
+        ...CORE_RULES_OFF,
         ...betterTailwindcss.plugin.configs.recommended.rules,
         'better-tailwindcss/enforce-consistent-line-wrapping': ['warn', { selectors: attributeSelectors }],
         'twig-tailwind/no-twig-interpolation': 'warn',
