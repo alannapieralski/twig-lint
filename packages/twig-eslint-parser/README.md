@@ -250,6 +250,10 @@ How this is checked:
   it cannot tell `a|b` from `a.b`, which have the same shape in our tree. Numbers PHP writes with
   an exponent (`0.00001`), a loop key the template itself names `_key` and a named argument given
   twice are also not compared faithfully.
+- The markup in `test/fixtures/html` is es-html-parser's own examples, some with Twig in place of
+  its template syntax. `test/parser/markup-tree.test.ts` compares each tree with the one
+  es-html-parser records, kept as text in `<name>.tree.txt`. It also compares the examples and 2,000
+  random nested templates with parse5, which reads HTML as a browser does.
 - On real templates (Drupal core, contributed modules and themes) the lexer matches
   Twig on every token and the output passes the same checks, apart from elements opened or closed
   in different Twig branches and a few templates with invalid HTML.

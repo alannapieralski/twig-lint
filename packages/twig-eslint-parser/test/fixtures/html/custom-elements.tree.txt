@@ -1,0 +1,13 @@
+Document 0-88
+  Tag 0-87 <custom-one>
+    openStart: OpenTagStart 0-11 "<custom-one"
+    openEnd: OpenTagEnd 11-12 ">"
+    Text 12-28 "\n  some text\n\n  "
+    Tag 28-73 <custom-two>
+      openStart: OpenTagStart 28-39 "<custom-two"
+      openEnd: OpenTagEnd 39-40 ">"
+      Text 40-60 "\n    another text\n  "
+      close: CloseTag 60-73 "</custom-two>"
+    Text 73-74 "\n"
+    close: CloseTag 74-87 "</custom-one>"
+  Text 87-88 "\n"

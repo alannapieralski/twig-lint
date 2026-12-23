@@ -1,0 +1,9 @@
+Document 0-28
+  ScriptTag 0-28
+    openStart: OpenScriptTagStart 0-7 "<script"
+    value: ScriptTagContent 8-19 "{{content}}"
+      Template 8-19 "{{content}}"
+        open: OpenTemplate 8-10 "{{"
+        close: CloseTemplate 17-19 "}}"
+    openEnd: OpenScriptTagEnd 7-8 ">"
+    close: CloseScriptTag 19-28 "</script>"

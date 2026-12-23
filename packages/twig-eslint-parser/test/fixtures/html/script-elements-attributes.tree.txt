@@ -1,0 +1,49 @@
+Document 0-308
+  Tag 0-234 <div>
+    openStart: OpenTagStart 0-4 "<div"
+    openEnd: OpenTagEnd 4-5 ">"
+    Text 5-25 "\n  dummy content\n\n  "
+    ScriptTag 25-118
+      openStart: OpenScriptTagStart 25-32 "<script"
+      Attribute 33-55
+        key: AttributeKey 33-37 "type"
+        startWrapper: AttributeValueWrapperStart 38-39 "\""
+        value: AttributeValue 39-54 "text/javascript"
+        endWrapper: AttributeValueWrapperEnd 54-55 "\""
+      Attribute 56-78
+        key: AttributeKey 56-67 "some-custom"
+        startWrapper: AttributeValueWrapperStart 71-72 "\""
+        value: AttributeValue 72-77 "thing"
+        endWrapper: AttributeValueWrapperEnd 77-78 "\""
+      value: ScriptTagContent 80-109 "\n    console.log('test 1')\n  "
+      openEnd: OpenScriptTagEnd 79-80 ">"
+      close: CloseScriptTag 109-118 "</script>"
+    Text 118-122 "\n\n  "
+    ScriptTag 122-227
+      openStart: OpenScriptTagStart 122-129 "<script"
+      Attribute 134-156
+        key: AttributeKey 134-138 "type"
+        startWrapper: AttributeValueWrapperStart 139-140 "\""
+        value: AttributeValue 140-155 "text/javascript"
+        endWrapper: AttributeValueWrapperEnd 155-156 "\""
+      Attribute 161-166
+        key: AttributeKey 161-166 "async"
+      value: ScriptTagContent 170-218 "\n    let a = '<div></div>'\n    console.log(a)\n  "
+      openEnd: OpenScriptTagEnd 169-170 ">"
+      close: CloseScriptTag 218-227 "</script>"
+    Text 227-228 "\n"
+    close: CloseTag 228-234 "</div>"
+  Text 234-236 "\n\n"
+  ScriptTag 236-307
+    openStart: OpenScriptTagStart 236-243 "<script"
+    Attribute 244-249
+      key: AttributeKey 244-249 "async"
+    Attribute 250-272
+      key: AttributeKey 250-254 "type"
+      startWrapper: AttributeValueWrapperStart 255-256 "\""
+      value: AttributeValue 256-271 "text/javascript"
+      endWrapper: AttributeValueWrapperEnd 271-272 "\""
+    value: ScriptTagContent 273-298 "\n  console.log('test 2')\n"
+    openEnd: OpenScriptTagEnd 272-273 ">"
+    close: CloseScriptTag 298-307 "</script>"
+  Text 307-308 "\n"

@@ -1,0 +1,13 @@
+Document 0-100
+  Tag 0-99 <span>
+    openStart: OpenTagStart 0-5 "<span"
+    openEnd: OpenTagEnd 6-7 ">"
+    Text 7-23 "\n  some text\n\n  "
+    Tag 23-91 <custom-element>
+      openStart: OpenTagStart 23-38 "<custom-element"
+      openEnd: OpenTagEnd 42-43 ">"
+      Text 43-74 "\n    custom element\n    text\n  "
+      close: CloseTag 74-91 "</custom-element>"
+    Text 91-92 "\n"
+    close: CloseTag 92-99 "</span>"
+  Text 99-100 "\n"

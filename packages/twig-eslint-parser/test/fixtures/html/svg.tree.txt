@@ -1,0 +1,13 @@
+Document 0-56
+  Tag 0-56 <svg>
+    openStart: OpenTagStart 0-4 "<svg"
+    Attribute 5-39
+      key: AttributeKey 5-10 "xmlns"
+      startWrapper: AttributeValueWrapperStart 11-12 "\""
+      value: AttributeValue 12-38 "http://www.w3.org/2000/svg"
+      endWrapper: AttributeValueWrapperEnd 38-39 "\""
+    openEnd: OpenTagEnd 39-40 ">"
+    Tag 40-50 <circle> self-closing
+      openStart: OpenTagStart 40-47 "<circle"
+      openEnd: OpenTagEnd 48-50 "/>"
+    close: CloseTag 50-56 "</svg>"

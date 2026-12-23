@@ -1,0 +1,33 @@
+Document 0-195
+  Tag 0-44 <div>
+    openStart: OpenTagStart 0-4 "<div"
+    Attribute 5-16
+      key: AttributeKey 5-8 "key"
+      value: AttributeValue 11-16 "value"
+    Attribute 18-37
+      key: AttributeKey 18-29 "and-another"
+      value: AttributeValue 32-37 "value"
+    openEnd: OpenTagEnd 37-38 ">"
+    close: CloseTag 38-44 "</div>"
+  Text 44-46 "\n\n"
+  Tag 46-194 <span>
+    openStart: OpenTagStart 46-51 "<span"
+    Attribute 52-73
+      key: AttributeKey 52-56 "some"
+      value: AttributeValue 57-73 "custom-attribute"
+    openEnd: OpenTagEnd 73-74 ">"
+    Text 74-90 "\n  some text\n\n  "
+    Tag 90-186 <custom-element>
+      openStart: OpenTagStart 90-105 "<custom-element"
+      Attribute 106-114
+        key: AttributeKey 106-109 "and"
+        value: AttributeValue 110-114 "here"
+      Attribute 119-134
+        key: AttributeKey 119-127 "and-even"
+        value: AttributeValue 130-134 "here"
+      openEnd: OpenTagEnd 137-138 ">"
+      Text 138-169 "\n    custom element\n    text\n  "
+      close: CloseTag 169-186 "</custom-element>"
+    Text 186-187 "\n"
+    close: CloseTag 187-194 "</span>"
+  Text 194-195 "\n"

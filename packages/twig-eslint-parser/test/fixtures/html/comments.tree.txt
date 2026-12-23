@@ -1,0 +1,38 @@
+Document 0-175
+  Comment 0-21
+    open: CommentOpen 0-4 "<!--"
+    value: CommentContent 4-18 " some comment "
+    close: CommentClose 18-21 "-->"
+  Text 21-23 "\n\n"
+  Tag 23-108 <div>
+    openStart: OpenTagStart 23-27 "<div"
+    openEnd: OpenTagEnd 27-28 ">"
+    Text 28-31 "\n  "
+    Tag 31-70 <span>
+      openStart: OpenTagStart 31-36 "<span"
+      openEnd: OpenTagEnd 36-37 ">"
+      Text 37-42 "\n    "
+      Comment 42-60
+        open: CommentOpen 42-46 "<!--"
+        value: CommentContent 46-57 "another-one"
+        close: CommentClose 57-60 "-->"
+      Text 60-63 "\n  "
+      close: CloseTag 63-70 "</span>"
+    Text 70-74 "\n\n  "
+    Comment 74-101
+      open: CommentOpen 74-78 "<!--"
+      value: CommentContent 78-98 "\n\n  multi\n\n  line\n  "
+      close: CommentClose 98-101 "-->"
+    Text 101-102 "\n"
+    close: CloseTag 102-108 "</div>"
+  Text 108-110 "\n\n"
+  Comment 110-135
+    open: CommentOpen 110-114 "<!--"
+    value: CommentContent 114-132 " closing\n\ncomment "
+    close: CommentClose 132-135 "-->"
+  Text 135-137 "\n\n"
+  Comment 137-174
+    open: CommentOpen 137-141 "<!--"
+    value: CommentContent 141-171 "         spaces here          "
+    close: CommentClose 171-174 "-->"
+  Text 174-175 "\n"

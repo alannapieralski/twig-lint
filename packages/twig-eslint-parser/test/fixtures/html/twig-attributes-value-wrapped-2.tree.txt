@@ -1,0 +1,18 @@
+Document 0-41
+  Tag 0-41 <div>
+    openStart: OpenTagStart 0-4 "<div"
+    Attribute 5-34
+      key: AttributeKey 5-10 "class"
+      startWrapper: AttributeValueWrapperStart 11-12 "\""
+      value: AttributeValue 12-33 "one {{two}} {{three}}"
+        Part 12-16 "one "
+        Template 16-23 "{{two}}"
+          open: OpenTemplate 16-18 "{{"
+          close: CloseTemplate 21-23 "}}"
+        Part 23-24 " "
+        Template 24-33 "{{three}}"
+          open: OpenTemplate 24-26 "{{"
+          close: CloseTemplate 31-33 "}}"
+      endWrapper: AttributeValueWrapperEnd 33-34 "\""
+    openEnd: OpenTagEnd 34-35 ">"
+    close: CloseTag 35-41 "</div>"

@@ -94,7 +94,7 @@ function countedLineNumbers(source: string): readonly number[] {
 const CLOSING_DELIMITER_TYPES: ReadonlySet<string> = new Set(['VARIABLE_END', 'TAG_END', 'COMMENT_END']);
 const CLOSING_DELIMITER_LENGTH = 2;
 
-function twigRangesFromOwnLexer(source: string): TwigRange[] {
+export function twigRangesFromOwnLexer(source: string): TwigRange[] {
   return groupTwigBlocks(tokenizeTwig(source)).map((block) => {
     const closingDelimiter = block.tokens.findLast((token) => CLOSING_DELIMITER_TYPES.has(token.type));
 

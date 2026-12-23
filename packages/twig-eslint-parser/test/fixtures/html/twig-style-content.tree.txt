@@ -1,0 +1,9 @@
+Document 0-26
+  StyleTag 0-26
+    openStart: OpenStyleTagStart 0-6 "<style"
+    value: StyleTagContent 7-18 "{{content}}"
+      Template 7-18 "{{content}}"
+        open: OpenTemplate 7-9 "{{"
+        close: CloseTemplate 16-18 "}}"
+    openEnd: OpenStyleTagEnd 6-7 ">"
+    close: CloseStyleTag 18-26 "</style>"

@@ -1,0 +1,38 @@
+Document 0-229
+  StyleTag 0-93
+    openStart: OpenStyleTagStart 0-6 "<style"
+    Attribute 7-22
+      key: AttributeKey 7-11 "type"
+      startWrapper: AttributeValueWrapperStart 12-13 "\""
+      value: AttributeValue 13-21 "text/css"
+      endWrapper: AttributeValueWrapperEnd 21-22 "\""
+    Attribute 23-41
+      key: AttributeKey 23-29 "custom"
+      startWrapper: AttributeValueWrapperStart 30-31 "\""
+      value: AttributeValue 31-40 "attribute"
+      endWrapper: AttributeValueWrapperEnd 40-41 "\""
+    value: StyleTagContent 42-85 "\n  body {\n    background-color: white;\n  }\n"
+    openEnd: OpenStyleTagEnd 41-42 ">"
+    close: CloseStyleTag 85-93 "</style>"
+  Text 93-95 "\n\n"
+  Tag 95-228 <div>
+    openStart: OpenTagStart 95-99 "<div"
+    openEnd: OpenTagEnd 99-100 ">"
+    Text 100-103 "\n  "
+    StyleTag 103-221
+      openStart: OpenStyleTagStart 103-109 "<style"
+      Attribute 114-120
+        key: AttributeKey 114-120 "custom"
+      Attribute 125-140
+        key: AttributeKey 125-129 "type"
+        startWrapper: AttributeValueWrapperStart 130-131 "\""
+        value: AttributeValue 131-139 "text/css"
+        endWrapper: AttributeValueWrapperEnd 139-140 "\""
+      Attribute 146-160
+        key: AttributeKey 146-160 "another-custom"
+      value: StyleTagContent 164-213 "\n    body {\n      background-color: red;\n    }\n  "
+      openEnd: OpenStyleTagEnd 163-164 ">"
+      close: CloseStyleTag 213-221 "</style>"
+    Text 221-222 "\n"
+    close: CloseTag 222-228 "</div>"
+  Text 228-229 "\n"

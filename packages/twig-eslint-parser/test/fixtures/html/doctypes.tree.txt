@@ -1,0 +1,61 @@
+Document 0-304
+  Doctype 0-10
+    open: DoctypeOpen 0-9 "<!DOCTYPE"
+    close: DoctypeClose 9-10 ">"
+  Text 10-12 "\n\n"
+  Doctype 12-22
+    open: DoctypeOpen 12-21 "<!doctype"
+    close: DoctypeClose 21-22 ">"
+  Text 22-24 "\n\n"
+  Doctype 24-66
+    open: DoctypeOpen 24-33 "<!DOCTYPE"
+    DoctypeAttribute 34-50
+      startWrapper: DoctypeAttributeWrapperStart 34-35 "\""
+      value: DoctypeAttributeValue 35-49 "some attribute"
+      endWrapper: DoctypeAttributeWrapperEnd 49-50 "\""
+    DoctypeAttribute 51-64
+      startWrapper: DoctypeAttributeWrapperStart 51-52 "'"
+      value: DoctypeAttributeValue 52-63 "another-one"
+      endWrapper: DoctypeAttributeWrapperEnd 63-64 "'"
+    close: DoctypeClose 65-66 ">"
+  Text 66-68 "\n\n"
+  Doctype 68-90
+    open: DoctypeOpen 68-77 "<!DOCTYPE"
+    DoctypeAttribute 78-82
+      value: DoctypeAttributeValue 78-82 "html"
+    DoctypeAttribute 83-89
+      value: DoctypeAttributeValue 83-89 "PUBLIC"
+    close: DoctypeClose 89-90 ">"
+  Text 90-92 "\n\n"
+  Doctype 92-193
+    open: DoctypeOpen 92-101 "<!DOCTYPE"
+    DoctypeAttribute 102-106
+      value: DoctypeAttributeValue 102-106 "HTML"
+    DoctypeAttribute 107-113
+      value: DoctypeAttributeValue 107-113 "PUBLIC"
+    DoctypeAttribute 114-150
+      startWrapper: DoctypeAttributeWrapperStart 114-115 "\""
+      value: DoctypeAttributeValue 115-149 "-//W3C//DTD HTML 4.01 Frameset//EN"
+      endWrapper: DoctypeAttributeWrapperEnd 149-150 "\""
+    DoctypeAttribute 151-192
+      startWrapper: DoctypeAttributeWrapperStart 151-152 "\""
+      value: DoctypeAttributeValue 152-191 "http://www.w3.org/TR/html4/frameset.dtd"
+      endWrapper: DoctypeAttributeWrapperEnd 191-192 "\""
+    close: DoctypeClose 192-193 ">"
+  Text 193-195 "\n\n"
+  Doctype 195-303
+    open: DoctypeOpen 195-204 "<!DOCTYPE"
+    DoctypeAttribute 207-211
+      value: DoctypeAttributeValue 207-211 "HTML"
+    DoctypeAttribute 212-218
+      value: DoctypeAttributeValue 212-218 "PUBLIC"
+    DoctypeAttribute 221-257
+      startWrapper: DoctypeAttributeWrapperStart 221-222 "'"
+      value: DoctypeAttributeValue 222-256 "-//W3C//DTD HTML 4.01 Frameset//EN"
+      endWrapper: DoctypeAttributeWrapperEnd 256-257 "'"
+    DoctypeAttribute 260-301
+      startWrapper: DoctypeAttributeWrapperStart 260-261 "\""
+      value: DoctypeAttributeValue 261-300 "http://www.w3.org/TR/html4/frameset.dtd"
+      endWrapper: DoctypeAttributeWrapperEnd 300-301 "\""
+    close: DoctypeClose 302-303 ">"
+  Text 303-304 "\n"

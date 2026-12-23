@@ -1,0 +1,7 @@
+Document 0-40
+  Text 0-14 "opening text\n\n"
+  Tag 14-25 <div>
+    openStart: OpenTagStart 14-18 "<div"
+    openEnd: OpenTagEnd 18-19 ">"
+    close: CloseTag 19-25 "</div>"
+  Text 25-40 "\n\nclosing text\n"

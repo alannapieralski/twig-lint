@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseForESLint, TwigSyntaxError } from '../../src/index.js';
+import { createRandom, pick } from '../support/random.js';
 
 const PIECES = [
   'a', 'b', '1', '"s"', '"x#{y}"', "'q'", '(', ')', '[', ']', '{', '}', ',', ':', '.', '?', '?.', '|', '=>', '=',
@@ -18,20 +19,6 @@ const WRAPPERS: readonly ((expression: string) => string)[] = [
   (expression) => `{% with ${expression} %}{% endwith %}`,
   (expression) => `{% block ${expression} %}x{% endblock %}`,
 ];
-
-function createRandom(seed: number): () => number {
-  let state = seed;
-
-  return () => {
-    state = (state * 1664525 + 1013904223) >>> 0;
-
-    return state / 2 ** 32;
-  };
-}
-
-function pick<T>(items: readonly T[], random: () => number): T {
-  return items[Math.floor(random() * items.length)] as T;
-}
 
 function buildTemplate(random: () => number): string {
   const length = 1 + Math.floor(random() * 9);

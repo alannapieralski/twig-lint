@@ -1,0 +1,11 @@
+Document 0-21
+  Tag 0-21 <div>
+    openStart: OpenTagStart 0-4 "<div"
+    Attribute 5-14
+      key: AttributeKey 5-7 "id"
+      value: AttributeValue 8-14 "{{id}}"
+        Template 8-14 "{{id}}"
+          open: OpenTemplate 8-10 "{{"
+          close: CloseTemplate 12-14 "}}"
+    openEnd: OpenTagEnd 14-15 ">"
+    close: CloseTag 15-21 "</div>"

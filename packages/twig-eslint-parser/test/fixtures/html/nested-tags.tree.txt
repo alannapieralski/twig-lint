@@ -1,0 +1,19 @@
+Document 0-89
+  Tag 0-88 <div>
+    openStart: OpenTagStart 0-4 "<div"
+    openEnd: OpenTagEnd 4-5 ">"
+    Text 5-8 "\n  "
+    Tag 8-81 <span>
+      openStart: OpenTagStart 8-13 "<span"
+      openEnd: OpenTagEnd 13-14 ">"
+      Text 14-34 "\n    some text\n\n    "
+      Tag 34-71 <span>
+        openStart: OpenTagStart 34-39 "<span"
+        openEnd: OpenTagEnd 39-40 ">"
+        Text 40-64 "\n      another text\n    "
+        close: CloseTag 64-71 "</span>"
+      Text 71-74 "\n  "
+      close: CloseTag 74-81 "</span>"
+    Text 81-82 "\n"
+    close: CloseTag 82-88 "</div>"
+  Text 88-89 "\n"

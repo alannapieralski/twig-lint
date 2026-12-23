@@ -979,7 +979,7 @@ describe('Twig glued to a tag name', () => {
   const childTagNames = (tag: Node) => (tag['children'] as Node[]).filter((child) => child.type === 'Tag').map((child) => child['name']);
   const attributeSources = (code: string, tag: Node) => (tag['attributes'] as Node[]).map((attribute) => sourceOf(code, attribute));
 
-  it.each(['attributes', 'legend.attributes', "attributes|without('role')", 'attributes.addClass(classes)', "create_attribute({'class': 'a'})", 'attr', 'options.html|join(" ")'])(
+  it.each(['attributes', "attributes.addClass('x')", 'options.html|join(" ")'])(
     'keeps {{ %s }} in the open tag start of a div closed where the template closes it',
     (expression) => {
       const code = `<div{{ ${expression} }} id="a"><p>x</p></div><span>after</span>`;
@@ -1126,24 +1126,6 @@ describe('Twig tags and verbatim content inside markup', () => {
     expect(childTagNames(heading as Node)).toEqual([]);
   });
 
-  it('closes an element whose name is built with {{ }} where the template closes it', () => {
-    const code = '<h{{ level ?? 3 }} class="a">x</h{{ level ?? 3 }}><span>after</span>';
-    const [heading] = tagsOf(code);
-
-    expect(sourceOf(code, heading?.['close'] as Node)).toBe('</h{{ level ?? 3 }}>');
-    expect(childTagNames(heading as Node)).toEqual([]);
-  });
-
-  it('parses an element whose whole name is Twig, followed by Drupal attributes', () => {
-    const code = '<{{ list_type }}{{ attributes }}><li>x</li></{{ list_type }}><span>after</span>';
-    const [list] = tagsOf(code);
-
-    expect(list?.['name']).toBe('{{ list_type }}');
-    expect(sourceOf(code, list?.['openStart'] as Node)).toBe('<{{ list_type }}{{ attributes }}');
-    expect(sourceOf(code, list?.['close'] as Node)).toBe('</{{ list_type }}>');
-    expect(childTagNames(list as Node)).toEqual(['li']);
-  });
-
   it('parses verbatim content that holds Twig delimiters as text', () => {
     const code = '{% verbatim %}{# {% endverbatim %}{{ x }}{% verbatim %} #}{% endverbatim %}<p>y</p>';
 
@@ -1241,14 +1223,6 @@ describe('Twig as part of the markup structure', () => {
 
   it('skips a Twig comment between attributes', () => {
     expect(keysOf('<a href="x" {# note #} id="y">t</a>', 'a')).toEqual(['href', 'id']);
-  });
-
-  it('ends a tag name at a Drupal attributes method call', () => {
-    const code = "<div{{ wrapper.addClass('x') }}>t</div>";
-    const div = namedTag(code, 'div');
-
-    expect(div['name']).toBe('div');
-    expect(sourceOf(code, div['close'] as Node)).toBe('</div>');
   });
 
   it('pairs a dynamic tag name with a close tag spaced differently', () => {

@@ -1,0 +1,8 @@
+Document 0-18
+  Comment 0-18
+    open: CommentOpen 0-4 "<!--"
+    value: CommentContent 4-15 "{{comment}}"
+      Template 4-15 "{{comment}}"
+        open: OpenTemplate 4-6 "{{"
+        close: CloseTemplate 13-15 "}}"
+    close: CommentClose 15-18 "-->"
