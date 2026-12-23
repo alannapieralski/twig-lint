@@ -6,7 +6,9 @@ export type AttributeWrapper = NonNullable<AttributeNode['startWrapper']>;
 
 export type AttributeValue = NonNullable<AttributeNode['value']>;
 
-export type TagWithAttributes = Omit<ParsedTag, 'attributes'> & { readonly attributes: readonly AttributeNode[] };
+export type TagWithAttributes = Omit<ParsedTag, 'attributes'> & {
+  readonly attributes: readonly AttributeNode[] 
+};
 
 export type QuoteSource = Pick<TagSource, 'text' | 'blocks' | 'attributesOf' | 'unreadableTagStarts'> & {
   readonly htmlQuote: TwigQuote;

@@ -9,13 +9,22 @@ export function findContentEdges(tag: TagNode, close: NonNullable<TagNode['close
   const leadingWhitespace = countLeadingHtmlWhitespace(content);
 
   if (leadingWhitespace === content.length) {
-    return [{ range: [contentStart, contentEnd], messageId: 'unexpectedAfterClosingBracket' }];
+    return [{
+      range: [contentStart, contentEnd],
+      messageId: 'unexpectedAfterClosingBracket' 
+    }];
   }
 
   const trailingStart = contentEnd - countTrailingHtmlWhitespace(content);
 
   return [
-    { range: [contentStart, contentStart + leadingWhitespace], messageId: 'unexpectedAfterClosingBracket' },
-    { range: [trailingStart, contentEnd], messageId: 'unexpectedBeforeOpeningBracket' },
+    {
+      range: [contentStart, contentStart + leadingWhitespace],
+      messageId: 'unexpectedAfterClosingBracket' 
+    },
+    {
+      range: [trailingStart, contentEnd],
+      messageId: 'unexpectedBeforeOpeningBracket' 
+    },
   ];
 }

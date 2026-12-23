@@ -6,11 +6,13 @@ export function htmlTextOf(value: AttributeValue | undefined): string {
   if (!value) {
     return '';
   }
+
   if (!value.parts?.length) {
     return value.value;
   }
 
-  return value.parts.filter((part) => part.type === 'Part').map((part) => part.value).join('');
+  return value.parts.filter((part) => part.type === 'Part').map((part) => part.value)
+    .join('');
 }
 
 export function printsTwigOutput(value: AttributeValue | undefined): boolean {

@@ -21,6 +21,8 @@ export const noParseErrors: Rule.RuleModule = {
     const options = resolveOptions(context.options[0]);
     const { diagnostics } = readTwigServices(context.sourceCode, context.id);
 
-    return { Program: () => reportProblems(context, findParseErrorProblems(diagnostics, options)) };
+    return {
+      Program: () => reportProblems(context, findParseErrorProblems(diagnostics, options)) 
+    };
   },
 };

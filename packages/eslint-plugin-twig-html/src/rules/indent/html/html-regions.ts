@@ -31,7 +31,9 @@ function isDefined<Value>(value: Value | undefined): value is Value {
 function findSkippedInElement(
   element: Element,
   unreadableTagStarts: ReadonlySet<number>,
-  attributes: readonly { readonly range: Range }[],
+  attributes: readonly {
+    readonly range: Range 
+  }[],
   ignoredNames: ReadonlySet<string>,
   whitespaceSensitiveNames: ReadonlySet<string>,
 ): Range[] {
@@ -43,6 +45,7 @@ function findSkippedInElement(
   }
 
   const isUnreadableOpenTag = isOpenTagUnreadable(element, unreadableTagStarts);
+
   if (isUnreadableOpenTag) {
     return [[openStart.range[1], element.range[1]]];
   }
@@ -56,6 +59,7 @@ function findSkippedInElement(
   }
 
   const isContentLeftAlone = Object.hasOwn(RAW_TEXT_ELEMENT_NAMES, element.type) || ignoredNames.has(elementNameOf(element));
+
   if (isContentLeftAlone) {
     return [...attributeInteriors, [openEnd.range[1], close.range[0]]];
   }
@@ -65,14 +69,17 @@ function findSkippedInElement(
 
 function findTextLeftUnread(document: MarkupNode, text: string): Range[] {
   const treeEnd = document.range[1];
+
   return treeEnd < text.length ? [[treeEnd, Infinity]] : [];
 }
 
 function findUnclosedContent(element: Element): Range | undefined {
   const hasUnclosedChildren = !element.close && (element.children ?? []).length > 0;
+
   if (!element.openEnd || !hasUnclosedChildren) {
     return undefined;
   }
+
   return [element.openEnd.range[1], element.range[1]];
 }
 

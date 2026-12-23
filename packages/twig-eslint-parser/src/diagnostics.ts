@@ -25,21 +25,33 @@ export function compareDiagnostics(first: TwigDiagnostic, second: TwigDiagnostic
   return first.range[0] - second.range[0] || first.range[1] - second.range[1] || first.code.localeCompare(second.code);
 }
 
-export type MarkupErrorMessages = { readonly [Code in ParseError['code']]: (error: Extract<ParseError, { code: Code }>, text: string) => string };
+export type MarkupErrorMessages = { readonly [Code in ParseError['code']]: (error: Extract<ParseError, {
+  code: Code 
+}>, text: string) => string };
 
-function openTagTextOf(element: { readonly openStart: { readonly range: Range } }, text: string): string {
+function openTagTextOf(element: {
+  readonly openStart: {
+    readonly range: Range 
+  } 
+}, text: string): string {
   return `${text.slice(...element.openStart.range)}>`;
 }
 
-function describeInvalidEndTag(error: Extract<ParseError, { code: 'x-invalid-end-tag' }>, text: string): string {
+function describeInvalidEndTag(error: Extract<ParseError, {
+  code: 'x-invalid-end-tag' 
+}>, text: string): string {
   const writtenEndTag = text.slice(...error.range);
+
   if (error.selfClosedElement) {
     const writtenTag = `${text.slice(...error.selfClosedElement.openStart.range)} … />`;
+
     return `${writtenEndTag} closes nothing, because the ${writtenTag} before it already ended with "/>". Remove the "/" there or remove this closing tag.`;
   }
+
   if (!error.openElement) {
     return `${writtenEndTag} closes nothing, because no element is open. Remove it or add the opening tag.`;
   }
+
   return `${writtenEndTag} does not match the open ${openTagTextOf(error.openElement, text)}. Remove it or correct its name.`;
 }
 

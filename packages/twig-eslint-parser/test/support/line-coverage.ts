@@ -9,9 +9,25 @@ import type { TwigRange } from './html-oracle.js';
 import type { OutputIssue } from './output-checks.js';
 
 export type DamageCause = 'unparseable' | 'twig-unconverted' | 'unread' | 'misread' | 'misplaced' | 'malformed-node' | 'branch-split' | 'template-defect';
+
 export type LineStatus = 'parsed' | 'fault' | 'branchSplit' | 'templateDefect';
-export type DamageSpan = { readonly cause: DamageCause; readonly startLine: number; readonly endLine: number; readonly detail: string };
-export type TwigReading = { readonly kind: 'oracle'; readonly golden: Golden } | { readonly kind: 'rejected-by-twig' } | { readonly kind: 'own-lexer' };
+
+export type DamageSpan = {
+  readonly cause: DamageCause;
+  readonly startLine: number;
+  readonly endLine: number;
+  readonly detail: string 
+};
+
+export type TwigReading = {
+  readonly kind: 'oracle';
+  readonly golden: Golden 
+} | {
+  readonly kind: 'rejected-by-twig' 
+} | {
+  readonly kind: 'own-lexer' 
+};
+
 export type LineCoverage = {
   readonly countedLines: number;
   readonly lineStatuses: Readonly<Record<LineStatus, number>>;
@@ -21,7 +37,12 @@ export type LineCoverage = {
 };
 
 type Range = readonly [number, number];
-type LocatedIssue = { readonly cause: DamageCause; readonly range: Range | undefined; readonly line: number | undefined; readonly detail: string };
+type LocatedIssue = {
+  readonly cause: DamageCause;
+  readonly range: Range | undefined;
+  readonly line: number | undefined;
+  readonly detail: string 
+};
 
 export const DAMAGE_CAUSES_BY_PRECEDENCE: readonly DamageCause[] = ['unparseable', 'twig-unconverted', 'unread', 'misread', 'misplaced', 'malformed-node', 'branch-split', 'template-defect'];
 
@@ -35,6 +56,7 @@ const statusOfCause: Readonly<Record<DamageCause, LineStatus>> = {
   'branch-split': 'branchSplit',
   'template-defect': 'templateDefect',
 };
+
 const causeOfCheck: Readonly<Record<string, DamageCause>> = {
   'template is valid Twig and HTML': 'unparseable',
   'parses': 'unparseable',
@@ -58,6 +80,7 @@ const causeOfCheck: Readonly<Record<string, DamageCause>> = {
   'html: element closes': 'template-defect',
   'html-oracle: unmatched end tags': 'template-defect',
 };
+
 const LINE_BREAK_PATTERN = /\r\n|[\r\n\u2028\u2029]/;
 
 function causeOf(check: string): DamageCause {
@@ -74,7 +97,12 @@ const CLOSING_DELIMITER_LENGTH = 2;
 function twigRangesFromOwnLexer(source: string): TwigRange[] {
   return groupTwigBlocks(tokenizeTwig(source)).map((block) => {
     const closingDelimiter = block.tokens.findLast((token) => CLOSING_DELIMITER_TYPES.has(token.type));
-    return { start: block.start, end: closingDelimiter ? closingDelimiter.start + CLOSING_DELIMITER_LENGTH : block.end, kind: block.kind };
+
+    return {
+      start: block.start,
+      end: closingDelimiter ? closingDelimiter.start + CLOSING_DELIMITER_LENGTH : block.end,
+      kind: block.kind 
+    };
   });
 }
 
@@ -94,48 +122,74 @@ function oracleIssuesFor(source: string, reading: TwigReading): readonly OutputI
   try {
     return compareWithHtmlOracle(source, twigRangesOf(source, reading), parseForESLint(source).ast, Infinity);
   } catch (error) {
-    return [{ check: 'html-oracle: reads the Twig oracle', detail: describeError(error) }];
+    return [{
+      check: 'html-oracle: reads the Twig oracle',
+      detail: describeError(error) 
+    }];
   }
 }
 
 function locate(issue: OutputIssue, cause: DamageCause): LocatedIssue {
-  return { cause, range: issue.range, line: issue.line, detail: issue.detail };
+  return {
+    cause,
+    range: issue.range,
+    line: issue.line,
+    detail: issue.detail 
+  };
 }
 
 function issuesToLocate(source: string, reading: TwigReading): readonly LocatedIssue[] {
   const outputIssues = checkParserOutput(source);
   const parseFailure = outputIssues.find(isParseFailure);
+
   if (parseFailure) {
     const cause = reading.kind === 'rejected-by-twig' ? 'template-defect' : 'unparseable';
-    return [{ cause, range: [0, source.length], line: undefined, detail: parseFailure.detail }];
+
+    return [{
+      cause,
+      range: [0, source.length],
+      line: undefined,
+      detail: parseFailure.detail 
+    }];
   }
+
   return [...outputIssues, ...oracleIssuesFor(source, reading)].map((issue) => locate(issue, causeOf(issue.check)));
 }
 
 function lineSpanOf(issue: LocatedIssue, lineOf: (offset: number) => number): readonly [number, number] | undefined {
   if (issue.range) {
     const [start, end] = issue.range;
+
     return [lineOf(start), lineOf(Math.max(start, end - 1))];
   }
+
   return issue.line === undefined ? undefined : [issue.line, issue.line];
 }
 
 function mergeSpans(spans: readonly DamageSpan[]): DamageSpan[] {
   const merged: DamageSpan[] = [];
   const sorted = [...spans].sort((first, second) => first.startLine - second.startLine || DAMAGE_CAUSES_BY_PRECEDENCE.indexOf(first.cause) - DAMAGE_CAUSES_BY_PRECEDENCE.indexOf(second.cause));
+
   for (const span of sorted) {
     const previous = merged.find((candidate) => candidate.cause === span.cause && span.startLine <= candidate.endLine + 1);
+
     if (!previous) {
       merged.push(span);
       continue;
     }
-    merged[merged.indexOf(previous)] = { ...previous, endLine: Math.max(previous.endLine, span.endLine) };
+
+    merged[merged.indexOf(previous)] = {
+      ...previous,
+      endLine: Math.max(previous.endLine, span.endLine) 
+    };
   }
+
   return merged.sort((first, second) => first.startLine - second.startLine);
 }
 
 function winningCauseOf(line: number, spans: readonly DamageSpan[]): DamageCause | undefined {
   const covering = spans.filter((span) => span.startLine <= line && line <= span.endLine).map((span) => span.cause);
+
   return DAMAGE_CAUSES_BY_PRECEDENCE.find((cause) => covering.includes(cause));
 }
 
@@ -145,25 +199,49 @@ export function measureLineCoverage(source: string, reading: TwigReading): LineC
   const lineOf = (offset: number) => locateOffset(offset).line;
   const issues = issuesToLocate(source, reading);
   const unlocated = issues.filter((issue) => issue.range === undefined && issue.line === undefined);
+
   const rawSpans = issues.flatMap((issue): DamageSpan[] => {
     const lines = lineSpanOf(issue, lineOf);
-    return lines ? [{ cause: issue.cause, startLine: lines[0], endLine: lines[1], detail: issue.detail }] : [];
+
+    return lines ? [{
+      cause: issue.cause,
+      startLine: lines[0],
+      endLine: lines[1],
+      detail: issue.detail 
+    }] : [];
   });
+
   const spans = mergeSpans(rawSpans);
 
-  const lineStatuses: Record<LineStatus, number> = { parsed: 0, fault: 0, branchSplit: 0, templateDefect: 0 };
+  const lineStatuses: Record<LineStatus, number> = {
+    parsed: 0,
+    fault: 0,
+    branchSplit: 0,
+    templateDefect: 0 
+  };
+
   const causeLines: Partial<Record<DamageCause, number>> = {};
   const countedLines = countedLineNumbers(source);
+
   for (const line of countedLines) {
     const cause = winningCauseOf(line, rawSpans);
+
     if (cause === undefined) {
       lineStatuses.parsed += 1;
       continue;
     }
+
     lineStatuses[statusOfCause[cause]] += 1;
     causeLines[cause] = (causeLines[cause] ?? 0) + 1;
   }
-  return { countedLines: countedLines.length, lineStatuses, causeLines, spans, unlocatedIssues: unlocated.length };
+
+  return {
+    countedLines: countedLines.length,
+    lineStatuses,
+    causeLines,
+    spans,
+    unlocatedIssues: unlocated.length 
+  };
 }
 
 export function statusOfDamage(cause: DamageCause): LineStatus {

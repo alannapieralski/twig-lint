@@ -14,6 +14,7 @@ const MAX_LISTED_SPANS_PER_TEMPLATE = 3;
 
 export function scoreOf(lines: number, uncovered: number, excused: number): number {
   const scoredLines = lines - excused;
+
   return scoredLines === 0 ? 100 : ((scoredLines - uncovered) / scoredLines) * 100;
 }
 
@@ -30,18 +31,27 @@ export function summariseCoverage(coverage: readonly TemplateCoverage[]): Covera
   const lines = scored.reduce((sum, entry) => sum + entry.lines, 0);
   const uncovered = scored.reduce((sum, entry) => sum + entry.uncovered, 0);
   const excused = scored.reduce((sum, entry) => sum + entry.excused, 0);
-  return { templates: scored.length, lines, uncovered, excused, score: scoreOf(lines, uncovered, excused) };
+
+  return {
+    templates: scored.length,
+    lines,
+    uncovered,
+    excused,
+    score: scoreOf(lines, uncovered, excused) 
+  };
 }
 
 function describeTemplate(entry: TemplateCoverage): string {
   const spans = entry.spans.filter((span) => !span.isExcused).slice(0, MAX_LISTED_SPANS_PER_TEMPLATE);
   const where = spans.map((span) => `${span.startLine}${span.endLine === span.startLine ? '' : `-${span.endLine}`} ${span.label}`).join('; ');
+
   return `- ${entry.template.root} :: ${entry.template.relativePath}: ${entry.uncovered} of ${entry.lines} lines (${where})`;
 }
 
 export function renderCoverage(id: string, coverage: readonly TemplateCoverage[]): string {
   const scored = templatesToScore(coverage);
   const totals = summariseCoverage(coverage);
+
   const lines = [
     '',
     `## Line coverage: ${id}`,
@@ -52,14 +62,20 @@ export function renderCoverage(id: string, coverage: readonly TemplateCoverage[]
     '| Root | Templates | Lines | Not read | Not scored | Score |',
     '|---|---|---|---|---|---|',
   ];
+
   for (const [root, entries] of Map.groupBy(scored, (entry) => entry.template.root)) {
     const rootTotals = summariseCoverage(entries);
+
     lines.push(`| ${root} | ${rootTotals.templates} | ${rootTotals.lines} | ${rootTotals.uncovered} | ${rootTotals.excused} | ${formatScore(rootTotals.score)} |`);
   }
-  const worst = scored.filter((entry) => entry.uncovered > 0).sort((first, second) => second.uncovered - first.uncovered).slice(0, MAX_LISTED_TEMPLATES);
+
+  const worst = scored.filter((entry) => entry.uncovered > 0).sort((first, second) => second.uncovered - first.uncovered)
+    .slice(0, MAX_LISTED_TEMPLATES);
+
   if (worst.length > 0) {
     lines.push('', `Templates with the most lines not read (first ${MAX_LISTED_TEMPLATES}):`, '', ...worst.map(describeTemplate));
   }
+
   return `${lines.join('\n')}\n`;
 }
 

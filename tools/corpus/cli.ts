@@ -20,17 +20,46 @@ const USAGE = `Usage: npm run corpus -- [options]
 
 const { values } = parseArgs({
   options: {
-    package: { type: 'string' },
-    rule: { type: 'string' },
-    check: { type: 'string' },
-    roots: { type: 'string' },
-    quick: { type: 'boolean', default: false },
-    sample: { type: 'string', default: '0' },
-    'update-baseline': { type: 'boolean', default: false },
-    strict: { type: 'boolean', default: false },
-    slow: { type: 'boolean', default: false },
-    list: { type: 'boolean', default: false },
-    help: { type: 'boolean', default: false },
+    package: {
+      type: 'string' 
+    },
+    rule: {
+      type: 'string' 
+    },
+    check: {
+      type: 'string' 
+    },
+    roots: {
+      type: 'string' 
+    },
+    quick: {
+      type: 'boolean',
+      default: false 
+    },
+    sample: {
+      type: 'string',
+      default: '0' 
+    },
+    'update-baseline': {
+      type: 'boolean',
+      default: false 
+    },
+    strict: {
+      type: 'boolean',
+      default: false 
+    },
+    slow: {
+      type: 'boolean',
+      default: false 
+    },
+    list: {
+      type: 'boolean',
+      default: false 
+    },
+    help: {
+      type: 'boolean',
+      default: false 
+    },
   },
   strict: true,
 });
@@ -41,16 +70,25 @@ if (values.help) {
 }
 
 const sample = Number(values.sample);
+
 if (!Number.isInteger(sample) || sample < 0) {
   console.error(`--sample must be a whole number, got ${values.sample}.`);
   process.exit(2);
 }
 
 const options = {
-  ...(values.package !== undefined && { package: values.package }),
-  ...(values.rule !== undefined && { rule: values.rule }),
-  ...(values.check !== undefined && { check: values.check }),
-  ...(values.roots !== undefined && { roots: values.roots.split(',').filter((root) => root !== '') }),
+  ...(values.package !== undefined && {
+    package: values.package 
+  }),
+  ...(values.rule !== undefined && {
+    rule: values.rule 
+  }),
+  ...(values.check !== undefined && {
+    check: values.check 
+  }),
+  ...(values.roots !== undefined && {
+    roots: values.roots.split(',').filter((root) => root !== '') 
+  }),
   quick: values.quick,
   sample,
   updateBaseline: values['update-baseline'],
@@ -60,12 +98,19 @@ const options = {
 };
 
 function run(command: string, args: string[], environment: NodeJS.ProcessEnv): number {
-  const result = spawnSync(command, args, { cwd: repositoryRoot, stdio: 'inherit', env: environment });
+  const result = spawnSync(command, args, {
+    cwd: repositoryRoot,
+    stdio: 'inherit',
+    env: environment 
+  });
+
   return result.status ?? 1;
 }
 
 console.error('[corpus] building twig-eslint-parser');
+
 const buildStatus = run('npm', ['run', 'build', '-w', 'twig-eslint-parser', '--silent'], process.env);
+
 if (buildStatus !== 0) {
   process.exit(buildStatus);
 }

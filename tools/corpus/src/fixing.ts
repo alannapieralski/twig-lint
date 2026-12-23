@@ -1,11 +1,27 @@
 import type { Linter, Rule } from 'eslint';
 
 export type FixOutcome = 'settled' | 'unresolved' | 'oscillates' | 'unsettled';
-export type AppliedFix = { readonly ruleId: string | null; readonly replaced: string; readonly replacement: string };
-export type FixRun = { readonly outcome: FixOutcome; readonly output: string; readonly passes: number; readonly applied: readonly AppliedFix[] };
-type Pass = { readonly output: string; readonly applied: readonly AppliedFix[] };
 
-type FixableMessage = Linter.LintMessage & { readonly fix: Rule.Fix };
+export type AppliedFix = {
+  readonly ruleId: string | null;
+  readonly replaced: string;
+  readonly replacement: string 
+};
+
+export type FixRun = {
+  readonly outcome: FixOutcome;
+  readonly output: string;
+  readonly passes: number;
+  readonly applied: readonly AppliedFix[] 
+};
+type Pass = {
+  readonly output: string;
+  readonly applied: readonly AppliedFix[] 
+};
+
+type FixableMessage = Linter.LintMessage & {
+  readonly fix: Rule.Fix 
+};
 
 const MAX_PASSES = 10;
 const BYTE_ORDER_MARK = '\uFEFF';
@@ -20,6 +36,7 @@ function byFixRange(first: FixableMessage, second: FixableMessage): number {
 
 function removesByteOrderMark(fix: Rule.Fix): boolean {
   const [start, end] = fix.range;
+
   return (start < 0 && end >= 0) || (start === 0 && fix.text.startsWith(BYTE_ORDER_MARK));
 }
 
@@ -33,18 +50,30 @@ export function applyOnePass(sourceText: string, messages: readonly Linter.LintM
 
   for (const { fix, ruleId } of fixable) {
     const [start, end] = fix.range;
+
     if (lastEnd >= start || start > end) {
       continue;
     }
+
     if (removesByteOrderMark(fix)) {
       output = '';
     }
+
     output += text.slice(Math.max(0, lastEnd), Math.max(0, start)) + fix.text;
-    applied.push({ ruleId, replaced: text.slice(Math.max(0, start), end), replacement: fix.text });
+
+    applied.push({
+      ruleId,
+      replaced: text.slice(Math.max(0, start), end),
+      replacement: fix.text 
+    });
+
     lastEnd = end;
   }
 
-  return { output: output + text.slice(Math.max(0, lastEnd)), applied };
+  return {
+    output: output + text.slice(Math.max(0, lastEnd)),
+    applied 
+  };
 }
 
 export async function fixUntilSettled(
@@ -56,23 +85,50 @@ export async function fixUntilSettled(
   const applied: AppliedFix[] = [];
   let current = source;
   let messages = firstMessages;
+
   for (let pass = 1; pass <= MAX_PASSES; pass += 1) {
     if (!messages.some(isFixable)) {
-      return { outcome: 'settled', output: current, passes: pass - 1, applied };
+      return {
+        outcome: 'settled',
+        output: current,
+        passes: pass - 1,
+        applied 
+      };
     }
+
     const next = applyOnePass(current, messages);
+
     applied.push(...next.applied);
+
     if (next.output === current) {
-      return { outcome: 'unresolved', output: current, passes: pass, applied };
+      return {
+        outcome: 'unresolved',
+        output: current,
+        passes: pass,
+        applied 
+      };
     }
+
     if (seenOutputs.has(next.output)) {
-      return { outcome: 'oscillates', output: next.output, passes: pass, applied };
+      return {
+        outcome: 'oscillates',
+        output: next.output,
+        passes: pass,
+        applied 
+      };
     }
+
     seenOutputs.add(next.output);
     current = next.output;
     messages = await lint(current);
   }
-  return { outcome: messages.some(isFixable) ? 'unsettled' : 'settled', output: current, passes: MAX_PASSES, applied };
+
+  return {
+    outcome: messages.some(isFixable) ? 'unsettled' : 'settled',
+    output: current,
+    passes: MAX_PASSES,
+    applied 
+  };
 }
 
 export function describeFixOutcome(run: FixRun): string | undefined {

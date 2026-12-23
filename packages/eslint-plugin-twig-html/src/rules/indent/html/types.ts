@@ -9,10 +9,14 @@ export type MarkupNode = {
   readonly openEnd?: Token;
   readonly close?: Token | null;
   readonly children?: readonly MarkupNode[];
-  readonly attributes?: readonly { readonly range: Range }[];
+  readonly attributes?: readonly {
+    readonly range: Range 
+  }[];
 };
 
-export type Element = MarkupNode & { readonly openStart: Token };
+export type Element = MarkupNode & {
+  readonly openStart: Token 
+};
 
 export type OpenTag = {
   readonly start: number;

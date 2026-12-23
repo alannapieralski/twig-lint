@@ -6,7 +6,13 @@ import type { ResolvedOptions } from './options.js';
 import type { TagWithAttributes } from './types.js';
 
 function describeProblem(name: string, range: Range): Problem {
-  return { range, messageId: 'twigInAttribute', data: { name } };
+  return {
+    range,
+    messageId: 'twigInAttribute',
+    data: {
+      name 
+    } 
+  };
 }
 
 export function findInterpolatedAttributeProblems(tag: TagWithAttributes, options: ResolvedOptions): Problem[] {
@@ -26,5 +32,9 @@ export function findOmittedAttributeProblems(omittedAttributes: readonly Omitted
 export function findInterpolatedStringProblems(strings: readonly TwigStringSummary[]): Problem[] {
   const interpolatedStrings = strings.filter((string) => string.isInterpolated);
 
-  return interpolatedStrings.map((string) => ({ range: string.range, messageId: 'twigInString', data: {} }));
+  return interpolatedStrings.map((string) => ({
+    range: string.range,
+    messageId: 'twigInString',
+    data: {} 
+  }));
 }

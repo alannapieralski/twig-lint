@@ -8,6 +8,7 @@ export function findTransBodies(text: string, blocks: readonly TwigBlockSummary[
 
   return transSegments.map(({ range: [start, end] }): Range => {
     const trailingWhitespace = countTrailingHtmlWhitespace(text.slice(start, end));
+
     return [start, end - trailingWhitespace];
   });
 }

@@ -20,7 +20,9 @@ type TwigPolicy = {
   readonly firstCloseAcrossBranchesByName: ReadonlyMap<string, number>;
 };
 
-type StrayEndTag = Extract<ParseError, { code: 'x-invalid-end-tag' }>;
+type StrayEndTag = Extract<ParseError, {
+  code: 'x-invalid-end-tag' 
+}>;
 
 function findFirstCloseAcrossBranchesByName(elements: readonly MarkupElement[], blocks: readonly TwigBlockSummary[]): Map<string, number> {
   const firstCloseByName = new Map<string, number>();
@@ -30,8 +32,10 @@ function findFirstCloseAcrossBranchesByName(elements: readonly MarkupElement[], 
   for (const element of pairedAcrossBranches) {
     const closeStart = element.close?.range[0] ?? element.range[1];
     const closedWithIt = unclosedElements.filter((inner) => isRangeWithin(inner.range, element.range));
+
     for (const closed of [element, ...closedWithIt]) {
       const name = pairingKeyOf(closed.name ?? '');
+
       firstCloseByName.set(name, Math.min(firstCloseByName.get(name) ?? Infinity, closeStart));
     }
   }
@@ -41,6 +45,7 @@ function findFirstCloseAcrossBranchesByName(elements: readonly MarkupElement[], 
 
 function isOpenTagSameOnEveryBranch(tagStart: number, policy: TwigPolicy): boolean {
   const element = policy.elementsByTagStart.get(tagStart);
+
   return !element?.openEnd || isSameOnEveryTwigBranch(openTagRangeOf(element), policy.blocks);
 }
 
@@ -48,10 +53,13 @@ function isEndTagKept(error: StrayEndTag, policy: TwigPolicy): boolean {
   const isInBranch = isInsideTwigBranch(error.range[0], policy.branchSpans);
   const closedAcrossBranchesAt = policy.firstCloseAcrossBranchesByName.get(pairingKeyOf(error.name)) ?? Infinity;
   const wasClosedAcrossBranchesBefore = closedAcrossBranchesAt < error.range[0];
+
   return !isInBranch && !wasClosedAcrossBranchesBefore;
 }
 
-function isUnclosedElementKept(error: Extract<ParseError, { code: 'x-unclosed-element' }>, policy: TwigPolicy): boolean {
+function isUnclosedElementKept(error: Extract<ParseError, {
+  code: 'x-unclosed-element' 
+}>, policy: TwigPolicy): boolean {
   return isSameOnEveryTwigBranch(error.element.range, policy.blocks);
 }
 
@@ -86,5 +94,6 @@ export function applyTwigPolicy(errors: readonly ParseError[], source: TwigPolic
     elementsByTagStart: source.elementsByTagStart,
     firstCloseAcrossBranchesByName: findFirstCloseAcrossBranchesByName(source.elements, source.blocks),
   };
+
   return errors.filter((error) => isKeptByPolicy(error, policy));
 }

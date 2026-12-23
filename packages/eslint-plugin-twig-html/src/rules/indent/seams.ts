@@ -8,16 +8,21 @@ export type Seams = {
   readonly branchSplitContent: readonly Range[];
 };
 
-type CrossingSpan = { readonly range: Range; readonly splitsOpenTag: boolean };
+type CrossingSpan = {
+  readonly range: Range;
+  readonly splitsOpenTag: boolean 
+};
 
 function isCrossing(first: Range, second: Range): boolean {
   const firstStartsOutside = first[0] < second[0] && second[0] < first[1] && first[1] < second[1];
   const secondStartsOutside = second[0] < first[0] && first[0] < second[1] && second[1] < first[1];
+
   return firstStartsOutside || secondStartsOutside;
 }
 
 function frameExtentOf(segment: TwigSegment, segments: readonly TwigSegment[]): Range {
   const frameEnds = segments.filter((candidate) => candidate.frameStart === segment.frameStart).map((candidate) => candidate.extent[1]);
+
   return [segment.frameStart, Math.max(...frameEnds)];
 }
 
@@ -33,7 +38,11 @@ function findCrossingSpans(elements: readonly Element[], segments: readonly Twig
       const frameExtent = frameExtentOf(segment, segments);
       const splitsOpenTag = isInsideOpenTag(frameExtent[0]) || isInsideOpenTag(frameExtent[1]);
       const start = splitsOpenTag ? extent[0] : Math.min(inner[0], frameExtent[0]);
-      return { range: [start, Math.max(inner[1], frameExtent[1])], splitsOpenTag };
+
+      return {
+        range: [start, Math.max(inner[1], frameExtent[1])],
+        splitsOpenTag 
+      };
     });
   });
 }

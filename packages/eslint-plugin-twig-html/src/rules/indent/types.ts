@@ -10,6 +10,11 @@ export type IndentLayout = {
   readonly findCloseTagAt: (offset: number) => Range | undefined;
 };
 
-export type LineStart = { readonly lineStart: number; readonly contentStart: number };
+export type LineStart = {
+  readonly lineStart: number;
+  readonly contentStart: number 
+};
 
-export type ExpressionLine = LineStart & { readonly indentation: string };
+export type ExpressionLine = LineStart & {
+  readonly indentation: string 
+};

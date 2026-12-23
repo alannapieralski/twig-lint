@@ -5,6 +5,7 @@ import type { LineStart } from './types.js';
 
 export function indentationProblem(line: LineStart, expected: string, text: string, options: ResolvedOptions): Problem[] {
   const actual = text.slice(line.lineStart, line.contentStart);
+
   if (actual === expected) {
     return [];
   }
@@ -18,6 +19,9 @@ export function indentationProblem(line: LineStart, expected: string, text: stri
       expected: describeIndentation(expected, options.unit.name),
       actual: describeIndentation(actual, options.unit.name),
     },
-    edits: [{ range, text: expected }],
+    edits: [{
+      range,
+      text: expected 
+    }],
   }];
 }

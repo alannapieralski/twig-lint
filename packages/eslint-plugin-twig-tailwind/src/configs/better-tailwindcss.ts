@@ -7,7 +7,10 @@ type BetterTailwindcss = {
   readonly getDefaultSelectors: (typeof DefaultsModule)['getDefaultSelectors'];
 };
 
-const { peerDependencies } = createRequire(import.meta.url)('../../package.json') as { peerDependencies: Record<string, string> };
+const { peerDependencies } = createRequire(import.meta.url)('../../package.json') as {
+  peerDependencies: Record<string, string> 
+};
+
 const supportedVersions = peerDependencies['eslint-plugin-better-tailwindcss'];
 
 async function loadBetterTailwindcss(): Promise<BetterTailwindcss> {
@@ -16,14 +19,21 @@ async function loadBetterTailwindcss(): Promise<BetterTailwindcss> {
       import('eslint-plugin-better-tailwindcss'),
       import('eslint-plugin-better-tailwindcss/defaults'),
     ]);
-    return { plugin: pluginModule.default, getDefaultSelectors: defaultsModule.getDefaultSelectors };
+
+    return {
+      plugin: pluginModule.default,
+      getDefaultSelectors: defaultsModule.getDefaultSelectors 
+    };
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'ERR_MODULE_NOT_FOUND') {
       throw error;
     }
+
     throw new Error(
       `eslint-plugin-twig-tailwind could not load eslint-plugin-better-tailwindcss, which it needs as a peer dependency. Install it with: npm install --save-dev "eslint-plugin-better-tailwindcss@${supportedVersions}"`,
-      { cause: error },
+      {
+        cause: error 
+      },
     );
   }
 }

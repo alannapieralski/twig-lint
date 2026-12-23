@@ -1,1 +1,3 @@
-export type TagWithAttributes = { readonly attributes?: readonly unknown[] };
+export type TagWithAttributes = {
+  readonly attributes?: readonly unknown[] 
+};

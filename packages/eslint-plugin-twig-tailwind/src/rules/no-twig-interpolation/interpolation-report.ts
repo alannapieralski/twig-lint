@@ -10,7 +10,10 @@ export type InterpolationReport = {
   readonly findProblems: () => Problem[];
 };
 
-type InterpolationSource = { readonly omittedAttributes: readonly OmittedAttribute[]; readonly strings: readonly TwigStringSummary[] };
+type InterpolationSource = {
+  readonly omittedAttributes: readonly OmittedAttribute[];
+  readonly strings: readonly TwigStringSummary[] 
+};
 
 export function createInterpolationReport(source: InterpolationSource, options: ResolvedOptions): InterpolationReport {
   const tagProblems: Problem[] = [];

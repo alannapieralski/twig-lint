@@ -1,5 +1,14 @@
-export type TailwindSettings = { readonly cwd?: string; readonly entryPoint?: string; readonly tsconfig?: string };
-export type CorpusRoot = { readonly path: string; readonly quick: boolean; readonly tailwind?: TailwindSettings };
+export type TailwindSettings = {
+  readonly cwd?: string;
+  readonly entryPoint?: string;
+  readonly tsconfig?: string 
+};
+
+export type CorpusRoot = {
+  readonly path: string;
+  readonly quick: boolean;
+  readonly tailwind?: TailwindSettings 
+};
 
 export type Template = {
   readonly root: string;

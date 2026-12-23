@@ -8,10 +8,15 @@ export function reportProblems(context: Rule.RuleContext, problems: readonly Pro
 
   for (const { range, messageId, data, edits } of problems) {
     context.report({
-      loc: { start: sourceCode.getLocFromIndex(range[0]), end: sourceCode.getLocFromIndex(range[1]) },
+      loc: {
+        start: sourceCode.getLocFromIndex(range[0]),
+        end: sourceCode.getLocFromIndex(range[1]) 
+      },
       messageId,
       data,
-      ...(edits && { fix: fixFor(edits) }),
+      ...(edits && {
+        fix: fixFor(edits) 
+      }),
     });
   }
 }

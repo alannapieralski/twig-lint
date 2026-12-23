@@ -26,6 +26,7 @@ function findPairAroundEachPair(pairs: readonly BracketPair[]): ReadonlyMap<Brac
     while (closesAtOrBefore(pairsStillOpen.at(-1), pair[0])) {
       pairsStillOpen.pop();
     }
+
     pairAround.set(pair, pairsStillOpen.at(-1));
     pairsStillOpen.push(pair);
   }
@@ -50,13 +51,16 @@ export function createBracketLookup(pairs: readonly BracketPair[]): BracketLooku
     findClosedPair: (lineStart, contentStart) => {
       const pairClosedAtLineContent = pairByClose.get(contentStart);
       const isOpenedOnEarlierLine = pairClosedAtLineContent !== undefined && pairClosedAtLineContent[0] < lineStart;
+
       return isOpenedOnEarlierLine ? pairClosedAtLineContent : undefined;
     },
     findEnclosingPair: (lineStart, contentStart) => {
       let pair = findLastOpenedBefore(lineStart);
+
       while (closesAtOrBefore(pair, contentStart)) {
         pair = pairAround.get(pair);
       }
+
       return pair;
     },
   };

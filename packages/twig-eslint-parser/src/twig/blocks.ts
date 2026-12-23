@@ -35,17 +35,21 @@ function findBracketPairs(block: TwigBlock): Range[] {
     if (token.type !== 'PUNCTUATION') {
       continue;
     }
+
     if (OPENING_BRACKETS.has(token.value)) {
       openOffsets.push(token.start);
     }
+
     if (!CLOSING_BRACKETS.has(token.value)) {
       continue;
     }
 
     const openOffset = openOffsets.pop();
+
     if (openOffset === undefined) {
       throw new Error(`A Twig bracket closes at ${token.start} without having opened.`);
     }
+
     pairs.push([openOffset, token.start]);
   }
 
@@ -54,6 +58,7 @@ function findBracketPairs(block: TwigBlock): Range[] {
 
 function tokensAfterTagName(block: TwigBlock): TwigToken[] {
   const content = block.tokens.slice(1, -1).filter(isSignificant);
+
   return content.slice(1);
 }
 
@@ -76,6 +81,7 @@ function opensNesting(block: TwigBlock, closedTagNames: ReadonlySet<string>): bo
   if (block.tagName === undefined || !(BLOCK_TAGS.has(block.tagName) || closedTagNames.has(block.tagName))) {
     return false;
   }
+
   return !isShortFormTag(block);
 }
 
@@ -83,6 +89,7 @@ function nestingDepthChange(block: TwigBlock, closedTagNames: ReadonlySet<string
   if (block.tagName?.startsWith('end')) {
     return -1;
   }
+
   return opensNesting(block, closedTagNames) ? 1 : 0;
 }
 
@@ -93,6 +100,7 @@ function findInlineComments(block: TwigBlock): Range[] {
 export function delimiterEndOf(block: TwigBlock): number {
   const closingDelimiter = block.tokens.at(-1)?.value ?? '';
   const lineBreakTwigRemoves = LINE_BREAK_AFTER_DELIMITER.exec(closingDelimiter)?.[0] ?? '';
+
   return block.end - lineBreakTwigRemoves.length;
 }
 
@@ -113,25 +121,46 @@ function summariseTwigBlock(block: TwigBlock, closedTagNames: ReadonlySet<string
 
 export function summariseTwigBlocks(blocks: readonly TwigBlock[]): TwigBlockSummary[] {
   const closedTagNames = new Set(blocks.flatMap((block) => (block.tagName?.startsWith('end') ? [block.tagName.slice('end'.length)] : [])));
+
   return blocks.map((block) => summariseTwigBlock(block, closedTagNames));
 }
 
-const BLOCK_KIND_BY_OPENING_TYPE: Partial<Record<TwigTokenType, { kind: TwigBlockKind; closingType: TwigTokenType }>> = {
-  VARIABLE_START: { kind: 'print', closingType: 'VARIABLE_END' },
-  TAG_START: { kind: 'tag', closingType: 'TAG_END' },
-  COMMENT_START: { kind: 'comment', closingType: 'COMMENT_END' },
+const BLOCK_KIND_BY_OPENING_TYPE: Partial<Record<TwigTokenType, {
+  kind: TwigBlockKind;
+  closingType: TwigTokenType 
+}>> = {
+  VARIABLE_START: {
+    kind: 'print',
+    closingType: 'VARIABLE_END' 
+  },
+  TAG_START: {
+    kind: 'tag',
+    closingType: 'TAG_END' 
+  },
+  COMMENT_START: {
+    kind: 'comment',
+    closingType: 'COMMENT_END' 
+  },
 };
 
 function createBlock(kind: TwigBlockKind, tokens: TwigToken[]): TwigBlock {
   const first = tokens[0];
   const last = tokens.at(-1);
+
   if (!first || !last) {
     throw new Error('A Twig block needs at least its opening and closing delimiters.');
   }
 
   const firstTokenInside = tokens.slice(1).find(isSignificant);
   const tagName = kind === 'tag' && firstTokenInside?.type === 'NAME' ? firstTokenInside.value : undefined;
-  return { kind, start: first.start, end: last.end, tokens, tagName };
+
+  return {
+    kind,
+    start: first.start,
+    end: last.end,
+    tokens,
+    tagName 
+  };
 }
 
 function findClosingIndex(tokens: readonly TwigToken[], openingIndex: number, closingType: TwigTokenType): number {
@@ -140,6 +169,7 @@ function findClosingIndex(tokens: readonly TwigToken[], openingIndex: number, cl
       return index;
     }
   }
+
   return -1;
 }
 
@@ -150,12 +180,14 @@ export function groupTwigBlocks(tokens: readonly TwigToken[]): TwigBlock[] {
   while (index < tokens.length) {
     const opening = tokens[index];
     const blockKind = opening && BLOCK_KIND_BY_OPENING_TYPE[opening.type];
+
     if (!blockKind) {
       index += 1;
       continue;
     }
 
     const closingIndex = findClosingIndex(tokens, index, blockKind.closingType);
+
     if (closingIndex === -1) {
       throw new Error(`Twig ${blockKind.kind} block opened at offset ${opening.start} has no closing delimiter.`);
     }

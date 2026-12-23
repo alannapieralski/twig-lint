@@ -16,7 +16,13 @@ export function describeSeparators(tag: TagNode, groups: readonly Range[], text:
     const isClosing = index === boundaries.length - 2;
     const isLineBreak = !isClosing || isClosingOnOwnLine;
     const range: Range = [boundaries[index] as number, boundaries[index + 1] as number];
-    separators.push({ range, expected: isLineBreak ? lineBreakAtTagIndentation : selfClosingSpace, isClosing, isLineBreak });
+
+    separators.push({
+      range,
+      expected: isLineBreak ? lineBreakAtTagIndentation : selfClosingSpace,
+      isClosing,
+      isLineBreak 
+    });
   }
 
   return separators;

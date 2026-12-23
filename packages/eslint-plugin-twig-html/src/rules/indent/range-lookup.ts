@@ -62,7 +62,10 @@ export function createRangeCoverage(ranges: readonly Range[]): RangeCoverage {
   const sortedEnds = nonEmptyRanges.map((range) => range[1]).sort(byOffset);
   const countAt = (offset: number) => countAtOrBefore(sortedStarts, offset) - countAtOrBefore(sortedEnds, offset);
 
-  return { countAt, covers: (offset) => countAt(offset) > 0 };
+  return {
+    countAt,
+    covers: (offset) => countAt(offset) > 0 
+  };
 }
 
 /**

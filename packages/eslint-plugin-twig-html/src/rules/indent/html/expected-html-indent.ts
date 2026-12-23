@@ -25,6 +25,7 @@ export function createOpenTagLookup(openTags: readonly OpenTag[]): (offset: numb
 
   return (offset) => {
     const lastTagStarted = findLastTagStartedAtOrBefore(offset);
+
     return lastTagStarted && isInsideOpenTag(lastTagStarted, offset) ? lastTagStarted : undefined;
   };
 }
@@ -41,6 +42,7 @@ export function createCloseTagLookup(closeTags: readonly Range[]): (offset: numb
 
   return (offset) => {
     const lastTagStarted = findLastTagStartedBefore(offset);
+
     return lastTagStarted && isInsideCloseTag(lastTagStarted, offset) ? lastTagStarted : undefined;
   };
 }
@@ -52,16 +54,19 @@ export function expectedInOpenTag(tag: OpenTag, offset: number, nestings: RangeC
 
   if (offset === tag.closeBracketStart) {
     const bracketOffset = tag.isSelfClosing ? closeBracket.selfClosingTag : closeBracket.startTag;
+
     return `${tagIndentation}${repeatUnit(unit, bracketOffset)}`;
   }
 
   const depthWithinTag = nestings.countAt(offset) - tagDepth;
   const shouldAlign = options.alignAttributesVertically && tag.firstAttributeColumn !== undefined;
+
   if (!shouldAlign) {
     return `${tagIndentation}${repeatUnit(unit, depthWithinTag + options.attribute)}`;
   }
 
   const alignment = ' '.repeat(tag.firstAttributeColumn ?? 0);
+
   return `${tagIndentation}${alignment}${repeatUnit(unit, depthWithinTag)}`;
 }
 

@@ -20,15 +20,21 @@ function findInterpolatedStringsOrNone(text: string): readonly Range[] {
     if (error instanceof TwigSyntaxError) {
       return [];
     }
+
     throw error;
   }
 }
 
 export function readFileSpans(text: string): FileSpans {
-  return { text, lineStarts: findLineStarts(text), interpolatedStrings: findInterpolatedStringsOrNone(text) };
+  return {
+    text,
+    lineStarts: findLineStarts(text),
+    interpolatedStrings: findInterpolatedStringsOrNone(text) 
+  };
 }
 
 export function offsetOf(spans: FileSpans, line: number, column: number): number | undefined {
   const lineStart = spans.lineStarts[line - 1];
+
   return lineStart === undefined ? undefined : lineStart + column - 1;
 }

@@ -3,6 +3,7 @@ import type { LineStart } from './types.js';
 
 export function isBlankFrom(text: string, contentStart: number): boolean {
   const firstCharacter = text[contentStart];
+
   return firstCharacter === undefined || firstCharacter === '\n' || firstCharacter === '\r';
 }
 
@@ -15,7 +16,10 @@ export function findLineStarts(text: string): LineStart[] {
     const contentStart = lineStart + indentationLength;
 
     if (!isBlankFrom(text, contentStart)) {
-      lineStarts.push({ lineStart, contentStart });
+      lineStarts.push({
+        lineStart,
+        contentStart 
+      });
     }
 
     lineStart += line.length + 1;

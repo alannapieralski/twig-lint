@@ -7,10 +7,15 @@ export const defaultOptions: Required<Options> = Object.fromEntries(DIAGNOSTIC_C
 
 export const optionsSchema = {
   type: 'object',
-  properties: Object.fromEntries(DIAGNOSTIC_CODES.map((code) => [code, { type: 'boolean' }])),
+  properties: Object.fromEntries(DIAGNOSTIC_CODES.map((code) => [code, {
+    type: 'boolean' 
+  }])),
   additionalProperties: false,
 } as const;
 
 export function resolveOptions(rawOptions: unknown): Required<Options> {
-  return { ...defaultOptions, ...(rawOptions as Options | undefined) };
+  return {
+    ...defaultOptions,
+    ...(rawOptions as Options | undefined) 
+  };
 }

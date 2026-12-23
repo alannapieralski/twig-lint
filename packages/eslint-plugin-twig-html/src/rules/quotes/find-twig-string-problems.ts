@@ -6,12 +6,14 @@ import type { QuoteSource } from './types.js';
 
 function findStringProblem(string: TwigStringSummary, source: QuoteSource): Problem[] {
   const { text, twigQuote } = source;
+
   if (string.quote === twigQuote || string.isInterpolated) {
     return [];
   }
 
   const body = text.slice(string.range[0] + 1, string.range[1] - 1);
   const requoted = requote(body, string.quote, twigQuote);
+
   if (requoted === undefined) {
     return [];
   }
@@ -19,8 +21,13 @@ function findStringProblem(string: TwigStringSummary, source: QuoteSource): Prob
   return [{
     range: string.range,
     messageId: 'wrongTwigQuote',
-    data: { expected: describeQuote(twigQuote) },
-    edits: [{ range: string.range, text: `${twigQuote}${requoted}${twigQuote}` }],
+    data: {
+      expected: describeQuote(twigQuote) 
+    },
+    edits: [{
+      range: string.range,
+      text: `${twigQuote}${requoted}${twigQuote}` 
+    }],
   }];
 }
 

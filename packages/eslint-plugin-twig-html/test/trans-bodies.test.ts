@@ -3,11 +3,20 @@ import { describe, expect, it } from 'vitest';
 import twigHtml from '../src/index.js';
 
 async function fixed(code: string): Promise<string> {
-  const eslint = new ESLint({ overrideConfigFile: true, fix: true, overrideConfig: [twigHtml.configs.recommended] });
-  const [result] = await eslint.lintText(code, { filePath: 'template.html.twig' });
+  const eslint = new ESLint({
+    overrideConfigFile: true,
+    fix: true,
+    overrideConfig: [twigHtml.configs.recommended] 
+  });
+
+  const [result] = await eslint.lintText(code, {
+    filePath: 'template.html.twig' 
+  });
+
   if (!result) {
     throw new Error('ESLint returned no result.');
   }
+
   return result.output ?? code;
 }
 

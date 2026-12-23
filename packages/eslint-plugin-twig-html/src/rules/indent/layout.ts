@@ -10,7 +10,9 @@ import type { MarkupNode } from './html/types.js';
 import type { TwigSegment } from '../../shared/twig-segments.js';
 import type { IndentLayout } from './types.js';
 
-export type LayoutSource = HtmlSource & { readonly blocks: readonly TwigBlockSummary[] };
+export type LayoutSource = HtmlSource & {
+  readonly blocks: readonly TwigBlockSummary[] 
+};
 
 export function buildIndentLayout(document: MarkupNode, segments: readonly TwigSegment[], source: LayoutSource): IndentLayout {
   const html = findHtmlRegions(document, source);

@@ -17,7 +17,10 @@ export type TwigTokenStream = {
   index: number;
 };
 
-export type TwigTokenView = { readonly type: string; readonly value: string };
+export type TwigTokenView = {
+  readonly type: string;
+  readonly value: string 
+};
 
 export class TwigGrammarError extends Error {}
 
@@ -39,14 +42,23 @@ const TWIG_TYPE_BY_TOKEN_TYPE: Readonly<Partial<Record<string, string>>> = {
 };
 
 export function createTokenStream(block: TwigBlock, locate: (offset: number) => SourcePosition, opener?: TwigBlock): TwigTokenStream {
-  return { block, opener, tokens: block.tokens.filter(isSignificant).slice(1), locate, parenthesisedRanges: new WeakMap(), index: 0 };
+  return {
+    block,
+    opener,
+    tokens: block.tokens.filter(isSignificant).slice(1),
+    locate,
+    parenthesisedRanges: new WeakMap(),
+    index: 0 
+  };
 }
 
 export function currentToken(stream: TwigTokenStream): TwigToken {
   const token = stream.tokens[stream.index];
+
   if (!token) {
     throw new Error('The Twig grammar read past the end of its block.');
   }
+
   return token;
 }
 
@@ -56,16 +68,26 @@ export function tokenAfterCurrent(stream: TwigTokenStream): TwigToken | undefine
 
 export function advance(stream: TwigTokenStream): TwigToken {
   const token = currentToken(stream);
+
   stream.index += 1;
+
   return token;
 }
 
 function viewOfOpeningQuote(stream: TwigTokenStream): TwigTokenView {
   const firstPart = tokenAfterCurrent(stream);
+
   if (firstPart?.type === 'INTERPOLATION_START') {
-    return { type: 'begin of string interpolation', value: '' };
+    return {
+      type: 'begin of string interpolation',
+      value: '' 
+    };
   }
-  return { type: 'string', value: decodeTwigString(firstPart?.type === 'STRING' ? firstPart.value : '') };
+
+  return {
+    type: 'string',
+    value: decodeTwigString(firstPart?.type === 'STRING' ? firstPart.value : '') 
+  };
 }
 
 function twigNumberValue(source: string): string {
@@ -80,25 +102,44 @@ function twigNumberValue(source: string): string {
  */
 export function viewCurrentToken(stream: TwigTokenStream): TwigTokenView {
   const token = currentToken(stream);
+
   if (token.type === 'OPENING_QUOTE') {
     return viewOfOpeningQuote(stream);
   }
+
   if (token.type === 'PUNCTUATION') {
-    return { type: PUNCTUATION_NAMED_AS_OPERATOR.has(token.value) ? 'operator' : 'punctuation', value: token.value };
+    return {
+      type: PUNCTUATION_NAMED_AS_OPERATOR.has(token.value) ? 'operator' : 'punctuation',
+      value: token.value 
+    };
   }
+
   if (token.type === 'NUMBER') {
-    return { type: 'number', value: twigNumberValue(token.value) };
+    return {
+      type: 'number',
+      value: twigNumberValue(token.value) 
+    };
   }
+
   if (token.type === 'STRING') {
-    return { type: 'string', value: decodeTwigString(token.value) };
+    return {
+      type: 'string',
+      value: decodeTwigString(token.value) 
+    };
   }
+
   const type = TWIG_TYPE_BY_TOKEN_TYPE[token.type] ?? token.type.toLowerCase();
   const isDelimiter = token.type === 'VARIABLE_END' || token.type === 'TAG_END' || token.type.startsWith('INTERPOLATION');
-  return { type, value: isDelimiter ? '' : token.value.replace(PCRE_WHITESPACE, ' ') };
+
+  return {
+    type,
+    value: isDelimiter ? '' : token.value.replace(PCRE_WHITESPACE, ' ') 
+  };
 }
 
 export function isAt(stream: TwigTokenStream, type: string, value?: string): boolean {
   const view = viewCurrentToken(stream);
+
   return view.type === type && (value === undefined || view.value === value);
 }
 
@@ -112,6 +153,7 @@ function isShownInTwigMessages(value: string): boolean {
 
 export function describeUnexpectedToken(stream: TwigTokenStream): string {
   const view = viewCurrentToken(stream);
+
   return `Unexpected token "${view.type}" of value "${view.value}".`;
 }
 
@@ -128,6 +170,7 @@ export function expect(stream: TwigTokenStream, type: string, value?: string, me
   if (isAt(stream, type, value)) {
     return advance(stream);
   }
+
   const view = viewCurrentToken(stream);
   const prefix = message ? `${message}. ` : '';
   const actualValue = isShownInTwigMessages(view.value) ? ` of value "${view.value}"` : '';
@@ -144,7 +187,17 @@ export function startsWithName(value: string): boolean {
 }
 
 export function createNode(stream: TwigTokenStream, type: string, start: number, end: number, fields: Record<string, unknown> = {}): EstreeNode {
-  return { type, start, end, range: [start, end], loc: { start: stream.locate(start), end: stream.locate(end) }, ...fields };
+  return {
+    type,
+    start,
+    end,
+    range: [start, end],
+    loc: {
+      start: stream.locate(start),
+      end: stream.locate(end) 
+    },
+    ...fields 
+  };
 }
 
 export function outerStartOf(stream: TwigTokenStream, node: EstreeNode): number {
@@ -156,11 +209,16 @@ export function outerEndOf(stream: TwigTokenStream, node: EstreeNode): number {
 }
 
 export function createIdentifier(stream: TwigTokenStream, token: TwigToken): EstreeNode {
-  return createNode(stream, 'Identifier', token.start, token.end, { name: token.value });
+  return createNode(stream, 'Identifier', token.start, token.end, {
+    name: token.value 
+  });
 }
 
 export function createNumberLiteral(stream: TwigTokenStream, token: TwigToken): EstreeNode {
-  return createNode(stream, 'Literal', token.start, token.end, { value: Number(token.value.replace(/_/g, '')), raw: token.value });
+  return createNode(stream, 'Literal', token.start, token.end, {
+    value: Number(token.value.replace(/_/g, '')),
+    raw: token.value 
+  });
 }
 
 /**
@@ -174,14 +232,18 @@ export function createNumberLiteral(stream: TwigTokenStream, token: TwigToken): 
  */
 export function parseDelimitedList<T>(stream: TwigTokenStream, closing: string, separatorMessage: string, parseItem: () => T): T[] {
   const items: T[] = [];
+
   while (!isAt(stream, 'punctuation', closing)) {
     if (items.length > 0) {
       expect(stream, 'punctuation', ',', separatorMessage);
+
       if (isAt(stream, 'punctuation', closing)) {
         break;
       }
     }
+
     items.push(parseItem());
   }
+
   return items;
 }

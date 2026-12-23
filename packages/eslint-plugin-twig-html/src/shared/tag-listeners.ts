@@ -12,6 +12,7 @@ export function tagListeners<Tag extends ParsedTag>(check: (tag: Tag) => void, n
   };
 
   const listeners = Object.fromEntries(nodeTypes.map((nodeType) => [nodeType, checkOutsideTransBodies]));
+
   return listeners as unknown as Rule.RuleListener;
 }
 

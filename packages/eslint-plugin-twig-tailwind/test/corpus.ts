@@ -8,10 +8,16 @@ const { recommended, drupal } = twigTailwind.configs;
 export default {
   package: 'eslint-plugin-twig-tailwind',
   checks: [
-    ...ruleChecks({ plugin: twigTailwind, prefix: 'twig-tailwind' }),
+    ...ruleChecks({
+      plugin: twigTailwind,
+      prefix: 'twig-tailwind' 
+    }),
     ...configChecks({
       prefix: 'twig-tailwind',
-      configs: { recommended: [recommended], drupal: [drupal] },
+      configs: {
+        recommended: [recommended],
+        drupal: [drupal] 
+      },
       fixKeeps: 'class-tokens',
       fallbackTailwindCwd: resolve(import.meta.dirname, '..'),
       rulesThatRewriteClasses: ['better-tailwindcss/enforce-canonical-classes', 'better-tailwindcss/no-deprecated-classes'],

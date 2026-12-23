@@ -11,12 +11,28 @@ async function lint(code: string, ruleOptions?: Record<string, unknown>, fix = t
     'twig-html/quotes': 'off',
     'twig-html/multiline-html-element-content-newline': ruleOptions ? ['warn', ruleOptions] : 'warn',
   };
-  const eslint = new ESLint({ overrideConfigFile: true, fix, overrideConfig: [twigHtml.configs.recommended, { files: ['**/*.twig'], rules }] });
-  const [result] = await eslint.lintText(code, { filePath: 'template.html.twig' });
+
+  const eslint = new ESLint({
+    overrideConfigFile: true,
+    fix,
+    overrideConfig: [twigHtml.configs.recommended, {
+      files: ['**/*.twig'],
+      rules 
+    }] 
+  });
+
+  const [result] = await eslint.lintText(code, {
+    filePath: 'template.html.twig' 
+  });
+
   if (!result) {
     throw new Error('ESLint returned no result.');
   }
-  return { output: result.output ?? code, messages: result.messages };
+
+  return {
+    output: result.output ?? code,
+    messages: result.messages 
+  };
 }
 
 async function fixed(code: string, ruleOptions?: Record<string, unknown>): Promise<string> {
@@ -44,16 +60,21 @@ describe('twig-html/multiline-html-element-content-newline', () => {
 
   it('leaves an empty tag as >< when its opening tag spans several lines', async () => {
     const code = '<div\n  class="swiper-pagination"\n  data-js-gallery-pagination\n></div>';
+
     expect((await lint(code)).messages).toEqual([]);
   });
 
   it('accepts a tag with whitespace-only content on one line break', async () => {
     const code = '<div\n  class="a"\n  id="b"\n>\n</div>';
+
     expect((await lint(code)).messages).toEqual([]);
   });
 
   it('reduces whitespace-only content to one line break when allowEmptyLines is off', async () => {
-    const off = { allowEmptyLines: false };
+    const off = {
+      allowEmptyLines: false 
+    };
+
     expect(await fixed('<div\n  class="a"\n  id="b"\n>\n\n</div>', off)).toBe('<div\n  class="a"\n  id="b"\n>\n</div>');
     expect(await fixedAlone('  <div\n    class="a"\n  >\n\n  </div>', off)).toBe('  <div\n    class="a"\n  >\n  </div>');
   });
@@ -63,11 +84,14 @@ describe('twig-html/multiline-html-element-content-newline', () => {
   });
 
   it('breaks an empty tag when ignoreWhenEmpty is off', async () => {
-    expect(await fixed('<div\n  class="a"\n></div>', { ignoreWhenEmpty: false })).toBe('<div\n  class="a"\n>\n</div>');
+    expect(await fixed('<div\n  class="a"\n></div>', {
+      ignoreWhenEmpty: false 
+    })).toBe('<div\n  class="a"\n>\n</div>');
   });
 
   it('leaves an element on one line alone, whatever it contains', async () => {
     const code = '<h2 id="a" class="b">text</h2>\n<div class="a"><p>x</p></div>';
+
     expect((await lint(code)).messages).toEqual([]);
   });
 
@@ -76,17 +100,21 @@ describe('twig-html/multiline-html-element-content-newline', () => {
   });
 
   it('removes blank lines around the content when allowEmptyLines is off, keeping its indentation', async () => {
-    expect(await fixedAlone('<div class="a">\n\n    text\n\n</div>', { allowEmptyLines: false })).toBe('<div class="a">\n    text\n</div>');
+    expect(await fixedAlone('<div class="a">\n\n    text\n\n</div>', {
+      allowEmptyLines: false 
+    })).toBe('<div class="a">\n    text\n</div>');
   });
 
   it('allows blank lines around the content by default, and still adds a missing line break', async () => {
     const code = '<div class="a">\n\n  text\n\n</div>';
+
     expect((await lint(code)).messages).toEqual([]);
     expect(await fixed('<div\n  class="a"\n>text</div>')).toBe('<div\n  class="a"\n>\n  text\n</div>');
   });
 
   it('reports how many line breaks it found on each side', async () => {
     const { messages } = await lint('<p\n  class="a"\n>text</p>', undefined, false);
+
     expect(messages.map((message) => message.message)).toEqual([
       'Expected 1 line break after opening tag (`<p>`), but no line breaks found.',
       'Expected 1 line break before closing tag (`</p>`), but no line breaks found.',
@@ -110,13 +138,22 @@ describe('twig-html/multiline-html-element-content-newline', () => {
 
   it('starts each new line at the indentation of the tag line, leaving the step to twig-html/indent', async () => {
     const code = '{% if x %}\n    <p\n      class="a"\n      id="b"\n    >{{ text }}</p>\n{% endif %}';
+
     expect(await fixedAlone(code)).toBe('{% if x %}\n    <p\n      class="a"\n      id="b"\n    >\n    {{ text }}\n    </p>\n{% endif %}');
     expect(await fixed(code)).toBe('{% if x %}\n  <p\n    class="a"\n    id="b"\n  >\n    {{ text }}\n  </p>\n{% endif %}');
   });
 
   it('works with attrs-newline: one pass lays out the attributes, the next the content', async () => {
-    const eslint = new ESLint({ overrideConfigFile: true, fix: true, overrideConfig: [twigHtml.configs.recommended] });
-    const [result] = await eslint.lintText('<h2 id="a" class="b">You are here:</h2>', { filePath: 'template.html.twig' });
+    const eslint = new ESLint({
+      overrideConfigFile: true,
+      fix: true,
+      overrideConfig: [twigHtml.configs.recommended] 
+    });
+
+    const [result] = await eslint.lintText('<h2 id="a" class="b">You are here:</h2>', {
+      filePath: 'template.html.twig' 
+    });
+
     expect(result?.output).toBe('<h2\n  id="a"\n  class="b"\n>\n  You are here:\n</h2>');
   });
 
@@ -130,46 +167,62 @@ describe('twig-html/multiline-html-element-content-newline', () => {
 
   it.each(['pre', 'textarea'])('never touches <%s>, where whitespace is content, even when ignoreInlineElements is off', async (name) => {
     const code = `<${name}\n  class="a"\n  id="b"\n>text</${name}>`;
+
     expect((await lint(code)).messages).toEqual([]);
-    expect((await lint(code, { ignoreInlineElements: false })).messages).toEqual([]);
+
+    expect((await lint(code, {
+      ignoreInlineElements: false 
+    })).messages).toEqual([]);
   });
 
   it.each(['a', 'span', 'strong', 'label', 'ruby', 'video'])('ignores the inline element <%s> by default', async (name) => {
     const code = `<${name}\n  class="a"\n  id="b"\n>this</${name}>`;
+
     expect((await lint(code)).messages).toEqual([]);
   });
 
   it('reports an inline element when ignoreInlineElements is off, but does not fix it', async () => {
     const code = '<span\n  class="a"\n>this</span>';
-    const result = await lint(code, { ignoreInlineElements: false });
+
+    const result = await lint(code, {
+      ignoreInlineElements: false 
+    });
+
     expect(result.output).toBe(code);
     expect(result.messages).toHaveLength(2);
   });
 
   it('leaves an element named in ignores alone', async () => {
     const code = '<my-element\n  class="a"\n>this</my-element>';
-    expect((await lint(code, { ignores: ['my-element'] })).messages).toEqual([]);
+
+    expect((await lint(code, {
+      ignores: ['my-element'] 
+    })).messages).toEqual([]);
   });
 
   it('never touches a tag inside an ignored element', async () => {
     const code = '<a\n  href="/x"\n><div\n  class="a"\n>text</div></a>';
+
     expect((await lint(code)).messages).toEqual([]);
   });
 
   it('never touches a tag inside <pre>, where whitespace is content', async () => {
     const code = '<pre><div\n  class="a"\n  id="b"\n>text</div></pre>';
+
     expect((await lint(code)).messages).toEqual([]);
   });
 
   it.each(['my-element', 'unknown', 'h{{ level }}'])('reports <%s>, which is not ignored by default, but does not fix it, since a line break inside it may render as a space', async (name) => {
     const code = `<${name}\n  class="a"\n>new</${name}>`;
     const result = await lint(code);
+
     expect(result.output).toBe(code);
     expect(result.messages.map((message) => message.messageId)).toEqual(['unexpectedAfterClosingBracket', 'unexpectedBeforeOpeningBracket']);
   });
 
   it('names a tag as written, with the Twig glued to its name shortened', async () => {
     const { messages } = await lint('<h{{ level }}\n  class="a"\n>new</h{{ level }}>\n<my-card{{ attributes\n  .addClass("a") }}>new\n</my-card>');
+
     expect(messages.map((message) => message.message)).toEqual([
       'Expected 1 line break after opening tag (`<h{{ … }}>`), but no line breaks found.',
       'Expected 1 line break before closing tag (`</h{{ … }}>`), but no line breaks found.',
@@ -187,6 +240,7 @@ describe('twig-html/multiline-html-element-content-newline', () => {
     ['an element whose content opens a block it does not close', '<div class="a">\n  {% for item in items %}<p>{{ item }}</p></div>{% endfor %}'],
   ])('never touches %s, since its edges belong to Twig branches', async (_name, code) => {
     const result = await lint(code);
+
     expect(result.output).toBe(code);
     expect(result.messages).toEqual([]);
   });
@@ -204,6 +258,7 @@ describe('twig-html/multiline-html-element-content-newline', () => {
 
   it.each(['{{ element }}'])('never touches <%s>, whose name Twig may render as an inline element', async (name) => {
     const code = `<${name}\n  class="a"\n  id="b"\n>this</${name}>`;
+
     expect((await lint(code)).messages).toEqual([]);
   });
 
@@ -218,22 +273,29 @@ describe('twig-html/multiline-html-element-content-newline', () => {
 
   it('leaves inline SVG alone, and lays it out once ignoreInlineElements is off', async () => {
     const code = '<svg\n  class="icon"\n  viewBox="0 0 1 1"\n><path d="M0 0"/></svg>';
+
     expect(await fixed(code)).toBe(code);
-    expect(await fixed(code, { ignoreInlineElements: false })).toBe('<svg\n  class="icon"\n  viewBox="0 0 1 1"\n>\n  <path d="M0 0"/>\n</svg>');
+
+    expect(await fixed(code, {
+      ignoreInlineElements: false 
+    })).toBe('<svg\n  class="icon"\n  viewBox="0 0 1 1"\n>\n  <path d="M0 0"/>\n</svg>');
   });
 
   it('leaves the content of an element alone inside an element that is never closed, where twig-html/indent cannot know the depth', async () => {
     const code = '<head>\n  <p>\n  <div\n    class="a"\n    id="b"\n  >{# note #}\n  </div>\n</head>';
+
     expect(await fixed(code)).toBe(code);
   });
 
   it('moves the content of the same element once its parent is closed', async () => {
     const code = '<head>\n  <p>\n  <div\n    class="a"\n    id="b"\n  >{# note #}\n  </div></p>\n</head>';
+
     expect(await fixedAlone(code)).toBe('<head>\n  <p>\n  <div\n    class="a"\n    id="b"\n  >\n  {# note #}\n  </div>\n  </p>\n</head>');
   });
 
   it('moves child tags onto their own lines, and twig-html/indent indents them', async () => {
     const code = '<div\n  class="a"\n  id="b"\n><p\n  class="c"\n  id="d"\n>text</p></div>';
+
     expect(await fixedAlone(code)).toBe('<div\n  class="a"\n  id="b"\n>\n<p\n  class="c"\n  id="d"\n>\ntext\n</p>\n</div>');
     expect(await fixed(code)).toBe('<div\n  class="a"\n  id="b"\n>\n  <p\n    class="c"\n    id="d"\n  >\n    text\n  </p>\n</div>');
   });
@@ -249,6 +311,7 @@ describe('twig-html/multiline-html-element-content-newline', () => {
     ['an open tag with no > before the end of the file', '<li\n  class="a"\n  id="b"\n'],
   ])('does not report %s, so the markup it ran into is never split', async (_name, code) => {
     const result = await lint(code);
+
     expect(result.output).toBe(code);
     expect(result.messages.filter((message) => message.ruleId === 'twig-html/multiline-html-element-content-newline')).toEqual([]);
   });
