@@ -40,7 +40,10 @@ expressions:
 
 The ESTree is only a vehicle for positions and structure. It does not mean what the Twig means
 (`a ~ b` looks like `a + b`), so run rules that read strings and structure on `.twig` files, not
-general JavaScript rules such as `no-undef`.
+general JavaScript rules. There is no scope analysis, so `no-undef` and `no-unused-vars` report
+nothing. Many core rules look for JavaScript punctuation and crash on Twig, including
+`no-unexpected-multiline` from `js.configs.recommended`, so give the configs that turn them on a
+`files` pattern that leaves out `.twig`.
 
 ## Installation
 

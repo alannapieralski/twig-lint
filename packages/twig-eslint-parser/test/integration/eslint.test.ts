@@ -34,6 +34,11 @@ describe('twig-eslint-parser inside ESLint', () => {
     expect((await lint(code)).messages).toEqual([]);
   });
 
+  it('does not look for JavaScript variables in Twig', async () => {
+    const result = await lint('{% set a, b = 1, 2 %}{% from "f" import c %}{{ d is not null }}', { 'no-undef': 'error', 'no-unused-vars': 'error' });
+    expect(result.messages).toEqual([]);
+  });
+
   it('reports invalid Twig as a positioned parsing error', async () => {
     const result = await lint('<p>{{ foo </p>');
     expect(result.messages.map((message) => [message.fatal, message.message])).toEqual([[true, 'Parsing error: Unclosed variable opened at {1:4}.']]);

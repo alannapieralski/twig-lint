@@ -1,3 +1,4 @@
+import { analyze as analyseScopes } from 'eslint-scope';
 import { unionWith } from 'eslint-visitor-keys';
 import { omitInterpolatedAttributes } from './attributes.js';
 import { compareDiagnostics } from './diagnostics.js';
@@ -114,8 +115,11 @@ export function parseForESLint(code: string, options: ParserOptions = {}): TwigP
   const visitorKeys = unionWith(markup.visitorKeys);
   const ast = { ...markup.ast, ...addTwigComments(markup.ast, code, blocks), twigBody: statements } as unknown as TwigParseResult['ast'];
 
+  const scopeManager = analyseScopes({ type: 'Program', body: [], range: ast.range, sourceType: 'script' } as unknown as Parameters<typeof analyseScopes>[0]);
+
   return {
     ast,
+    scopeManager,
     visitorKeys: { ...visitorKeys, Program: [...(visitorKeys['Program'] ?? []), 'twigBody'] },
     services: { twig: { ...blockCounts, diagnostics, unreadableTagStarts, omittedAttributes, blocks: blockSummaries, strings: summariseTwigStrings(tokens) } },
   };
