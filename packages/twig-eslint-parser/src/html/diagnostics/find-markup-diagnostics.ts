@@ -2,7 +2,7 @@ import { MARKUP_ERROR_MESSAGES } from '../../diagnostics.js';
 import { findMarkupElements, openTagRangeOf } from './markup-elements.js';
 import { applyTwigPolicy } from './twig-policy.js';
 import type { TwigDiagnostic } from '../../diagnostics.js';
-import type { ParseError } from '../../es-html-parser/types/index.js';
+import type { ParseError } from '../../html-parser/types/index.js';
 import type { Range } from '../../range.js';
 import type { TwigBlockSummary } from '../../twig/blocks.js';
 import type { MarkupElement, MarkupTreeNode } from './markup-elements.js';

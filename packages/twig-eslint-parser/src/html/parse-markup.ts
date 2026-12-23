@@ -4,7 +4,7 @@ import { ESCAPABLE_RAW_TEXT_ELEMENT_NAMES } from './syntax.js';
 import { templateInfosOf } from './template-infos.js';
 import { maskVerbatimDelimiters, restoreVerbatimDelimiters } from './verbatim-text.js';
 import type { TwigBlock } from '../twig/blocks.js';
-import type { ParseError } from '../es-html-parser/types/index.js';
+import type { ParseError } from '../html-parser/types/index.js';
 import type { HtmlProgram } from './program.js';
 
 type HtmlParseResult = {

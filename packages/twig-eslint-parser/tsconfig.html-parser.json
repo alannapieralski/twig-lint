@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "target": "es2023",
+    "lib": ["es2023"],
+    "composite": true,
+    "strict": true,
+    "rootDir": "src/html-parser",
+    "outDir": "dist/html-parser",
+    "tsBuildInfoFile": ".tsbuild/html-parser.tsbuildinfo"
+  },
+  "include": ["src/html-parser"]
+}

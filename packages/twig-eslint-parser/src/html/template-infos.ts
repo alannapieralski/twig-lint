@@ -1,5 +1,5 @@
 import { delimiterEndOf } from '../twig/blocks.js';
-import type { TemplateWrapper } from '../es-html-parser/types/index.js';
+import type { TemplateWrapper } from '../html-parser/types/index.js';
 import type { TwigBlock } from '../twig/blocks.js';
 
 function templateInfoOf(block: TwigBlock): TemplateWrapper {

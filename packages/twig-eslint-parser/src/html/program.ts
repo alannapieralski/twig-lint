@@ -1,8 +1,8 @@
 import { parse as parseCss, toPlainObject } from 'css-tree';
-import { parse as parseMarkupTree, TokenTypes } from '../es-html-parser/index.js';
+import { parse as parseMarkupTree, TokenTypes } from '../html-parser/index.js';
 import { cssVisitorKeys, htmlVisitorKeys } from './visitor-keys.js';
 import type { CssNodePlain } from 'css-tree';
-import type { ParseError, TemplateInfo } from '../es-html-parser/types/index.js';
+import type { ParseError, TemplateInfo } from '../html-parser/types/index.js';
 
 type Position = {
   line: number;

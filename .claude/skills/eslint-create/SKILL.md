@@ -86,7 +86,7 @@ The repo already documents the parser, the lexer and their limits. Point to it, 
 | What the parser produces, its options, services, markup and string handling, known limitations, Twig branches | `packages/twig-eslint-parser/README.md` |
 | What can be imported from the parser | `packages/twig-eslint-parser/src/index.ts` |
 | Lexer origin, Twig version, why it is forked | `packages/twig-eslint-parser/third_party/twig-lexer/UPSTREAM.md` |
-| Markup reader origin and changes | `packages/twig-eslint-parser/third_party/es-html-parser/UPSTREAM.md` |
+| Where the HTML parser came from | `packages/twig-eslint-parser/README.md`, "Copied code" |
 | Every Twig tag, operator and test, and how each converts | `packages/twig-eslint-parser/src/twig/syntax.ts` |
 | Test templates the parser is proven on | `packages/twig-eslint-parser/test/fixtures/twig/` |
 | How a finished rule documents itself | `packages/*/docs/rules/*.md` |
