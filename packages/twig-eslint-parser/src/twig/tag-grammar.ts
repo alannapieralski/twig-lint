@@ -89,19 +89,30 @@ function parseSetValues(stream: TwigTokenStream, targetCount: number): EstreeNod
   return combineList(stream, values, 'ArrayExpression');
 }
 
+function createDeclaration(stream: TwigTokenStream, tagName: TwigToken, id: EstreeNode, init: EstreeNode | null, range: { readonly start: number; readonly end: number }): EstreeNode {
+  const declarator = createNode(stream, 'VariableDeclarator', range.start, range.end, { id, init });
+  return createNode(stream, 'VariableDeclaration', tagName.start, range.end, { kind: 'var', declarations: [declarator] });
+}
+
 function parseSet(stream: TwigTokenStream, tagName: TwigToken): EstreeNode {
   const targets = parseAssignmentTargets(stream);
   const id = combineList(stream, targets, 'ArrayPattern');
   const init = parseSetValues(stream, targets.length);
   const end = init ? outerEndOf(stream, init) : id.end;
-  const declarator = createNode(stream, 'VariableDeclarator', id.start, end, { id, init });
-  return createNode(stream, 'VariableDeclaration', tagName.start, end, { kind: 'var', declarations: [declarator] });
+  return createDeclaration(stream, tagName, id, init, { start: id.start, end });
 }
 
-function parseFor(stream: TwigTokenStream): EstreeNode {
-  parseAssignmentTargets(stream);
+function parseFor(stream: TwigTokenStream, tagName: TwigToken): EstreeNode {
+  const targets = parseAssignmentTargets(stream);
   expect(stream, 'operator', 'in');
-  return parseExpressionTag(stream);
+  const sequence = parseExpression(stream);
+  expect(stream, END_OF_STATEMENT_BLOCK);
+  const id = combineList(stream, targets, 'ArrayPattern');
+  const declarator = createNode(stream, 'VariableDeclarator', id.start, id.end, { id, init: null });
+  const left = createNode(stream, 'VariableDeclaration', id.start, id.end, { kind: 'var', declarations: [declarator] });
+  const end = outerEndOf(stream, sequence);
+  const body = createNode(stream, 'EmptyStatement', end, end);
+  return createNode(stream, 'ForOfStatement', tagName.start, end, { left, right: sequence, body, await: false });
 }
 
 function isConstantProperty(property: EstreeNode): boolean {
@@ -170,6 +181,11 @@ function parseShortFormBlock(stream: TwigTokenStream): EstreeNode {
   return parseExpressionTag(stream);
 }
 
+function createTagCall(stream: TwigTokenStream, tagName: TwigToken, args: readonly EstreeNode[]): EstreeNode {
+  const end = outerEndOf(stream, args.at(-1) as EstreeNode);
+  return createNode(stream, 'CallExpression', tagName.start, end, { callee: createIdentifier(stream, tagName), arguments: args, optional: false });
+}
+
 function parseInclude(stream: TwigTokenStream, tagName: TwigToken): EstreeNode {
   const template = parseExpression(stream);
   if (nextIf(stream, 'name', 'ignore')) {
@@ -178,9 +194,67 @@ function parseInclude(stream: TwigTokenStream, tagName: TwigToken): EstreeNode {
   const variables = nextIf(stream, 'name', 'with') ? parseExpression(stream) : undefined;
   nextIf(stream, 'name', 'only');
   expect(stream, END_OF_STATEMENT_BLOCK);
-  const args = variables ? [template, variables] : [template];
-  const call = createNode(stream, 'CallExpression', tagName.start, outerEndOf(stream, args.at(-1) as EstreeNode), { callee: createIdentifier(stream, tagName), arguments: args, optional: false });
-  return createStatement(stream, call);
+  return createStatement(stream, createTagCall(stream, tagName, variables ? [template, variables] : [template]));
+}
+
+function parseExtends(stream: TwigTokenStream, tagName: TwigToken): EstreeNode {
+  const template = parseExpression(stream);
+  expect(stream, END_OF_STATEMENT_BLOCK);
+  return createStatement(stream, createTagCall(stream, tagName, [template]));
+}
+
+function isConstantString(node: EstreeNode): boolean {
+  return node.type === 'Literal' || (node.type === 'TemplateLiteral' && isConstant(node));
+}
+
+function skipBlockAlias(stream: TwigTokenStream): void {
+  expect(stream, 'name');
+  if (nextIf(stream, 'name', 'as')) {
+    expect(stream, 'name');
+  }
+}
+
+function parseUse(stream: TwigTokenStream, tagName: TwigToken): EstreeNode {
+  const template = parseExpression(stream);
+  if (!isConstantString(template)) {
+    throw new TwigGrammarError('The template references in a "use" statement must be a string.');
+  }
+  if (nextIf(stream, 'name', 'with')) {
+    do {
+      skipBlockAlias(stream);
+    } while (nextIf(stream, 'punctuation', ','));
+  }
+  expect(stream, END_OF_STATEMENT_BLOCK);
+  return createStatement(stream, createTagCall(stream, tagName, [template]));
+}
+
+function parseImport(stream: TwigTokenStream, tagName: TwigToken): EstreeNode {
+  const template = parseExpression(stream);
+  expect(stream, 'name', 'as');
+  const alias = createAssignableIdentifier(stream, expect(stream, 'name'));
+  expect(stream, END_OF_STATEMENT_BLOCK);
+  return createDeclaration(stream, tagName, alias, createTagCall(stream, tagName, [template]), { start: tagName.start, end: alias.end });
+}
+
+function parseImportedMacro(stream: TwigTokenStream): EstreeNode {
+  const name = expect(stream, 'name');
+  const aliasToken = nextIf(stream, 'name', 'as') ? expect(stream, 'name') : name;
+  const key = createIdentifier(stream, name);
+  const value = createAssignableIdentifier(stream, aliasToken);
+  return createNode(stream, 'Property', key.start, value.end, { key, value, kind: 'init', shorthand: aliasToken === name, computed: false, method: false });
+}
+
+function parseFrom(stream: TwigTokenStream, tagName: TwigToken): EstreeNode {
+  const template = parseExpression(stream);
+  expect(stream, 'name', 'import');
+  const properties: EstreeNode[] = [];
+  do {
+    properties.push(parseImportedMacro(stream));
+  } while (nextIf(stream, 'punctuation', ','));
+  expect(stream, END_OF_STATEMENT_BLOCK);
+  const end = (properties.at(-1) as EstreeNode).end;
+  const pattern = createNode(stream, 'ObjectPattern', (properties[0] as EstreeNode).start, end, { properties });
+  return createDeclaration(stream, tagName, pattern, createTagCall(stream, tagName, [template]), { start: tagName.start, end });
 }
 
 const TAG_GRAMMARS: ReadonlyMap<string, TagGrammar> = new Map(Object.entries({
@@ -194,6 +268,10 @@ const TAG_GRAMMARS: ReadonlyMap<string, TagGrammar> = new Map(Object.entries({
   block: parseShortFormBlock,
   include: parseInclude,
   embed: parseInclude,
+  extends: parseExtends,
+  use: parseUse,
+  import: parseImport,
+  from: parseFrom,
 }));
 
 function parseTagWithoutArguments(stream: TwigTokenStream): undefined {

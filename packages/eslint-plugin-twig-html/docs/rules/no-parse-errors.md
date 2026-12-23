@@ -124,7 +124,7 @@ brackets, so a code can be switched off by name.
   `x-invalid-end-tag` follows the first report.
 - A block name used twice in one template is not reported.
 - More than one `{% extends %}`, or content outside blocks in a template that extends another, is not reported.
-- Wrong arguments to `extends`, `import`, `from`, `use`, `flush`, `deprecated`, `autoescape`, `guard` and `types` are not reported.
+- Wrong arguments to `flush`, `deprecated`, `autoescape`, `guard` and `types` are not reported.
 - A macro argument named twice (`{% macro m(a, a) %}`) is not reported.
 - `is defined` or `??` after anything but a variable, attribute or constant (`a|default is defined`,
   `a|trim ?? b`) is not reported.

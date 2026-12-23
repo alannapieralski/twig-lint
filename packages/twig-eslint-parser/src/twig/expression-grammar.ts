@@ -94,7 +94,7 @@ function parseInfix(stream: TwigTokenStream, left: EstreeNode, operator: string)
       return parseTernary(stream, left);
     case 'is':
     case 'is not':
-      return parseTest(stream, left, operator === 'is' ? '==' : '!=');
+      return parseTest(stream, left, operator);
     case '.':
     case '?.':
       return parseAttribute(stream, left, operator === '?.');
@@ -107,7 +107,7 @@ function parseInfix(stream: TwigTokenStream, left: EstreeNode, operator: string)
     case '=>':
       return parseArrowFunction(stream, left);
     default:
-      return parseBinary(stream, left, BINARY_OPERATORS[operator] as BinaryOperator);
+      return parseBinary(stream, left, operator);
   }
 }
 
@@ -135,7 +135,8 @@ function toPattern(target: EstreeNode): EstreeNode {
   return target;
 }
 
-function parseBinary(stream: TwigTokenStream, left: EstreeNode, operator: BinaryOperator): EstreeNode {
+function parseBinary(stream: TwigTokenStream, left: EstreeNode, twigOperator: string): EstreeNode {
+  const operator = BINARY_OPERATORS[twigOperator] as BinaryOperator;
   if (operator.nodeType === 'AssignmentExpression') {
     checkAssignmentTarget(left);
   }
@@ -146,11 +147,11 @@ function parseBinary(stream: TwigTokenStream, left: EstreeNode, operator: Binary
 
   switch (operator.nodeType) {
     case 'SequenceExpression':
-      return createNode(stream, 'SequenceExpression', start, end, { expressions: [left, right] });
+      return createNode(stream, 'SequenceExpression', start, end, { expressions: [left, right], twigOperator });
     case 'AssignmentExpression':
       return createNode(stream, 'AssignmentExpression', start, end, { operator: '=', left: toPattern(left), right });
     default:
-      return createNode(stream, operator.nodeType, start, end, { operator: operator.estreeOperator, left, right });
+      return createNode(stream, operator.nodeType, start, end, { operator: operator.estreeOperator, twigOperator, left, right });
   }
 }
 
@@ -158,7 +159,7 @@ function parseTernary(stream: TwigTokenStream, test: EstreeNode): EstreeNode {
   const consequent = parseExpression(stream, TERNARY_PRECEDENCE);
   const start = outerStartOf(stream, test);
   if (!nextIf(stream, 'punctuation', ':')) {
-    return createNode(stream, 'LogicalExpression', start, outerEndOf(stream, consequent), { operator: '&&', left: test, right: consequent });
+    return createNode(stream, 'LogicalExpression', start, outerEndOf(stream, consequent), { operator: '&&', twigOperator: '?', left: test, right: consequent });
   }
   const alternate = parseExpression(stream, TERNARY_PRECEDENCE);
   return createNode(stream, 'ConditionalExpression', start, outerEndOf(stream, alternate), { test, consequent, alternate });
@@ -213,7 +214,7 @@ function readSecondWordOfTest(stream: TwigTokenStream, firstWord: TwigToken): Tw
   return advance(stream);
 }
 
-function parseTest(stream: TwigTokenStream, subject: EstreeNode, estreeOperator: string): EstreeNode {
+function parseTest(stream: TwigTokenStream, subject: EstreeNode, twigOperator: 'is' | 'is not'): EstreeNode {
   const firstWord = expect(stream, 'name');
   const secondWord = readSecondWordOfTest(stream, firstWord);
   const testName = secondWord ? `${firstWord.value} ${secondWord.value}` : firstWord.value;
@@ -221,7 +222,7 @@ function parseTest(stream: TwigTokenStream, subject: EstreeNode, estreeOperator:
   const testArguments = parseTestArguments(stream, testName);
   const test = testArguments ? createCall(stream, callee, testArguments) : callee;
   const end = testArguments?.end ?? (secondWord ?? firstWord).end;
-  return createNode(stream, 'BinaryExpression', outerStartOf(stream, subject), end, { operator: estreeOperator, left: subject, right: test });
+  return createNode(stream, 'BinaryExpression', outerStartOf(stream, subject), end, { operator: twigOperator === 'is' ? '==' : '!=', twigOperator, twigTest: testName, left: subject, right: test });
 }
 
 function parseAttributeName(stream: TwigTokenStream): { readonly property: EstreeNode; readonly isComputed: boolean } {
@@ -273,7 +274,8 @@ function parseSubscript(stream: TwigTokenStream, object: EstreeNode): EstreeNode
     return object;
   }
   const last = parts.at(-1) as EstreeNode;
-  const property = isSlice ? createNode(stream, 'SequenceExpression', first.start, last.end, { expressions: parts }) : first;
+  const sliceBounds = { twigOperator: ':', hasSliceStart: from !== undefined, hasSliceLength: length !== undefined };
+  const property = isSlice ? createNode(stream, 'SequenceExpression', first.start, last.end, { expressions: parts, ...sliceBounds }) : first;
   return createMember(stream, object, property, closing.end, { isComputed: true, isOptional: false });
 }
 
@@ -303,7 +305,7 @@ function parsePrefix(stream: TwigTokenStream): EstreeNode {
   if (prefix.nodeType === 'SpreadElement') {
     return createNode(stream, 'SpreadElement', operatorToken.start, end, { argument });
   }
-  return createNode(stream, 'UnaryExpression', operatorToken.start, end, { operator: prefix.estreeOperator, prefix: true, argument });
+  return createNode(stream, 'UnaryExpression', operatorToken.start, end, { operator: prefix.estreeOperator, twigOperator: view.value, prefix: true, argument });
 }
 
 function createArrowParameters(stream: TwigTokenStream, params: readonly EstreeNode[], start: number, end: number): EstreeNode {

@@ -407,3 +407,16 @@ describe('void elements', () => {
     expect(document.children[0]).toMatchObject({ name, selfClosing: true });
   });
 });
+
+describe('repeats of an attribute that is also written in a Twig branch', () => {
+  it('reports a repeat against the first attribute outside every branch', () => {
+    const code = '<div {% if a %}class="x"{% endif %} class="y" class="z"></div>';
+    const second = code.indexOf('class="z"');
+
+    expect(diagnosticsOf(code)).toEqual([expect.objectContaining({ code: 'duplicate-attribute', range: [second, second + 'class="z"'.length] })]);
+  });
+
+  it('stays quiet when only one of them is outside every branch', () => {
+    expect(codesOf('<div {% if a %}class="x"{% endif %} class="y"></div>')).toEqual([]);
+  });
+});

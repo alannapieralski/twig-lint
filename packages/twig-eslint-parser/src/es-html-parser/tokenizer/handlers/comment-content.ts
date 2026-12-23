@@ -9,7 +9,7 @@ const ABRUPT_EMPTY_COMMENT_END: ReadonlySet<string> = new Set([">", "->"]);
 
 export function parse(chars: CharsBuffer, state: TokenizerState) {
   const value = chars.value();
-  const isAtCommentStart = state.accumulatedContent.length() === 0;
+  const isAtCommentStart = !state.accumulatedContent.first();
   if (isAtCommentStart && ABRUPT_EMPTY_COMMENT_END.has(value)) {
     return parseCommentClose(state, value.length);
   }

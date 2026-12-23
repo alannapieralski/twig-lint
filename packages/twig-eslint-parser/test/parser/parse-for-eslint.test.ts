@@ -168,6 +168,21 @@ describe('strings and numbers', () => {
 });
 
 describe('operators', () => {
+  it.each(['~', '..', 'in', 'not in', 'matches', 'starts with', '//', '??'])('keeps %s as the Twig operator', (operator) => {
+    expect(expressionOf(`{{ a ${operator} b }}`)).toMatchObject({ twigOperator: operator });
+  });
+
+  it('keeps the whole name of a test', () => {
+    expect(expressionOf('{{ a is not same as(b) }}')).toMatchObject({ operator: '!=', twigOperator: 'is not', twigTest: 'same as' });
+  });
+
+  it.each([
+    ['{{ a[:2] }}', false, true],
+    ['{{ a[2:] }}', true, false],
+  ])('says which bound %s has', (code, hasSliceStart, hasSliceLength) => {
+    expect(expressionOf(code)).toMatchObject({ property: { twigOperator: ':', hasSliceStart, hasSliceLength } });
+  });
+
   it.each([
     ['{{ a and b }}', 'LogicalExpression'],
     ['{{ a xor b }}', 'BinaryExpression'],
@@ -298,7 +313,24 @@ describe('tags', () => {
   });
 
   it('parses the iterated expression of {% for %}', () => {
-    expect(expressionOf('{% for key, item in items %}{% endfor %}')).toMatchObject({ type: 'Identifier', name: 'items' });
+    expect(onlyStatement('{% for key, item in items %}{% endfor %}')).toMatchObject({
+      type: 'ForOfStatement',
+      left: { declarations: [{ id: { type: 'ArrayPattern', elements: [{ name: 'key' }, { name: 'item' }] } }] },
+      right: { type: 'Identifier', name: 'items' },
+    });
+  });
+
+  it.each([
+    ["{% extends 'base' %}", { type: 'ExpressionStatement', expression: { callee: { name: 'extends' } } }],
+    ["{% use 'blocks' with title as heading, body %}", { type: 'ExpressionStatement', expression: { callee: { name: 'use' } } }],
+    ["{% import 'forms' as forms %}", { declarations: [{ id: { name: 'forms' }, init: { callee: { name: 'import' } } }] }],
+    ["{% from 'forms' import input as field, label %}", { declarations: [{ id: { type: 'ObjectPattern', properties: [{ value: { name: 'field' } }, { value: { name: 'label' } }] } }] }],
+  ])('reads %s', (code, statement) => {
+    expect(onlyStatement(code)).toMatchObject(statement);
+  });
+
+  it.each(['{% extends a = %}', '{% use name %}', "{% import 'm' %}", "{% import 'm' as true %}", "{% from 'm' mport a %}", "{% from 'm' import a, %}"])('reports %s', (code) => {
+    expect(unparsedTwig(parse(code).services)).toHaveLength(1);
   });
 
   it.each(['{% if a and b %}{% endif %}', '{% do x = 1 %}', '{% with { a: 1 } only %}{% endwith %}', "{% macro input(classes = ['a']) %}{% endmacro %}", "{% block title 'value' %}"])(
@@ -313,7 +345,6 @@ describe('tags', () => {
   });
 
   it.each([
-    ["{% extends 'base' %}", 1],
     ["{% my_custom_tag some 'argument' %}", 1],
     ['{% trans %}{% endtrans %}', 2],
     ["{% cache 'key' ttl(300) %}{% endcache %}", 2],

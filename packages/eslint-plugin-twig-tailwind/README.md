@@ -70,10 +70,14 @@ The config applies to `**/*.twig` and sets:
   attributes such as `class=""`. Wrapping a string inside a Twig array or call splits it over
   lines within its quotes, which reads badly, so a long list of classes there is better split
   into more array items by hand;
-- [`twig-tailwind/no-twig-interpolation`](docs/rules/no-twig-interpolation.md) as a warning.
+- [`twig-tailwind/no-twig-interpolation`](docs/rules/no-twig-interpolation.md) as a warning;
+- every ESLint core rule to `'off'`, so put this config after any config that turns them on (see
+  [`CORE_RULES_OFF`](https://github.com/alannapieralski/twig-lint/tree/main/packages/twig-eslint-parser#usage)).
 
 ESLint merges `settings`, so your `entryPoint` sits next to the selectors instead of replacing
 them. Override any rule in your own config object as usual.
+
+Rules can be switched off from a template with [ESLint directives in Twig comments](https://github.com/alannapieralski/twig-lint/tree/main/packages/twig-eslint-parser#usage).
 
 ### Path aliases
 
