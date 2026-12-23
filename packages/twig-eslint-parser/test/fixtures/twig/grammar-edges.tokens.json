@@ -6602,10 +6602,522 @@
             "offset": 2392
         },
         {
-            "type": "end of template",
+            "type": "begin of statement block",
             "value": "",
             "line": 18,
             "offset": 2395
+        },
+        {
+            "type": "name",
+            "value": "set",
+            "line": 18,
+            "offset": 2398,
+            "end": 2401
+        },
+        {
+            "type": "name",
+            "value": "true",
+            "line": 18,
+            "offset": 2402,
+            "end": 2406
+        },
+        {
+            "type": "operator",
+            "value": "=",
+            "line": 18,
+            "offset": 2407,
+            "end": 2408
+        },
+        {
+            "type": "number",
+            "value": 1,
+            "line": 18,
+            "offset": 2409,
+            "end": 2410
+        },
+        {
+            "type": "end of statement block",
+            "value": "",
+            "line": 18,
+            "offset": 2411
+        },
+        {
+            "type": "text",
+            "value": " ",
+            "line": 18,
+            "offset": 2413
+        },
+        {
+            "type": "begin of statement block",
+            "value": "",
+            "line": 18,
+            "offset": 2414
+        },
+        {
+            "type": "name",
+            "value": "set",
+            "line": 18,
+            "offset": 2417,
+            "end": 2420
+        },
+        {
+            "type": "name",
+            "value": "NULL",
+            "line": 18,
+            "offset": 2421,
+            "end": 2425
+        },
+        {
+            "type": "operator",
+            "value": "=",
+            "line": 18,
+            "offset": 2426,
+            "end": 2427
+        },
+        {
+            "type": "number",
+            "value": 1,
+            "line": 18,
+            "offset": 2428,
+            "end": 2429
+        },
+        {
+            "type": "end of statement block",
+            "value": "",
+            "line": 18,
+            "offset": 2430
+        },
+        {
+            "type": "text",
+            "value": " ",
+            "line": 18,
+            "offset": 2432
+        },
+        {
+            "type": "begin of statement block",
+            "value": "",
+            "line": 18,
+            "offset": 2433
+        },
+        {
+            "type": "name",
+            "value": "set",
+            "line": 18,
+            "offset": 2436,
+            "end": 2439
+        },
+        {
+            "type": "name",
+            "value": "none",
+            "line": 18,
+            "offset": 2440,
+            "end": 2444
+        },
+        {
+            "type": "end of statement block",
+            "value": "",
+            "line": 18,
+            "offset": 2445
+        },
+        {
+            "type": "text",
+            "value": "x",
+            "line": 18,
+            "offset": 2447
+        },
+        {
+            "type": "begin of statement block",
+            "value": "",
+            "line": 18,
+            "offset": 2448
+        },
+        {
+            "type": "name",
+            "value": "endset",
+            "line": 18,
+            "offset": 2451,
+            "end": 2457
+        },
+        {
+            "type": "end of statement block",
+            "value": "",
+            "line": 18,
+            "offset": 2458
+        },
+        {
+            "type": "text",
+            "value": " ",
+            "line": 18,
+            "offset": 2460
+        },
+        {
+            "type": "begin of statement block",
+            "value": "",
+            "line": 18,
+            "offset": 2461
+        },
+        {
+            "type": "name",
+            "value": "for",
+            "line": 18,
+            "offset": 2464,
+            "end": 2467
+        },
+        {
+            "type": "name",
+            "value": "true",
+            "line": 18,
+            "offset": 2468,
+            "end": 2472
+        },
+        {
+            "type": "operator",
+            "value": "in",
+            "line": 18,
+            "offset": 2473,
+            "end": 2475
+        },
+        {
+            "type": "name",
+            "value": "x",
+            "line": 18,
+            "offset": 2476,
+            "end": 2477
+        },
+        {
+            "type": "end of statement block",
+            "value": "",
+            "line": 18,
+            "offset": 2478
+        },
+        {
+            "type": "begin of statement block",
+            "value": "",
+            "line": 18,
+            "offset": 2480
+        },
+        {
+            "type": "name",
+            "value": "endfor",
+            "line": 18,
+            "offset": 2483,
+            "end": 2489
+        },
+        {
+            "type": "end of statement block",
+            "value": "",
+            "line": 18,
+            "offset": 2490
+        },
+        {
+            "type": "text",
+            "value": " ",
+            "line": 18,
+            "offset": 2492
+        },
+        {
+            "type": "begin of statement block",
+            "value": "",
+            "line": 18,
+            "offset": 2493
+        },
+        {
+            "type": "name",
+            "value": "for",
+            "line": 18,
+            "offset": 2496,
+            "end": 2499
+        },
+        {
+            "type": "name",
+            "value": "k",
+            "line": 18,
+            "offset": 2500,
+            "end": 2501
+        },
+        {
+            "type": "punctuation",
+            "value": ",",
+            "line": 18,
+            "offset": 2501,
+            "end": 2502
+        },
+        {
+            "type": "name",
+            "value": "null",
+            "line": 18,
+            "offset": 2503,
+            "end": 2507
+        },
+        {
+            "type": "operator",
+            "value": "in",
+            "line": 18,
+            "offset": 2508,
+            "end": 2510
+        },
+        {
+            "type": "name",
+            "value": "x",
+            "line": 18,
+            "offset": 2511,
+            "end": 2512
+        },
+        {
+            "type": "end of statement block",
+            "value": "",
+            "line": 18,
+            "offset": 2513
+        },
+        {
+            "type": "begin of statement block",
+            "value": "",
+            "line": 18,
+            "offset": 2515
+        },
+        {
+            "type": "name",
+            "value": "endfor",
+            "line": 18,
+            "offset": 2518,
+            "end": 2524
+        },
+        {
+            "type": "end of statement block",
+            "value": "",
+            "line": 18,
+            "offset": 2525
+        },
+        {
+            "type": "text",
+            "value": " ",
+            "line": 18,
+            "offset": 2527
+        },
+        {
+            "type": "begin of statement block",
+            "value": "",
+            "line": 18,
+            "offset": 2528
+        },
+        {
+            "type": "name",
+            "value": "set",
+            "line": 18,
+            "offset": 2531,
+            "end": 2534
+        },
+        {
+            "type": "name",
+            "value": "a",
+            "line": 18,
+            "offset": 2535,
+            "end": 2536
+        },
+        {
+            "type": "punctuation",
+            "value": ",",
+            "line": 18,
+            "offset": 2536,
+            "end": 2537
+        },
+        {
+            "type": "name",
+            "value": "false",
+            "line": 18,
+            "offset": 2538,
+            "end": 2543
+        },
+        {
+            "type": "operator",
+            "value": "=",
+            "line": 18,
+            "offset": 2544,
+            "end": 2545
+        },
+        {
+            "type": "number",
+            "value": 1,
+            "line": 18,
+            "offset": 2546,
+            "end": 2547
+        },
+        {
+            "type": "punctuation",
+            "value": ",",
+            "line": 18,
+            "offset": 2547,
+            "end": 2548
+        },
+        {
+            "type": "number",
+            "value": 2,
+            "line": 18,
+            "offset": 2549,
+            "end": 2550
+        },
+        {
+            "type": "end of statement block",
+            "value": "",
+            "line": 18,
+            "offset": 2551
+        },
+        {
+            "type": "text",
+            "value": " ",
+            "line": 18,
+            "offset": 2553
+        },
+        {
+            "type": "begin of statement block",
+            "value": "",
+            "line": 18,
+            "offset": 2554
+        },
+        {
+            "type": "name",
+            "value": "macro",
+            "line": 18,
+            "offset": 2557,
+            "end": 2562
+        },
+        {
+            "type": "name",
+            "value": "i",
+            "line": 18,
+            "offset": 2563,
+            "end": 2564
+        },
+        {
+            "type": "operator",
+            "value": "(",
+            "line": 18,
+            "offset": 2564,
+            "end": 2565
+        },
+        {
+            "type": "name",
+            "value": "true",
+            "line": 18,
+            "offset": 2565,
+            "end": 2569
+        },
+        {
+            "type": "punctuation",
+            "value": ")",
+            "line": 18,
+            "offset": 2569,
+            "end": 2570
+        },
+        {
+            "type": "end of statement block",
+            "value": "",
+            "line": 18,
+            "offset": 2571
+        },
+        {
+            "type": "begin of statement block",
+            "value": "",
+            "line": 18,
+            "offset": 2573
+        },
+        {
+            "type": "name",
+            "value": "endmacro",
+            "line": 18,
+            "offset": 2576,
+            "end": 2584
+        },
+        {
+            "type": "end of statement block",
+            "value": "",
+            "line": 18,
+            "offset": 2585
+        },
+        {
+            "type": "text",
+            "value": " ",
+            "line": 18,
+            "offset": 2587
+        },
+        {
+            "type": "begin of statement block",
+            "value": "",
+            "line": 18,
+            "offset": 2588
+        },
+        {
+            "type": "name",
+            "value": "macro",
+            "line": 18,
+            "offset": 2591,
+            "end": 2596
+        },
+        {
+            "type": "name",
+            "value": "j",
+            "line": 18,
+            "offset": 2597,
+            "end": 2598
+        },
+        {
+            "type": "operator",
+            "value": "(",
+            "line": 18,
+            "offset": 2598,
+            "end": 2599
+        },
+        {
+            "type": "operator",
+            "value": "...",
+            "line": 18,
+            "offset": 2599,
+            "end": 2602
+        },
+        {
+            "type": "name",
+            "value": "none",
+            "line": 18,
+            "offset": 2602,
+            "end": 2606
+        },
+        {
+            "type": "punctuation",
+            "value": ")",
+            "line": 18,
+            "offset": 2606,
+            "end": 2607
+        },
+        {
+            "type": "end of statement block",
+            "value": "",
+            "line": 18,
+            "offset": 2608
+        },
+        {
+            "type": "begin of statement block",
+            "value": "",
+            "line": 18,
+            "offset": 2610
+        },
+        {
+            "type": "name",
+            "value": "endmacro",
+            "line": 18,
+            "offset": 2613,
+            "end": 2621
+        },
+        {
+            "type": "end of statement block",
+            "value": "",
+            "line": 18,
+            "offset": 2622
+        },
+        {
+            "type": "end of template",
+            "value": "",
+            "line": 19,
+            "offset": 2625
         }
     ]
 }

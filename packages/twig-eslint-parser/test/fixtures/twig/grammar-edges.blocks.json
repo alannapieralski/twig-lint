@@ -552,6 +552,38 @@
         {
             "source": "{% endapply upper %}",
             "error": "Unexpected token \"name\" of value \"upper\" (\"end of statement block\" expected)."
+        },
+        {
+            "source": "{% set true = 1 %}",
+            "error": "You cannot assign a value to \"true\"."
+        },
+        {
+            "source": "{% set NULL = 1 %}",
+            "error": "You cannot assign a value to \"NULL\"."
+        },
+        {
+            "source": "{% set none %}",
+            "error": "You cannot assign a value to \"none\"."
+        },
+        {
+            "source": "{% for true in x %}",
+            "error": "You cannot assign a value to \"true\"."
+        },
+        {
+            "source": "{% for k, null in x %}",
+            "error": "You cannot assign a value to \"null\"."
+        },
+        {
+            "source": "{% set a, false = 1, 2 %}",
+            "error": "You cannot assign a value to \"false\"."
+        },
+        {
+            "source": "{% macro i(true) %}",
+            "error": "You cannot assign a value to \"true\"."
+        },
+        {
+            "source": "{% macro j(...none) %}",
+            "error": "You cannot assign a value to \"none\"."
         }
     ]
 }

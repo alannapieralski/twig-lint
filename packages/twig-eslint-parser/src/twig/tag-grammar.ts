@@ -36,13 +36,22 @@ function parseWith(stream: TwigTokenStream): EstreeNode | undefined {
   return createStatement(stream, variables);
 }
 
+const NAMES_TWIG_CANNOT_ASSIGN: ReadonlySet<string> = new Set(['true', 'false', 'none', 'null']);
+
+function createAssignmentTarget(stream: TwigTokenStream, name: TwigToken): EstreeNode {
+  if (NAMES_TWIG_CANNOT_ASSIGN.has(name.value.toLowerCase())) {
+    throw new TwigGrammarError(`You cannot assign a value to "${name.value}".`);
+  }
+  return createIdentifier(stream, name);
+}
+
 function parseAssignmentTargets(stream: TwigTokenStream): EstreeNode[] {
   const targets: EstreeNode[] = [];
   do {
     const view = viewCurrentToken(stream);
     const isOperatorSpelledLikeAName = view.type === 'operator' && startsWithName(view.value);
     const target = isOperatorSpelledLikeAName ? advance(stream) : expect(stream, 'name', undefined, 'Only variables can be assigned to');
-    targets.push(createIdentifier(stream, target));
+    targets.push(createAssignmentTarget(stream, target));
   } while (nextIf(stream, 'punctuation', ','));
   return targets;
 }
@@ -121,7 +130,7 @@ function isConstant(node: EstreeNode | null): boolean {
 }
 
 function parseMacroParameter(stream: TwigTokenStream): EstreeNode {
-  const name = createIdentifier(stream, expect(stream, 'name', undefined, 'An argument must be a name'));
+  const name = createAssignmentTarget(stream, expect(stream, 'name', undefined, 'An argument must be a name'));
   if (!nextIf(stream, 'operator', '=')) {
     return name;
   }
@@ -140,7 +149,7 @@ function parseVariadicParameter(stream: TwigTokenStream, spread: TwigToken, macr
   if (nextIf(stream, 'punctuation', ',') && !isAt(stream, 'punctuation', ')')) {
     throw new TwigGrammarError(`The variadic argument "${name.value}" in macro "${macroName}" must be the last one.`);
   }
-  return createNode(stream, 'SpreadElement', spread.start, name.end, { argument: createIdentifier(stream, name) });
+  return createNode(stream, 'SpreadElement', spread.start, name.end, { argument: createAssignmentTarget(stream, name) });
 }
 
 function parseMacro(stream: TwigTokenStream): EstreeNode {
