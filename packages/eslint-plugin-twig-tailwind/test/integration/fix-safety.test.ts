@@ -9,11 +9,19 @@ import type { Linter } from 'eslint';
 
 const fixturesDirectory = fileURLToPath(new URL('../fixtures/', import.meta.url));
 const parserFixturesDirectory = new URL('../../../twig-eslint-parser/test/fixtures/twig/', import.meta.url);
-const parserFixtures = readdirSync(parserFixturesDirectory).filter((name) => name.endsWith('.twig')).sort();
+
+const parserFixtures = readdirSync(parserFixturesDirectory).filter((name) => name.endsWith('.twig'))
+  .sort();
 
 const ruleOptions: Record<string, unknown[]> = {
-  'no-restricted-classes': [{ restrict: [{ pattern: '^flex-grow$', fix: 'grow' }] }],
+  'no-restricted-classes': [{
+    restrict: [{
+      pattern: '^flex-grow$',
+      fix: 'grow' 
+    }] 
+  }],
 };
+
 const everyBetterTailwindcssRule: Linter.RulesRecord = Object.fromEntries(
   Object.keys(betterTailwindcss.rules).map((rule) => [`better-tailwindcss/${rule}`, ['warn', ...(ruleOptions[rule] ?? [])]]),
 );
@@ -25,7 +33,15 @@ function fixWith(rules: Linter.RulesRecord) {
     overrideConfigFile: true,
     overrideConfig: [
       createConfig(),
-      { files: ['**/*.twig'], settings: { 'better-tailwindcss': { entryPoint: 'tailwind/theme.css' } }, rules },
+      {
+        files: ['**/*.twig'],
+        settings: {
+          'better-tailwindcss': {
+            entryPoint: 'tailwind/theme.css' 
+          } 
+        },
+        rules 
+      },
     ],
   });
 }
@@ -40,8 +56,13 @@ describe.each([
 ])('--fix with %s', (_, rules) => {
   it.each(parserFixtures)('keeps %s valid Twig', async (fixtureName) => {
     const code = readFileSync(new URL(fixtureName, parserFixturesDirectory), 'utf8');
-    const [result] = await fixWith(rules).lintText(code, { filePath: `${fixturesDirectory}/${fixtureName}` });
+
+    const [result] = await fixWith(rules).lintText(code, {
+      filePath: `${fixturesDirectory}/${fixtureName}` 
+    });
+
     const output = result?.output ?? code;
+
     expect(result?.messages.filter((message) => message.fatal)).toEqual([]);
     expect(() => parseForESLint(output)).not.toThrow();
     expect(diagnosticCount(output)).toBe(diagnosticCount(code));
@@ -53,7 +74,10 @@ describe.each([
     "<div{{ attributes.addClass('flex ' ~ modifier) }}></div>",
     "{% set classes = [prefix ~ ' flex'] %}",
   ])('keeps the spaces that separate classes in %s', async (code) => {
-    const [result] = await fixWith(rules).lintText(code, { filePath: `${fixturesDirectory}/template.html.twig` });
+    const [result] = await fixWith(rules).lintText(code, {
+      filePath: `${fixturesDirectory}/template.html.twig` 
+    });
+
     expect(result?.output ?? code).toBe(code);
   });
 });

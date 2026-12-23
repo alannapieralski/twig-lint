@@ -7,6 +7,7 @@ const SILENCED_RULE_PREFIX = 'better-tailwindcss/';
 
 function isInsideInterpolatedString(message: Linter.LintMessage, spans: FileSpans): boolean {
   const offset = offsetOf(spans, message.line, message.column);
+
   if (offset === undefined) {
     return false;
   }

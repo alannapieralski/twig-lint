@@ -10,7 +10,10 @@ export type BaselineCoverage = {
   readonly skippedTemplates: ReadonlySet<string>;
 };
 
-type RunOfCheck = { readonly id: string; readonly outcome: CheckOutcome };
+type RunOfCheck = {
+  readonly id: string;
+  readonly outcome: CheckOutcome 
+};
 
 function hashOfTemplate(template: Template): string {
   return hashText(template.source);
@@ -36,9 +39,14 @@ function checkAndTemplateOfFinding(finding: Finding): string {
   return `${finding.check}|${hashOfTemplate(finding.template)}`;
 }
 
-export function baselineCoverageOf(runs: readonly RunOfCheck[], templates: readonly Template[], isFullRun: boolean): BaselineCoverage {
+export function baselineCoverageOf(
+  runs: readonly RunOfCheck[],
+  templates: readonly Template[],
+  isFullRun: boolean,
+): BaselineCoverage {
   const completedRuns = runs.filter(({ outcome }) => outcome.skipped === undefined);
-  const skippedFindings = completedRuns.flatMap(({ outcome }) => outcome.findings.filter((finding) => finding.severity === 'skipped'));
+  const completedFindings = completedRuns.flatMap(({ outcome }) => outcome.findings);
+  const skippedFindings = completedFindings.filter((finding) => finding.severity === 'skipped');
 
   return {
     isFullRun,
@@ -52,18 +60,29 @@ function isKeyCoveredByTheRun(key: string, coverage: BaselineCoverage): boolean 
   if (!coverage.checksRun.has(checkOfKey(key))) {
     return false;
   }
+
   if (coverage.skippedTemplates.has(checkAndTemplateOf(key))) {
     return false;
   }
+
   return coverage.isFullRun || coverage.templateHashesRun.has(templateHashOfKey(key));
 }
 
-export function findStaleBaselineKeys(baseline: ReadonlySet<string>, recordedKeys: ReadonlySet<string>, coverage: BaselineCoverage): string[] {
+export function findStaleBaselineKeys(
+  baseline: ReadonlySet<string>,
+  recordedKeys: ReadonlySet<string>,
+  coverage: BaselineCoverage,
+): string[] {
   return [...baseline].filter((key) => !recordedKeys.has(key) && isKeyCoveredByTheRun(key, coverage));
 }
 
-export function updateBaselineKeys(baseline: ReadonlySet<string>, recordedKeys: ReadonlySet<string>, coverage: BaselineCoverage): string[] {
+export function updateBaselineKeys(
+  baseline: ReadonlySet<string>,
+  recordedKeys: ReadonlySet<string>,
+  coverage: BaselineCoverage,
+): string[] {
   const stale = new Set(findStaleBaselineKeys(baseline, recordedKeys, coverage));
+
   return [...new Set([...[...baseline].filter((key) => !stale.has(key)), ...recordedKeys])];
 }
 
@@ -71,10 +90,13 @@ export function loadBaseline(baselinePath: string): Set<string> {
   if (!existsSync(baselinePath)) {
     return new Set();
   }
+
   const entries: unknown = JSON.parse(readFileSync(baselinePath, 'utf8'));
+
   if (!Array.isArray(entries)) {
     throw new Error(`${baselinePath} must be a JSON array of finding keys.`);
   }
+
   return new Set(entries.map(String));
 }
 

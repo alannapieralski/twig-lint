@@ -20,19 +20,31 @@ type TwigPolicy = {
   readonly firstCloseAcrossBranchesByName: ReadonlyMap<string, number>;
 };
 
-type StrayEndTag = Extract<ParseError, { code: 'x-invalid-end-tag' }>;
-type DuplicateAttribute = Extract<ParseError, { code: 'duplicate-attribute' }>;
+type StrayEndTag = Extract<ParseError, {
+  code: 'x-invalid-end-tag' 
+}>;
+type DuplicateAttribute = Extract<ParseError, {
+  code: 'duplicate-attribute' 
+}>;
 
-function findFirstCloseAcrossBranchesByName(elements: readonly MarkupElement[], blocks: readonly TwigBlockSummary[]): Map<string, number> {
+function findFirstCloseAcrossBranchesByName(
+  elements: readonly MarkupElement[],
+  blocks: readonly TwigBlockSummary[],
+): Map<string, number> {
   const firstCloseByName = new Map<string, number>();
   const unclosedElements = elements.filter((element) => !element.close && !element.selfClosing);
-  const pairedAcrossBranches = elements.filter((element) => element.close && !isSameOnEveryTwigBranch(element.range, blocks));
+
+  const pairedAcrossBranches = elements.filter(
+    (element) => element.close && !isSameOnEveryTwigBranch(element.range, blocks),
+  );
 
   for (const element of pairedAcrossBranches) {
     const closeStart = element.close?.range[0] ?? element.range[1];
     const closedWithIt = unclosedElements.filter((inner) => isRangeWithin(inner.range, element.range));
+
     for (const closed of [element, ...closedWithIt]) {
       const name = pairingKeyOf(closed.name ?? '');
+
       firstCloseByName.set(name, Math.min(firstCloseByName.get(name) ?? Infinity, closeStart));
     }
   }
@@ -42,6 +54,7 @@ function findFirstCloseAcrossBranchesByName(elements: readonly MarkupElement[], 
 
 function isOpenTagSameOnEveryBranch(tagStart: number, policy: TwigPolicy): boolean {
   const element = policy.elementsByTagStart.get(tagStart);
+
   return !element?.openEnd || isSameOnEveryTwigBranch(openTagRangeOf(element), policy.blocks);
 }
 
@@ -49,10 +62,13 @@ function isEndTagKept(error: StrayEndTag, policy: TwigPolicy): boolean {
   const isInBranch = isInsideTwigBranch(error.range[0], policy.branchSpans);
   const closedAcrossBranchesAt = policy.firstCloseAcrossBranchesByName.get(pairingKeyOf(error.name)) ?? Infinity;
   const wasClosedAcrossBranchesBefore = closedAcrossBranchesAt < error.range[0];
+
   return !isInBranch && !wasClosedAcrossBranchesBefore;
 }
 
-function isUnclosedElementKept(error: Extract<ParseError, { code: 'x-unclosed-element' }>, policy: TwigPolicy): boolean {
+function isUnclosedElementKept(error: Extract<ParseError, {
+  code: 'x-unclosed-element' 
+}>, policy: TwigPolicy): boolean {
   return isSameOnEveryTwigBranch(error.element.range, policy.blocks);
 }
 
@@ -72,21 +88,31 @@ function isKeptByPolicy(error: Exclude<ParseError, DuplicateAttribute>, policy: 
 }
 
 /** Reports each repeat against the first attribute of that name that renders on every Twig branch. */
-function findRepeatsOutsideBranches(errors: readonly DuplicateAttribute[], branchSpans: readonly Range[]): DuplicateAttribute[] {
+function findRepeatsOutsideBranches(
+  errors: readonly DuplicateAttribute[],
+  branchSpans: readonly Range[],
+): DuplicateAttribute[] {
   const firstOutsideByOriginal = new Map<number, DuplicateAttribute['firstRange']>();
   const repeats: DuplicateAttribute[] = [];
 
   for (const error of errors) {
     const original = error.firstRange[0];
+
     if (!isInsideTwigBranch(original, branchSpans)) {
       firstOutsideByOriginal.set(original, error.firstRange);
     }
+
     if (isInsideTwigBranch(error.range[0], branchSpans)) {
       continue;
     }
+
     const firstRange = firstOutsideByOriginal.get(original);
+
     if (firstRange) {
-      repeats.push({ ...error, firstRange });
+      repeats.push({
+        ...error,
+        firstRange 
+      });
     } else {
       firstOutsideByOriginal.set(original, error.range);
     }
@@ -109,6 +135,7 @@ export function applyTwigPolicy(errors: readonly ParseError[], source: TwigPolic
     elementsByTagStart: source.elementsByTagStart,
     firstCloseAcrossBranchesByName: findFirstCloseAcrossBranchesByName(source.elements, source.blocks),
   };
+
   const duplicates = errors.filter((error) => error.code === 'duplicate-attribute');
   const otherErrors = errors.filter((error) => error.code !== 'duplicate-attribute');
   const keptErrors = otherErrors.filter((error) => isKeptByPolicy(error, policy));

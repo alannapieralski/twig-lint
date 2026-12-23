@@ -8,5 +8,6 @@ export function isGroupDelimiter(text: string): boolean {
 
 export function containsGroupDelimiter(classList: string): boolean {
   const tokens = classList.replace(SURROUNDING_QUOTE, '').split(WHITESPACE_RUN);
+
   return tokens.some((token) => GROUP_DELIMITERS.has(token));
 }

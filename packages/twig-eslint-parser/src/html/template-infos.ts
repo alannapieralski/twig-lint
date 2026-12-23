@@ -4,7 +4,12 @@ import type { TwigBlock } from '../twig/blocks.js';
 
 function templateInfoOf(block: TwigBlock): TemplateWrapper {
   const end = delimiterEndOf(block);
-  return { open: [block.start, block.start + 2], close: [end - 2, end], kind: block.kind };
+
+  return {
+    open: [block.start, block.start + 2],
+    close: [end - 2, end],
+    kind: block.kind 
+  };
 }
 
 export function templateInfosOf(blocks: readonly TwigBlock[]): TemplateWrapper[] {

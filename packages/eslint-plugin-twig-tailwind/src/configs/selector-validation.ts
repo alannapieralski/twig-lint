@@ -10,12 +10,14 @@ function isOptionalPattern(value: unknown): boolean {
   if (value === undefined) {
     return true;
   }
+
   if (typeof value !== 'string') {
     return false;
   }
 
   try {
     new RegExp(value);
+
     return true;
   } catch {
     return false;
@@ -26,6 +28,7 @@ function isMatcher(value: unknown): boolean {
   if (!isObject(value)) {
     return false;
   }
+
   if (value['type'] === 'anonymousFunctionReturn') {
     return Array.isArray(value['match']) && value['match'].every(isMatcher);
   }
@@ -43,9 +46,11 @@ export function isSelector(value: unknown): boolean {
   if (!SELECTOR_KINDS.has(kind)) {
     return false;
   }
+
   if (!isOptionalPattern(name) || !isOptionalPattern(path)) {
     return false;
   }
+
   if (match !== undefined && !(Array.isArray(match) && match.every(isMatcher))) {
     return false;
   }

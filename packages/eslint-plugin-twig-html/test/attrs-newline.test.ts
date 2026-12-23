@@ -9,14 +9,32 @@ async function lint(code: string, ruleOptions?: Record<string, unknown>, indentR
     'twig-html/multiline-html-element-content-newline': 'off',
     'twig-html/no-parse-errors': 'off',
     'twig-html/quotes': 'off',
-    ...(ruleOptions && { 'twig-html/attrs-newline': ['warn', ruleOptions] }),
+    ...(ruleOptions && {
+      'twig-html/attrs-newline': ['warn', ruleOptions] 
+    }),
   };
-  const eslint = new ESLint({ overrideConfigFile: true, fix: true, overrideConfig: [twigHtml.configs.recommended, { files: ['**/*.twig'], rules }] });
-  const [result] = await eslint.lintText(code, { filePath: 'template.html.twig' });
+
+  const eslint = new ESLint({
+    overrideConfigFile: true,
+    fix: true,
+    overrideConfig: [twigHtml.configs.recommended, {
+      files: ['**/*.twig'],
+      rules 
+    }] 
+  });
+
+  const [result] = await eslint.lintText(code, {
+    filePath: 'template.html.twig' 
+  });
+
   if (!result) {
     throw new Error('ESLint returned no result.');
   }
-  return { output: result.output ?? code, messages: result.messages };
+
+  return {
+    output: result.output ?? code,
+    messages: result.messages 
+  };
 }
 
 async function fixed(code: string, ruleOptions?: Record<string, unknown>): Promise<string> {
@@ -56,6 +74,7 @@ describe('twig-html/attrs-newline', () => {
 
   it('leaves tags with one attribute alone', async () => {
     const code = '<a class="flex w-full items-center justify-center gap-4 overflow-hidden">x</a>';
+
     expect((await lint(code)).messages).toEqual([]);
   });
 
@@ -65,6 +84,7 @@ describe('twig-html/attrs-newline', () => {
 
   it('lays out a tag inside Twig blocks', async () => {
     const code = '{% for item in items %}\n    <li class="a" id="{{ item.id }}" role="listitem">{{ item }}</li>\n{% endfor %}';
+
     expect(await fixed(code)).toBe(
       '{% for item in items %}\n  <li\n    class="a"\n    id="{{ item.id }}"\n    role="listitem"\n  >{{ item }}</li>\n{% endfor %}',
     );
@@ -105,12 +125,17 @@ describe('twig-html/attrs-newline', () => {
 
   it('keeps a Twig block that spans several attributes together as one attribute', async () => {
     const code = '<input {% if checked %}checked disabled{% endif %} type="checkbox" name="a">';
+
     expect(await fixed(code)).toBe('<input\n  {% if checked %}checked disabled{% endif %}\n  type="checkbox"\n  name="a"\n>');
   });
 
   it('keeps the attributes inside a Twig block together when its tags end their lines', async () => {
     const code = '<li\n  {% if loop.first %}\n    class="a" id="b"\n  {% endif %}\n>x</li>';
-    expect(await lint(code)).toEqual({ output: code, messages: [] });
+
+    expect(await lint(code)).toEqual({
+      output: code,
+      messages: [] 
+    });
   });
 
   it('does not count a Twig block spanning attributes as more than one', async () => {
@@ -119,11 +144,13 @@ describe('twig-html/attrs-newline', () => {
 
   it('keeps multi-line attribute values as they are', async () => {
     const code = '<p class="a\n  b" id="c" role="d">x</p>';
+
     expect(await fixed(code)).toBe('<p\n  class="a\n  b"\n  id="c"\n  role="d"\n>x</p>');
   });
 
   it('moves the first attribute off the tag line, so aligned attributes end up indented', async () => {
     const code = '<button type="button"\n        class="flex"\n        data-js-toggle>x</button>';
+
     expect(await fixed(code)).toBe('<button\n  type="button"\n  class="flex"\n  data-js-toggle\n>x</button>');
   });
 
@@ -133,7 +160,11 @@ describe('twig-html/attrs-newline', () => {
 
   it('leaves a tag alone when its > is inside one branch of a Twig block', async () => {
     const code = '<div class="a" id="b" {% if x %}data-x>{% else %}>{% endif %}\n</div>';
-    expect(await lint(code)).toEqual({ output: code, messages: [] });
+
+    expect(await lint(code)).toEqual({
+      output: code,
+      messages: [] 
+    });
   });
 
   it('still lays out a tag whose Twig block opens and closes between its attributes', async () => {
@@ -145,6 +176,7 @@ describe('twig-html/attrs-newline', () => {
   it('reports but does not fix a tag with a Twig comment between attributes, so the comment is never lost', async () => {
     const code = '<div class="a" {# note #} id="b" role="c">x</div>';
     const result = await lint(code);
+
     expect(result.output).toBe(code);
     expect(result.messages.map((message) => message.ruleId)).toEqual(['twig-html/attrs-newline']);
   });
@@ -156,6 +188,7 @@ describe('twig-html/attrs-newline', () => {
     ['an open tag with a / that does not end it', '<img src="a.png" alt="b" title="c" / >'],
   ])('reports but does not fix %s, so the markup it ran into is never split', async (_name, code) => {
     const result = await lint(code);
+
     expect(result.output).toBe(code);
     expect(result.messages.map((message) => message.ruleId)).toEqual(['twig-html/attrs-newline']);
   });
@@ -165,19 +198,32 @@ describe('twig-html/attrs-newline', () => {
     ['an open tag with no > before the end of the file, after a closed tag', '<ul class="a" id="b" data-x="c">\n</ul>\n<li class="a" id="b" data-x="c"\n'],
   ])('does not crash on %s', async (_name, code) => {
     const result = await lint(code);
+
     expect(result.messages.filter((message) => message.fatal)).toEqual([]);
   });
 
   it('leaves <script> and <style> tags alone', async () => {
     const code = '<script src="a.js" type="module" defer></script><style media="print" id="a" data-x></style>';
+
     expect(await fixed(code)).toBe(code);
   });
 
   it('is not applied to .svg.twig templates by the recommended config', async () => {
-    const eslint = new ESLint({ overrideConfigFile: true, overrideConfig: [twigHtml.configs.recommended] });
+    const eslint = new ESLint({
+      overrideConfigFile: true,
+      overrideConfig: [twigHtml.configs.recommended] 
+    });
+
     const code = '<g id="a" fill="none" stroke="red"></g>';
-    const [sprite] = await eslint.lintText(code, { filePath: 'sprite.svg.twig' });
-    const [template] = await eslint.lintText(code, { filePath: 'template.html.twig' });
+
+    const [sprite] = await eslint.lintText(code, {
+      filePath: 'sprite.svg.twig' 
+    });
+
+    const [template] = await eslint.lintText(code, {
+      filePath: 'template.html.twig' 
+    });
+
     expect(template?.messages.map((message) => message.ruleId)).toContain('twig-html/attrs-newline');
     expect(sprite?.messages.map((message) => message.ruleId)).not.toContain('twig-html/attrs-newline');
   });
@@ -187,32 +233,60 @@ describe('twig-html/attrs-newline', () => {
       overrideConfigFile: true,
       overrideConfig: [
         twigHtml.configs.recommended,
-        { ...twigHtml.configs.recommended, files: ['**/*.svg.twig'], ignores: [], rules: { 'twig-html/attrs-newline': ['warn', { ignores: [] }] } },
+        {
+          ...twigHtml.configs.recommended,
+          files: ['**/*.svg.twig'],
+          ignores: [],
+          rules: {
+            'twig-html/attrs-newline': ['warn', {
+              ignores: [] 
+            }] 
+          } 
+        },
       ],
     });
-    const [sprite] = await eslint.lintText('<svg xmlns="a" viewBox="0 0 1 1" width="1"></svg>', { filePath: 'sprite.svg.twig' });
+
+    const [sprite] = await eslint.lintText('<svg xmlns="a" viewBox="0 0 1 1" width="1"></svg>', {
+      filePath: 'sprite.svg.twig' 
+    });
+
     expect(sprite?.messages.map((message) => message.ruleId)).toContain('twig-html/attrs-newline');
   });
 
   it('can keep > on the line of the last attribute', async () => {
-    expect(await fixed('<a href="#" class="a" id="b">x</a>', { closeStyle: 'sameline' })).toBe('<a\n  href="#"\n  class="a"\n  id="b">x</a>');
-    expect(await fixed('<img src="a" alt="" loading="lazy" />', { closeStyle: 'sameline' })).toBe('<img\n  src="a"\n  alt=""\n  loading="lazy" />');
+    expect(await fixed('<a href="#" class="a" id="b">x</a>', {
+      closeStyle: 'sameline' 
+    })).toBe('<a\n  href="#"\n  class="a"\n  id="b">x</a>');
+
+    expect(await fixed('<img src="a" alt="" loading="lazy" />', {
+      closeStyle: 'sameline' 
+    })).toBe('<img\n  src="a"\n  alt=""\n  loading="lazy" />');
   });
 
   it('can change the attribute threshold', async () => {
-    expect((await lint('<a href="#" class="a" id="b">x</a>', { ifAttrsMoreThan: 3 })).messages).toEqual([]);
+    expect((await lint('<a href="#" class="a" id="b">x</a>', {
+      ifAttrsMoreThan: 3 
+    })).messages).toEqual([]);
   });
 
   it('leaves tags inside an inline SVG alone', async () => {
     const code = '<div class="a" id="b"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M0 0" fill="none"/></svg></div>';
+
     expect(await fixed(code)).toBe('<div\n  class="a"\n  id="b"\n><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M0 0" fill="none"/></svg></div>');
   });
 
   it('can lay out inline SVG, or skip other elements', async () => {
     const svg = '<svg class="icon" viewBox="0 0 24 24"></svg>';
-    expect(await fixed(svg, { ignores: [] })).toBe('<svg\n  class="icon"\n  viewBox="0 0 24 24"\n></svg>');
+
+    expect(await fixed(svg, {
+      ignores: [] 
+    })).toBe('<svg\n  class="icon"\n  viewBox="0 0 24 24"\n></svg>');
+
     const math = '<math display="block" class="a"></math>';
-    expect(await fixed(math, { ignores: ['math'] })).toBe(math);
+
+    expect(await fixed(math, {
+      ignores: ['math'] 
+    })).toBe(math);
   });
 
   it('keeps Windows line endings when it breaks a tag', async () => {
@@ -221,6 +295,7 @@ describe('twig-html/attrs-newline', () => {
 
   it('never touches markup inside textarea, which is text', async () => {
     const code = '<textarea name="a" rows="2"><p class="x" id="y">typed</p></textarea>';
+
     expect(await fixed(code)).toBe('<textarea\n  name="a"\n  rows="2"\n><p class="x" id="y">typed</p></textarea>');
   });
 
@@ -236,49 +311,94 @@ describe('twig-html/attrs-newline against the html-eslint attrs-newline cases', 
   const stripIndentation = (code: string) => code.replace(/\n[ \t]+/g, '\n');
 
   const valid: [string, Record<string, unknown>, string][] = [
-    ['an element without attributes', { ifAttrsMoreThan: 0 }, '\n<p></p>'],
-    ['a nested element without attributes', { ifAttrsMoreThan: 0 }, '\n<p>\n  <img />\n</p>'],
-    ['one attribute per tag under the default threshold', { ifAttrsMoreThan: 1 }, '\n<p class="foo">\n  <img class="foo" />\n</p>'],
-    ['multi-line values on a single attribute', { ifAttrsMoreThan: 1 }, '\n<p title="this\n  is\n  a\n  long\n  value">\n  <img class="this\n  is\n  a\n  long" />\n</p>'],
+    ['an element without attributes', {
+      ifAttrsMoreThan: 0 
+    }, '\n<p></p>'],
+    ['a nested element without attributes', {
+      ifAttrsMoreThan: 0 
+    }, '\n<p>\n  <img />\n</p>'],
+    ['one attribute per tag under the default threshold', {
+      ifAttrsMoreThan: 1 
+    }, '\n<p class="foo">\n  <img class="foo" />\n</p>'],
+    ['multi-line values on a single attribute', {
+      ifAttrsMoreThan: 1 
+    }, '\n<p title="this\n  is\n  a\n  long\n  value">\n  <img class="this\n  is\n  a\n  long" />\n</p>'],
   ];
 
   describe.each(closeStyles)('closeStyle %s', (closeStyle) => {
     it.each(valid)('accepts %s', async (_name, options, code) => {
-      expect((await lint(code, { closeStyle, ...options }, 'off')).messages).toEqual([]);
+      expect((await lint(code, {
+        closeStyle,
+        ...options 
+      }, 'off')).messages).toEqual([]);
     });
   });
 
   const validBySameline: [string, Record<string, unknown>, string][] = [
-    ['one attribute on its own line, with > after it', { ifAttrsMoreThan: 0 }, '\n<p\n  class="foo">\n  <img\n    class="foo" />\n</p>'],
-    ['two attributes on their own lines, with > after them', { ifAttrsMoreThan: 1 }, '\n<p\n  class="foo"\n  id="p">\n  <img\n    class="foo"\n    id="img" />\n</p>'],
-    ['a valueless attribute between others', { ifAttrsMoreThan: 1 }, '\n<p\n  class="foo"\n  data-newline\n  id="p">\n  <img\n    class="foo"\n    id="img" />\n</p>'],
-    ['a multi-line value among attributes on their own lines', { ifAttrsMoreThan: 1 }, '\n<p\n  class="foo"\n  data-newline\n  id="p"\n  title="this\n  is\n  a\n  long\n  value">\n  <img\n    class="foo"\n    id="img" />\n</p>'],
+    ['one attribute on its own line, with > after it', {
+      ifAttrsMoreThan: 0 
+    }, '\n<p\n  class="foo">\n  <img\n    class="foo" />\n</p>'],
+    ['two attributes on their own lines, with > after them', {
+      ifAttrsMoreThan: 1 
+    }, '\n<p\n  class="foo"\n  id="p">\n  <img\n    class="foo"\n    id="img" />\n</p>'],
+    ['a valueless attribute between others', {
+      ifAttrsMoreThan: 1 
+    }, '\n<p\n  class="foo"\n  data-newline\n  id="p">\n  <img\n    class="foo"\n    id="img" />\n</p>'],
+    ['a multi-line value among attributes on their own lines', {
+      ifAttrsMoreThan: 1 
+    }, '\n<p\n  class="foo"\n  data-newline\n  id="p"\n  title="this\n  is\n  a\n  long\n  value">\n  <img\n    class="foo"\n    id="img" />\n</p>'],
   ];
 
   it.each(validBySameline)('accepts %s with closeStyle sameline', async (_name, options, code) => {
-    expect((await lint(code, { closeStyle: 'sameline', ...options }, 'off')).messages).toEqual([]);
+    expect((await lint(code, {
+      closeStyle: 'sameline',
+      ...options 
+    }, 'off')).messages).toEqual([]);
   });
 
   const validByNewline: [string, Record<string, unknown>, string][] = [
-    ['one attribute on its own line, with > on its own line', { ifAttrsMoreThan: 0 }, '\n<p\n  class="foo"\n  >\n  <img\n    class="foo"\n  />\n</p>'],
-    ['two attributes on their own lines, with > on its own line', { ifAttrsMoreThan: 1 }, '\n<p\n  class="foo"\n  id="p"\n  >\n  <img\n    class="foo"\n    id="img"\n  />\n</p>'],
-    ['a valueless attribute between others', { ifAttrsMoreThan: 1 }, '\n<p\n  class="foo"\n  data-newline\n  id="p"\n  >\n  <img\n    class="foo"\n    id="img"\n  />\n</p>'],
-    ['a multi-line value among attributes on their own lines', { ifAttrsMoreThan: 1 }, '\n<p\n  class="foo"\n  data-newline\n  id="p"\n  title="this\n  is\n  a\n  long\n  value"\n  >\n  <img\n    class="foo"\n    id="img"\n  />\n</p>'],
-    ['four attributes under a threshold of three', { ifAttrsMoreThan: 3 }, '\n<button\n  type="button"\n  class="app-button"\n  data-property\n></button>'],
+    ['one attribute on its own line, with > on its own line', {
+      ifAttrsMoreThan: 0 
+    }, '\n<p\n  class="foo"\n  >\n  <img\n    class="foo"\n  />\n</p>'],
+    ['two attributes on their own lines, with > on its own line', {
+      ifAttrsMoreThan: 1 
+    }, '\n<p\n  class="foo"\n  id="p"\n  >\n  <img\n    class="foo"\n    id="img"\n  />\n</p>'],
+    ['a valueless attribute between others', {
+      ifAttrsMoreThan: 1 
+    }, '\n<p\n  class="foo"\n  data-newline\n  id="p"\n  >\n  <img\n    class="foo"\n    id="img"\n  />\n</p>'],
+    ['a multi-line value among attributes on their own lines', {
+      ifAttrsMoreThan: 1 
+    }, '\n<p\n  class="foo"\n  data-newline\n  id="p"\n  title="this\n  is\n  a\n  long\n  value"\n  >\n  <img\n    class="foo"\n    id="img"\n  />\n</p>'],
+    ['four attributes under a threshold of three', {
+      ifAttrsMoreThan: 3 
+    }, '\n<button\n  type="button"\n  class="app-button"\n  data-property\n></button>'],
   ];
 
   it.each(validByNewline)('accepts %s with closeStyle newline', async (_name, options, code) => {
-    expect((await lint(code, { closeStyle: 'newline', ...options }, 'off')).messages).toEqual([]);
+    expect((await lint(code, {
+      closeStyle: 'newline',
+      ...options 
+    }, 'off')).messages).toEqual([]);
   });
 
   const invalid: [string, Record<string, unknown>, string, string][] = [
-    ['an attribute on the tag line with closeStyle sameline', { closeStyle: 'sameline', ifAttrsMoreThan: 0 }, '\n<p class="foo">\n  <img />\n</p>', '\n<p\nclass="foo">\n  <img />\n</p>'],
-    ['a > after the last attribute with closeStyle newline', { closeStyle: 'newline', ifAttrsMoreThan: 0 }, '\n<p\n  class="foo">\n  <img />\n</p>', '\n<p\nclass="foo"\n>\n  <img />\n</p>'],
-    ['two attributes sharing a line', { closeStyle: 'newline', ifAttrsMoreThan: 1 }, '\n<p\n  class="foo" id="p">\n  <img />\n</p>', '\n<p\nclass="foo"\nid="p"\n>\n  <img />\n</p>'],
+    ['an attribute on the tag line with closeStyle sameline', {
+      closeStyle: 'sameline',
+      ifAttrsMoreThan: 0 
+    }, '\n<p class="foo">\n  <img />\n</p>', '\n<p\nclass="foo">\n  <img />\n</p>'],
+    ['a > after the last attribute with closeStyle newline', {
+      closeStyle: 'newline',
+      ifAttrsMoreThan: 0 
+    }, '\n<p\n  class="foo">\n  <img />\n</p>', '\n<p\nclass="foo"\n>\n  <img />\n</p>'],
+    ['two attributes sharing a line', {
+      closeStyle: 'newline',
+      ifAttrsMoreThan: 1 
+    }, '\n<p\n  class="foo" id="p">\n  <img />\n</p>', '\n<p\nclass="foo"\nid="p"\n>\n  <img />\n</p>'],
   ];
 
   it.each(invalid)('lays out %s', async (_name, options, code, output) => {
     const { messages, output: fixedOutput } = await lint(code, options, 'off');
+
     expect(messages).toHaveLength(0);
     expect(stripIndentation(fixedOutput)).toBe(stripIndentation(output));
   });

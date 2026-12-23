@@ -1,19 +1,47 @@
-export type TwigTest = { readonly hasOneMandatoryArgument: boolean };
+export type TwigTest = {
+  readonly hasOneMandatoryArgument: boolean 
+};
 
 export const CORE_TESTS: ReadonlyMap<string, TwigTest> = new Map([
-  ['even', { hasOneMandatoryArgument: false }],
-  ['odd', { hasOneMandatoryArgument: false }],
-  ['defined', { hasOneMandatoryArgument: false }],
-  ['same as', { hasOneMandatoryArgument: true }],
-  ['none', { hasOneMandatoryArgument: false }],
-  ['null', { hasOneMandatoryArgument: false }],
-  ['divisible by', { hasOneMandatoryArgument: true }],
-  ['constant', { hasOneMandatoryArgument: false }],
-  ['empty', { hasOneMandatoryArgument: false }],
-  ['iterable', { hasOneMandatoryArgument: false }],
-  ['sequence', { hasOneMandatoryArgument: false }],
-  ['mapping', { hasOneMandatoryArgument: false }],
-  ['true', { hasOneMandatoryArgument: false }],
+  ['even', {
+    hasOneMandatoryArgument: false 
+  }],
+  ['odd', {
+    hasOneMandatoryArgument: false 
+  }],
+  ['defined', {
+    hasOneMandatoryArgument: false 
+  }],
+  ['same as', {
+    hasOneMandatoryArgument: true 
+  }],
+  ['none', {
+    hasOneMandatoryArgument: false 
+  }],
+  ['null', {
+    hasOneMandatoryArgument: false 
+  }],
+  ['divisible by', {
+    hasOneMandatoryArgument: true 
+  }],
+  ['constant', {
+    hasOneMandatoryArgument: false 
+  }],
+  ['empty', {
+    hasOneMandatoryArgument: false 
+  }],
+  ['iterable', {
+    hasOneMandatoryArgument: false 
+  }],
+  ['sequence', {
+    hasOneMandatoryArgument: false 
+  }],
+  ['mapping', {
+    hasOneMandatoryArgument: false 
+  }],
+  ['true', {
+    hasOneMandatoryArgument: false 
+  }],
 ]);
 
 export const BLOCK_TAGS: ReadonlySet<string> = new Set([

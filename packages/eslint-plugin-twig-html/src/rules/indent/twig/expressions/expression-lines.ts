@@ -34,10 +34,12 @@ function findLineStartsWithin(text: string, range: Range): number[] {
 function findFirstIndentation(rules: readonly LineRule[], line: LineContext): string | undefined {
   for (const rule of rules) {
     const indentation = rule(line);
+
     if (indentation !== undefined) {
       return indentation;
     }
   }
+
   return undefined;
 }
 
@@ -51,25 +53,45 @@ export function findExpressionLines(input: ExpressionLayoutInput): ExpressionLin
 
   const indentationOfLineAt = (offset: number): string => {
     const lineStart = lineStartOf(text, offset);
+
     return indentations.get(lineStart) ?? indentationOf(text.slice(lineStart));
   };
 
   for (const lineStart of findLineStartsWithin(text, block.range)) {
     const contentStart = contentStartOf(text, lineStart);
+
     if (isBlankFrom(text, contentStart) || isInsideString(lineStart)) {
       continue;
     }
 
     const isContinuation = continuesPreviousLine(text, block, lineStart);
-    const line: LineContext = { text, block, unitText, lineStart, contentStart, brackets, continuesPreviousLine: isContinuation, indentationOfLineAt, chainHeads };
+
+    const line: LineContext = {
+      text,
+      block,
+      unitText,
+      lineStart,
+      contentStart,
+      brackets,
+      continuesPreviousLine: isContinuation,
+      indentationOfLineAt,
+      chainHeads 
+    };
+
     const indentation = findFirstIndentation(LINE_RULES, line);
 
     if (indentation !== undefined) {
       indentations.set(lineStart, indentation);
-      expressionLines.push({ lineStart, contentStart, indentation });
+
+      expressionLines.push({
+        lineStart,
+        contentStart,
+        indentation 
+      });
     }
 
     const startsElement = !isContinuation && !isChainLine(text, contentStart) && !findClosedPair(line);
+
     if (startsElement) {
       chainHeads.set(bracketLevelOf(line), lineStart);
     }

@@ -23,12 +23,21 @@ function describeTagInMessage(edge: ContentEdge, tag: TagNode, source: TagSource
   if (edge.messageId === 'unexpectedBeforeOpeningBracket' && tag.close) {
     return abbreviateTwigInTag(tag.close.range, source.text, source.blocks);
   }
+
   return `${abbreviateTwigInTag(tag.openStart.range, source.text, source.blocks)}>`;
 }
 
-function describeEdgeProblem(edge: ContentEdge, tag: TagNode, tagIndentation: string, source: TagSource, options: Required<Options>, isFixable: boolean): Problem | undefined {
+function describeEdgeProblem(
+  edge: ContentEdge,
+  tag: TagNode,
+  tagIndentation: string,
+  source: TagSource,
+  options: Required<Options>,
+  isFixable: boolean,
+): Problem | undefined {
   const whitespace = source.text.slice(...edge.range);
   const lineBreaks = countLineBreaks(whitespace);
+
   if (!isLineBreakCountInvalid(lineBreaks, options.allowEmptyLines)) {
     return undefined;
   }
@@ -39,13 +48,22 @@ function describeEdgeProblem(edge: ContentEdge, tag: TagNode, tagIndentation: st
   return {
     range: edge.range,
     messageId: edge.messageId,
-    data: { writtenTag: describeTagInMessage(edge, tag, source), actual: lineBreaksFound },
-    ...(isFixable && { edits: [{ range: edge.range, text: `${source.lineBreak}${keptIndentation}` }] }),
+    data: {
+      writtenTag: describeTagInMessage(edge, tag, source),
+      actual: lineBreaksFound 
+    },
+    ...(isFixable && {
+      edits: [{
+        range: edge.range,
+        text: `${source.lineBreak}${keptIndentation}` 
+      }] 
+    }),
   };
 }
 
 export function findContentProblems(tag: TagNode, source: TagSource, options: Required<Options>): Problem[] {
   const { close, name } = tag;
+
   if (!close || name === undefined || !PLAIN_ELEMENT_NAME.test(name)) {
     return [];
   }
@@ -53,17 +71,22 @@ export function findContentProblems(tag: TagNode, source: TagSource, options: Re
   const { text, blocks, isIgnored, unreadableTagStarts } = source;
   const contentRange: Range = [tag.openEnd.range[1], close.range[0]];
   const isSingleLine = lineStartOf(text, close.range[0]) <= tag.openStart.range[0];
+
   if (isSingleLine) {
     return [];
   }
 
   const isEmpty = contentRange[0] === contentRange[1];
+
   if (options.ignoreWhenEmpty && isEmpty) {
     return [];
   }
 
-  const isUnsafeToCheck = isOpenTagUnreadable(tag, unreadableTagStarts) || !isTwigBalancedWithin(contentRange, blocks) || isIgnored(tag);
+  const isTagUnreadable = isOpenTagUnreadable(tag, unreadableTagStarts);
+  const isContentUnbalanced = !isTwigBalancedWithin(contentRange, blocks);
+  const isUnsafeToCheck = isTagUnreadable || isContentUnbalanced || isIgnored(tag);
   const isDepthUnknown = isInsideUnclosedElement(tag);
+
   if (isUnsafeToCheck || isDepthUnknown) {
     return [];
   }

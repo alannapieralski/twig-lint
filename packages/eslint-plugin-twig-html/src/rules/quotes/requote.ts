@@ -8,6 +8,7 @@ export function requote(body: string, from: TwigQuote, to: TwigQuote): string | 
 
     if (character === '\\') {
       const escaped = body[index + 1] ?? '';
+
       requoted += escaped === from ? from : `\\${escaped}`;
       index += 1;
       continue;
@@ -16,6 +17,7 @@ export function requote(body: string, from: TwigQuote, to: TwigQuote): string | 
     if (character === to) {
       return undefined;
     }
+
     if (to === '"' && character === '#' && body[index + 1] === '{') {
       return undefined;
     }

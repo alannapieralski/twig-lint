@@ -1,9 +1,13 @@
 import type { AttributeNode, OmittedAttribute } from 'twig-eslint-parser';
 import type { Range } from './range.js';
 
-type RangedAttribute = { readonly range: Range };
+type RangedAttribute = {
+  readonly range: Range 
+};
 
-export type AttributesOf = <Attribute extends RangedAttribute>(tag: { readonly attributes?: readonly Attribute[] }) => readonly (Attribute | AttributeNode)[];
+export type AttributesOf = <Attribute extends RangedAttribute>(tag: {
+  readonly attributes?: readonly Attribute[] 
+}) => readonly (Attribute | AttributeNode)[];
 
 function byStart(first: RangedAttribute, second: RangedAttribute): number {
   return first.range[0] - second.range[0];
@@ -11,8 +15,10 @@ function byStart(first: RangedAttribute, second: RangedAttribute): number {
 
 export function createAttributesOf(omittedAttributes: readonly OmittedAttribute[]): AttributesOf {
   const omittedByOwner = new Map<object, OmittedAttribute[]>();
+
   for (const omitted of omittedAttributes) {
     const ownedSoFar = omittedByOwner.get(omitted.owner);
+
     if (ownedSoFar) {
       ownedSoFar.push(omitted);
     } else {
@@ -23,6 +29,7 @@ export function createAttributesOf(omittedAttributes: readonly OmittedAttribute[
   return (tag) => {
     const attributesInTree = tag.attributes ?? [];
     const omitted = omittedByOwner.get(tag);
+
     if (!omitted) {
       return attributesInTree;
     }

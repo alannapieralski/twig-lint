@@ -26,7 +26,11 @@ export const quotes: Rule.RuleModule = {
   create(context) {
     const options = resolveOptions(context.options[0]);
     const services = readTwigServices(context.sourceCode, context.id);
-    const source = { ...createTagSource(context.sourceCode, services), ...quotesFor(options) };
+
+    const source = {
+      ...createTagSource(context.sourceCode, services),
+      ...quotesFor(options) 
+    };
 
     const checkTag = (tag: TagWithAttributes) => reportProblems(context, findTagProblems(tag, source));
 

@@ -1,10 +1,12 @@
 export type Associativity = 'left' | 'right';
+
 export type BinaryOperator = {
   readonly precedence: number;
   readonly associativity: Associativity;
   readonly nodeType: 'BinaryExpression' | 'LogicalExpression' | 'SequenceExpression' | 'AssignmentExpression';
   readonly estreeOperator: string;
 };
+
 export type PrefixOperator = {
   readonly precedence: number;
   readonly operandPrecedence: number;
@@ -12,12 +14,34 @@ export type PrefixOperator = {
   readonly estreeOperator: string;
 };
 
-const binary = (precedence: number, estreeOperator: string): BinaryOperator => ({ precedence, associativity: 'left', nodeType: 'BinaryExpression', estreeOperator });
-const logical = (precedence: number, estreeOperator: string, associativity: Associativity = 'left'): BinaryOperator => ({ precedence, associativity, nodeType: 'LogicalExpression', estreeOperator });
-const sequence = (precedence: number): BinaryOperator => ({ precedence, associativity: 'left', nodeType: 'SequenceExpression', estreeOperator: ',' });
+const binary = (precedence: number, estreeOperator: string): BinaryOperator => ({
+  precedence,
+  associativity: 'left',
+  nodeType: 'BinaryExpression',
+  estreeOperator 
+});
+
+const logical = (precedence: number, estreeOperator: string, associativity: Associativity = 'left'): BinaryOperator => ({
+  precedence,
+  associativity,
+  nodeType: 'LogicalExpression',
+  estreeOperator 
+});
+
+const sequence = (precedence: number): BinaryOperator => ({
+  precedence,
+  associativity: 'left',
+  nodeType: 'SequenceExpression',
+  estreeOperator: ',' 
+});
 
 export const BINARY_OPERATORS: Readonly<Record<string, BinaryOperator>> = {
-  '=': { precedence: 0, associativity: 'right', nodeType: 'AssignmentExpression', estreeOperator: '=' },
+  '=': {
+    precedence: 0,
+    associativity: 'right',
+    nodeType: 'AssignmentExpression',
+    estreeOperator: '=' 
+  },
   '?:': logical(5, '||', 'right'),
   '? :': logical(5, '||', 'right'),
   'or': logical(10, '||'),
@@ -50,22 +74,48 @@ export const BINARY_OPERATORS: Readonly<Record<string, BinaryOperator>> = {
   '/': binary(60, '/'),
   '//': binary(60, '/'),
   '%': binary(60, '%'),
-  '**': { ...binary(200, '**'), associativity: 'right' },
+  '**': {
+    ...binary(200, '**'),
+    associativity: 'right' 
+  },
   '??': logical(300, '??', 'right'),
 };
 
 export const PREFIX_OPERATORS: Readonly<Record<string, PrefixOperator>> = {
-  'not': { precedence: 50, operandPrecedence: 50, nodeType: 'UnaryExpression', estreeOperator: '!' },
-  '-': { precedence: 500, operandPrecedence: 500, nodeType: 'UnaryExpression', estreeOperator: '-' },
-  '+': { precedence: 500, operandPrecedence: 500, nodeType: 'UnaryExpression', estreeOperator: '+' },
-  '...': { precedence: 512, operandPrecedence: 0, nodeType: 'SpreadElement', estreeOperator: '...' },
+  'not': {
+    precedence: 50,
+    operandPrecedence: 50,
+    nodeType: 'UnaryExpression',
+    estreeOperator: '!' 
+  },
+  '-': {
+    precedence: 500,
+    operandPrecedence: 500,
+    nodeType: 'UnaryExpression',
+    estreeOperator: '-' 
+  },
+  '+': {
+    precedence: 500,
+    operandPrecedence: 500,
+    nodeType: 'UnaryExpression',
+    estreeOperator: '+' 
+  },
+  '...': {
+    precedence: 512,
+    operandPrecedence: 0,
+    nodeType: 'SpreadElement',
+    estreeOperator: '...' 
+  },
 };
 
 export const PUNCTUATION_NAMED_AS_OPERATOR: ReadonlySet<string> = new Set(['(', '[', '.', '|', '?']);
 
 export const TERNARY_PRECEDENCE = 0;
+
 export const TEST_PRECEDENCE = 100;
+
 export const ARROW_PRECEDENCE = 250;
+
 export const POSTFIX_PRECEDENCE = 512;
 
 export const POSTFIX_OPERATORS: ReadonlySet<string> = new Set(['.', '?.', '|', '(', '[']);

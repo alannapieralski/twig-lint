@@ -3,7 +3,11 @@ import { TAGS_WITH_VARYING_MARKUP } from './syntax.js';
 import type { Range } from '../range.js';
 import type { TwigBlockSummary } from './blocks.js';
 
-function findFirstIndexStartingFrom<Item>(items: readonly Item[], offset: number, startOf: (item: Item) => number): number {
+function findFirstIndexStartingFrom<Item>(
+  items: readonly Item[],
+  offset: number,
+  startOf: (item: Item) => number,
+): number {
   let low = 0;
   let high = items.length;
 
@@ -23,11 +27,15 @@ function findFirstIndexStartingFrom<Item>(items: readonly Item[], offset: number
 }
 
 export function* findBlocksWithin(range: Range, blocks: readonly TwigBlockSummary[]): Generator<TwigBlockSummary> {
-  for (let index = findFirstIndexStartingFrom(blocks, range[0], (block) => block.range[0]); index < blocks.length; index += 1) {
+  const firstIndexWithin = findFirstIndexStartingFrom(blocks, range[0], (block) => block.range[0]);
+
+  for (let index = firstIndexWithin; index < blocks.length; index += 1) {
     const block = blocks[index];
+
     if (!block || block.range[1] > range[1]) {
       return;
     }
+
     yield block;
   }
 }
@@ -47,11 +55,13 @@ export function isTwigBalancedWithin(range: Range, blocks: readonly TwigBlockSum
 
   for (const block of findBlocksWithin(range, blocks)) {
     const isMiddleTagAtTopLevel = depth === 0 && isMiddleTag(block);
+
     if (isMiddleTagAtTopLevel) {
       return false;
     }
 
     depth += block.depthChange;
+
     if (depth < 0) {
       return false;
     }
@@ -74,9 +84,11 @@ export function isSameOnEveryTwigBranch(range: Range, blocks: readonly TwigBlock
 
   for (const block of findBlocksWithin(range, blocks)) {
     const isInTagOpenedBefore = depth === 0;
+
     if (isMiddleTag(block) && isInTagOpenedBefore) {
       return false;
     }
+
     if (isClosingTag(block) && isInTagOpenedBefore && closesVaryingMarkup(block)) {
       return false;
     }
@@ -84,14 +96,17 @@ export function isSameOnEveryTwigBranch(range: Range, blocks: readonly TwigBlock
     if (isOpeningTag(block)) {
       depth += 1;
     }
+
     if (opensVaryingMarkup(block)) {
       branchDepth += 1;
     }
+
     if (!isClosingTag(block) || isInTagOpenedBefore) {
       continue;
     }
 
     depth -= 1;
+
     if (closesVaryingMarkup(block)) {
       branchDepth -= 1;
     }
@@ -109,14 +124,17 @@ export function findTwigBranchSpans(blocks: readonly TwigBlockSummary[]): Range[
     if (opensVaryingMarkup(block) && branchDepth === 0) {
       spanStart = block.range[0];
     }
+
     if (opensVaryingMarkup(block)) {
       branchDepth += 1;
     }
+
     if (!closesVaryingMarkup(block)) {
       continue;
     }
 
     branchDepth -= 1;
+
     if (branchDepth === 0) {
       spans.push([spanStart, block.range[1]]);
     }

@@ -28,12 +28,16 @@ describe('runMutations', () => {
 
   it('does not flag edits that change nothing the parser reads', () => {
     for (const name of ['tab-between-attributes', 'append-text', 'append-html-comment']) {
-      expect(outcomeFor(name), name).toMatchObject({ isFlagged: false });
+      expect(outcomeFor(name), name).toMatchObject({
+        isFlagged: false 
+      });
     }
   });
 
   it('says where the edit was and whether the flagged span covers it', () => {
-    expect(outcomeFor('stray-close-tag')).toMatchObject({ isFlaggedAtTheEdit: true });
+    expect(outcomeFor('stray-close-tag')).toMatchObject({
+      isFlaggedAtTheEdit: true 
+    });
   });
 
   it('chooses the same edit for the same seed', () => {
@@ -44,6 +48,7 @@ describe('runMutations', () => {
   it('only edits markup, never Twig, comments or script content', () => {
     const source = '{# </p> #}<!-- </p> --><script>"</p>"</script>{{ "</p>" }}<p>x</p>';
     const markup = markupForMutation(source, groupTwigBlocks(tokenizeTwig(source)));
+
     expect(markup.match(/<\/p>/g)).toHaveLength(1);
     expect(markup).toHaveLength(source.length);
   });

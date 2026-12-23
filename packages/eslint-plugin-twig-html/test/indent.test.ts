@@ -3,7 +3,12 @@ import { describe, expect, it } from 'vitest';
 import twigHtml from '../src/index.js';
 import type { Linter } from 'eslint';
 
-async function lint(code: string, ruleOptions: unknown[] = [], fix = true, parserOptions: Record<string, unknown> = {}) {
+async function lint(
+  code: string,
+  ruleOptions: unknown[] = [],
+  fix = true,
+  parserOptions: Record<string, unknown> = {},
+) {
   const rules: Linter.RulesRecord = {
     'twig-html/attrs-newline': 'off',
     'twig-html/multiline-html-element-content-newline': 'off',
@@ -11,12 +16,31 @@ async function lint(code: string, ruleOptions: unknown[] = [], fix = true, parse
     'twig-html/quotes': 'off',
     'twig-html/indent': ['warn', ...ruleOptions],
   };
-  const eslint = new ESLint({ overrideConfigFile: true, fix, overrideConfig: [twigHtml.configs.recommended, { files: ['**/*.twig'], languageOptions: { parserOptions }, rules }] });
-  const [result] = await eslint.lintText(code, { filePath: 'template.html.twig' });
+
+  const eslint = new ESLint({
+    overrideConfigFile: true,
+    fix,
+    overrideConfig: [twigHtml.configs.recommended, {
+      files: ['**/*.twig'],
+      languageOptions: {
+        parserOptions 
+      },
+      rules 
+    }] 
+  });
+
+  const [result] = await eslint.lintText(code, {
+    filePath: 'template.html.twig' 
+  });
+
   if (!result) {
     throw new Error('ESLint returned no result.');
   }
-  return { output: result.output ?? code, messages: result.messages };
+
+  return {
+    output: result.output ?? code,
+    messages: result.messages 
+  };
 }
 
 async function fixed(code: string, ruleOptions: unknown[] = []): Promise<string> {
@@ -50,6 +74,7 @@ describe('twig-html/indent', () => {
     it('fixes a deep tree in one pass', async () => {
       const code = '<a>\n<b>\n<c>\n<d>\n<e>\nx\n</e>\n</d>\n</c>\n</b>\n</a>';
       const messages = await messagesFor(code);
+
       expect(messages).toHaveLength(9);
       expect(await fixed(code)).toBe('<a>\n  <b>\n    <c>\n      <d>\n        <e>\n          x\n        </e>\n      </d>\n    </c>\n  </b>\n</a>');
     });
@@ -77,7 +102,13 @@ describe('twig-html/indent', () => {
 
     it('reports the expected and found indentation', async () => {
       const [message] = await messagesFor('<div>\n<p>a</p>\n</div>');
-      expect(message).toMatchObject({ ruleId: 'twig-html/indent', messageId: 'wrongIndentation', line: 2, message: 'Expected indentation of 2 spaces but found 0 spaces.' });
+
+      expect(message).toMatchObject({
+        ruleId: 'twig-html/indent',
+        messageId: 'wrongIndentation',
+        line: 2,
+        message: 'Expected indentation of 2 spaces but found 0 spaces.' 
+      });
     });
 
     it('indents comments like other content and leaves their inner lines alone', async () => {
@@ -96,16 +127,19 @@ describe('twig-html/indent', () => {
   describe('Twig', () => {
     it('indents the body of Twig blocks and keeps else and end tags in line with the opening tag', async () => {
       const code = '{% if a %}\n<p>a</p>\n    {% elseif b %}\n<p>b</p>\n{% else %}\n<p>c</p>\n  {% endif %}';
+
       expect(await fixed(code)).toBe('{% if a %}\n  <p>a</p>\n{% elseif b %}\n  <p>b</p>\n{% else %}\n  <p>c</p>\n{% endif %}');
     });
 
     it('nests Twig blocks and HTML together', async () => {
       const code = '<ul>\n{% for item in items %}\n<li>\n{{ item }}\n</li>\n{% else %}\n<li>none</li>\n{% endfor %}\n</ul>';
+
       expect(await fixed(code)).toBe('<ul>\n  {% for item in items %}\n    <li>\n      {{ item }}\n    </li>\n  {% else %}\n    <li>none</li>\n  {% endfor %}\n</ul>');
     });
 
     it('indents block, embed and block-form set bodies', async () => {
       const code = '{% extends "a" %}\n{% block content %}\n{% embed "b" %}\n{% block c %}\n<p>x</p>\n{% endblock %}\n{% endembed %}\n{% set d %}\n<i>y</i>\n{% endset %}\n{% endblock %}';
+
       expect(await fixed(code)).toBe(
         '{% extends "a" %}\n{% block content %}\n  {% embed "b" %}\n    {% block c %}\n      <p>x</p>\n    {% endblock %}\n  {% endembed %}\n  {% set d %}\n    <i>y</i>\n  {% endset %}\n{% endblock %}',
       );
@@ -140,6 +174,7 @@ describe('twig-html/indent', () => {
       expect(await fixed("{% include 'x' with {\nattributes: attributes\n.addClass([\n'a',\n])\n.setAttribute('b', c),\ntitle: t,\n} %}")).toBe(
         "{% include 'x' with {\n  attributes: attributes\n    .addClass([\n      'a',\n    ])\n    .setAttribute('b', c),\n  title: t,\n} %}",
       );
+
       expect(await fixed('{% set a = b\n.c()\n      .d() %}\n{%\n  set e = f\n.g()\n%}')).toBe('{% set a = b\n  .c()\n  .d() %}\n{%\n  set e = f\n    .g()\n%}');
     });
 
@@ -172,7 +207,10 @@ describe('twig-html/indent', () => {
 
     it('reads a one-line Twig tag as one line, so the text after it is indented once', async () => {
       await expectUntouched('<p>\n  {% set x = 1 %}\n  .NET developers\n</p>');
-      expect(await messagesFor('<p>\n  {% if a %}\n.method text\n  {% endif %}\n</p>')).toMatchObject([{ line: 3 }]);
+
+      expect(await messagesFor('<p>\n  {% if a %}\n.method text\n  {% endif %}\n</p>')).toMatchObject([{
+        line: 3 
+      }]);
     });
 
     it('indents the content of an element whose attributes hold a Twig tag on its own line', async () => {
@@ -213,16 +251,25 @@ describe('twig-html/indent', () => {
 
     it('reports a parsing error, and nothing else, when Twig tags do not pair up', async () => {
       const { messages } = await lint('<div>\n<p>a</p>\n{% endif %}\n</div>', [], false);
-      expect(messages).toMatchObject([{ ruleId: null, fatal: true, line: 3, column: 1, message: expect.stringContaining("Twig tags don't pair up") }]);
+
+      expect(messages).toMatchObject([{
+        ruleId: null,
+        fatal: true,
+        line: 3,
+        column: 1,
+        message: expect.stringContaining("Twig tags don't pair up") 
+      }]);
     });
 
     it('leaves the content of an element opened and closed in different Twig branches alone', async () => {
       const code = '<div>\n  {% if url %}<a href="{{ url }}">{% endif %}\n<span>x</span>\n  {% if url %}</a>{% endif %}\n<p>b</p>\n</div>';
+
       expect(await fixed(code)).toBe('<div>\n  {% if url %}<a href="{{ url }}">{% endif %}\n<span>x</span>\n  {% if url %}</a>{% endif %}\n  <p>b</p>\n</div>');
     });
 
     it('leaves the Twig tags of a conditional wrapper in line with each other', async () => {
       const code = '<div>\n{% if error %}\n<div role="alert">\n    {% endif %}\n<p>x</p>\n    {% if error %}\n</div>\n{% endif %}\n</div>';
+
       expect(await fixed(code)).toBe(code);
     });
 
@@ -233,6 +280,7 @@ describe('twig-html/indent', () => {
     it('leaves an element split across branches alone', async () => {
       const code = '{% if a %}\n  <div class="a">\n{% else %}\n  <div class="b">\n{% endif %}\n<p>x</p>\n</div>\n<p>y</p>';
       const { messages } = await lint(code, [], false);
+
       expect(messages.map((message) => message.line)).toEqual([]);
     });
   });
@@ -251,11 +299,15 @@ describe('twig-html/indent', () => {
     });
 
     it('indents attributes one step when alignAttributesVertically is off', async () => {
-      expect(await fixed('<div class="a"\n     id="b">\n</div>', [2, { alignAttributesVertically: false }])).toBe('<div class="a"\n  id="b">\n</div>');
+      expect(await fixed('<div class="a"\n     id="b">\n</div>', [2, {
+        alignAttributesVertically: false 
+      }])).toBe('<div class="a"\n  id="b">\n</div>');
     });
 
     it('uses the attribute option for the attribute step', async () => {
-      expect(await fixed('<div\nclass="a"\n>\n</div>', [2, { attribute: 2 }])).toBe('<div\n    class="a"\n>\n</div>');
+      expect(await fixed('<div\nclass="a"\n>\n</div>', [2, {
+        attribute: 2 
+      }])).toBe('<div\n    class="a"\n>\n</div>');
     });
 
     it('puts a closing bracket on its own line in line with the tag by default', async () => {
@@ -263,8 +315,15 @@ describe('twig-html/indent', () => {
     });
 
     it('uses closeBracket for closing brackets on their own line', async () => {
-      expect(await fixed('<div\n  class="a"\n>\n<img\n  src="b"\n/>\n</div>', [2, { closeBracket: 1 }])).toBe('<div\n  class="a"\n  >\n  <img\n    src="b"\n    />\n</div>');
-      expect(await fixed('<img\n  src="b"\n/>', [2, { closeBracket: { selfClosingTag: 1 } }])).toBe('<img\n  src="b"\n  />');
+      expect(await fixed('<div\n  class="a"\n>\n<img\n  src="b"\n/>\n</div>', [2, {
+        closeBracket: 1 
+      }])).toBe('<div\n  class="a"\n  >\n  <img\n    src="b"\n    />\n</div>');
+
+      expect(await fixed('<img\n  src="b"\n/>', [2, {
+        closeBracket: {
+          selfClosingTag: 1 
+        } 
+      }])).toBe('<img\n  src="b"\n  />');
     });
 
     it('nests Twig blocks between attributes', async () => {
@@ -273,21 +332,25 @@ describe('twig-html/indent', () => {
 
     it('indents the attributes of a tag after an element that is never closed from the tag line as written', async () => {
       const code = '<head>\n  <p>\n      <meta charset="utf-8">\n   <link\nrel="a"\nhref="b"\n>\n</head>';
+
       expect(await fixed(code)).toBe('<head>\n  <p>\n      <meta charset="utf-8">\n   <link\n     rel="a"\n     href="b"\n   >\n</head>');
     });
 
     it('indents the attributes of a tag after a Drupal placeholder element, which is never closed', async () => {
       const code = '<head>\n  <css-placeholder token="x">\n      <meta charset="utf-8">\n   <link\nrel="a"\nhref="b"\n>\n</head>';
+
       expect(await fixed(code)).toBe('<head>\n  <css-placeholder token="x">\n  <meta charset="utf-8">\n  <link\n    rel="a"\n    href="b"\n  >\n</head>');
     });
 
     it('indents the text of a multi-line title after a Drupal placeholder element', async () => {
       const code = '<head>\n<head-placeholder token="x">\n<title>\n  a\n</title>\n</head>';
+
       expect(await fixed(code)).toBe('<head>\n  <head-placeholder token="x">\n  <title>\n    a\n  </title>\n</head>');
     });
 
     it('indents the attributes of a tag inside an element split across Twig branches from the tag line as written', async () => {
       const code = '{% if url %}<a href="{{ url }}">{% endif %}\n    <span\nclass="a"\n        id="b"\n>x</span>\n{% if url %}</a>{% endif %}';
+
       expect(await fixed(code)).toBe('{% if url %}<a href="{{ url }}">{% endif %}\n    <span\n      class="a"\n      id="b"\n    >x</span>\n{% if url %}</a>{% endif %}');
     });
 
@@ -299,6 +362,7 @@ describe('twig-html/indent', () => {
   describe('elements whose content is left alone', () => {
     it('leaves pre, textarea, script and style content alone and indents their closing tags', async () => {
       const code = '<div>\n<pre>\n    a\n</pre>\n<textarea>\n    b\n</textarea>\n<script>\n    c();\n</script>\n<style>\n    .d {}\n</style>\n</div>';
+
       expect(await fixed(code)).toBe('<div>\n  <pre>\n    a\n</pre>\n  <textarea>\n    b\n</textarea>\n  <script>\n    c();\n  </script>\n  <style>\n    .d {}\n  </style>\n</div>');
     });
 
@@ -308,17 +372,23 @@ describe('twig-html/indent', () => {
 
     it('leaves the content of elements named in the parser option rawContentTags alone', async () => {
       const code = '<div>\n<code-sample>\n      a\n</code-sample>\n</div>';
-      expect((await lint(code, [], true, { rawContentTags: ['code-sample'] })).output).toBe('<div>\n  <code-sample>\n      a\n</code-sample>\n</div>');
+
+      expect((await lint(code, [], true, {
+        rawContentTags: ['code-sample'] 
+      })).output).toBe('<div>\n  <code-sample>\n      a\n</code-sample>\n</div>');
     });
 
     it('leaves the content of elements named in ignores alone', async () => {
-      expect(await fixed('<div>\n<svg>\n      <path/>\n</svg>\n</div>', [2, { ignores: ['svg'] }])).toBe('<div>\n  <svg>\n      <path/>\n  </svg>\n</div>');
+      expect(await fixed('<div>\n<svg>\n      <path/>\n</svg>\n</div>', [2, {
+        ignores: ['svg'] 
+      }])).toBe('<div>\n  <svg>\n      <path/>\n  </svg>\n</div>');
     });
   });
 
   describe('large templates', () => {
     it('checks 3,000 elements left open inside each other as quickly as 3', async () => {
       const linesReportedFor = async (count: number) => (await messagesFor(`<ul>\n${'<li>x\n'.repeat(count)}</ul>\n`)).map((message) => message.line);
+
       expect(await linesReportedFor(3_000)).toEqual(await linesReportedFor(3));
     });
 
@@ -327,7 +397,10 @@ describe('twig-html/indent', () => {
     }, 15_000);
 
     it('lays out a 40,000-line Twig hash within the test timeout', async () => {
-      const entries = Array.from({ length: 40_000 }, (_, index) => `  key${index}: [${index}, 'a'],`).join('\n');
+      const entries = Array.from({
+        length: 40_000 
+      }, (_, index) => `  key${index}: [${index}, 'a'],`).join('\n');
+
       await expectUntouched(`{% set config = {\n${entries}\n} %}\n`);
     });
   });
@@ -343,6 +416,7 @@ describe('twig-html/indent', () => {
 
     it('describes tabs in the message', async () => {
       const [message] = await messagesFor('<div>\n<p>a</p>\n</div>', ['tab']);
+
       expect(message?.message).toBe('Expected indentation of 1 tab but found 0 tabs.');
     });
   });

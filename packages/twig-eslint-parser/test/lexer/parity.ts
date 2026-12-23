@@ -3,8 +3,18 @@ import { TwigLexer } from '../../src/twig/tokens.js';
 import type { Token } from '../../src/lexer/Token.js';
 import type { TokenType } from '../../src/lexer/TokenType.js';
 
-type GoldenToken = { type: string; value: unknown; line: number; offset: number; end?: number };
-export type Golden = { twig: string; tokens: GoldenToken[] };
+type GoldenToken = {
+  type: string;
+  value: unknown;
+  line: number;
+  offset: number;
+  end?: number 
+};
+
+export type Golden = {
+  twig: string;
+  tokens: GoldenToken[] 
+};
 type PositionedToken = {
   index: number;
   type: TokenType;
@@ -15,8 +25,15 @@ type PositionedToken = {
   column: number;
   insideComment: boolean;
 };
-type Range = { start: number; end: number };
-type Comparison = { mismatches: string[]; claimed: PositionedToken[]; text?: Range };
+type Range = {
+  start: number;
+  end: number 
+};
+type Comparison = {
+  mismatches: string[];
+  claimed: PositionedToken[];
+  text?: Range 
+};
 type Template = {
   source: string;
   ours: PositionedToken[];
@@ -68,36 +85,56 @@ function utf16IndexByByteOffset(source: string): Map<number, number> {
   const indexByByteOffset = new Map<number, number>();
   let byteOffset = 0;
   let utf16Index = 0;
+
   for (const character of source) {
     indexByByteOffset.set(byteOffset, utf16Index);
     byteOffset += Buffer.byteLength(character);
     utf16Index += character.length;
   }
+
   indexByByteOffset.set(byteOffset, utf16Index);
+
   return indexByByteOffset;
 }
 
 function toUtf16Index(template: Template, byteOffset: number): number {
   const index = template.toUtf16.get(byteOffset);
+
   if (index === undefined) {
     throw new Error(`Golden offset ${byteOffset} is not a character boundary.`);
   }
+
   return index;
 }
 
 function positionTokens(tokens: Token[]): PositionedToken[] {
   let start = 0;
   let insideComment = false;
+
   return tokens.map((token, index) => {
     const value = token.value === null || token.value === undefined ? '' : String(token.value);
+
     if (token.type === 'COMMENT_START') {
       insideComment = true;
     }
-    const positioned = { index, type: token.type, value, start, end: start + value.length, line: token.line, column: token.column, insideComment };
+
+    const positioned = {
+      index,
+      type: token.type,
+      value,
+      start,
+      end: start + value.length,
+      line: token.line,
+      column: token.column,
+      insideComment 
+    };
+
     if (token.type === 'COMMENT_END') {
       insideComment = false;
     }
+
     start = positioned.end;
+
     return positioned;
   });
 }
@@ -109,19 +146,23 @@ function findLineStarts(source: string): number[] {
 function lastIndexAtOrBefore(sortedValues: readonly number[], target: number): number {
   let low = 0;
   let high = sortedValues.length - 1;
+
   while (low < high) {
     const middle = Math.ceil((low + high) / 2);
+
     if ((sortedValues[middle] ?? 0) <= target) {
       low = middle;
     } else {
       high = middle - 1;
     }
   }
+
   return low;
 }
 
 function physicalColumnOf(template: Template, offset: number): number {
   const lineStart = template.lineStarts[lastIndexAtOrBefore(template.lineStarts, offset)] ?? 0;
+
   return offset - lineStart + 1;
 }
 
@@ -131,20 +172,25 @@ function tokenContaining(template: Template, offset: number): PositionedToken | 
 
 function tokensOverlapping(template: Template, first: PositionedToken, end: number): PositionedToken[] {
   const tokens = [first];
+
   for (let index = first.index + 1; (template.ours[index]?.start ?? end) < end; index += 1) {
     const token = template.ours[index];
+
     if (token) {
       tokens.push(token);
     }
   }
+
   return tokens;
 }
 
 function tagTokensFrom(ours: PositionedToken[], tagStart: PositionedToken): PositionedToken[] {
   let index = tagStart.index;
+
   while (index < ours.length - 1 && ours[index]?.type !== 'TAG_END') {
     index += 1;
   }
+
   return ours.slice(tagStart.index, index + 1);
 }
 
@@ -161,12 +207,17 @@ function findColumnsResetByLineTag(tags: PositionedToken[][], lineStarts: number
     .map((tagTokens) => {
       const tagEnd = tagTokens.at(-1)?.end ?? 0;
       const nextLineStart = lineStarts.find((lineStart) => lineStart > tagEnd) ?? sourceLength + 1;
-      return { start: tagEnd, end: nextLineStart };
+
+      return {
+        start: tagEnd,
+        end: nextLineStart 
+      };
     });
 }
 
 function endOfNormalisedText(source: string, start: number, normalised: string): number | undefined {
   let sourceIndex = start;
+
   for (const character of normalised) {
     if (character === '\n' && source.startsWith('\r\n', sourceIndex)) {
       sourceIndex += 2;
@@ -178,6 +229,7 @@ function endOfNormalisedText(source: string, start: number, normalised: string):
       return undefined;
     }
   }
+
   return sourceIndex;
 }
 
@@ -187,32 +239,40 @@ function expectedTypeOf(twigToken: GoldenToken): TokenType {
   }
 
   const expectedType = ourTypeByTwigType[twigToken.type];
+
   if (!expectedType) {
     throw new Error(`No type mapping for Twig token type "${twigToken.type}".`);
   }
+
   return expectedType;
 }
 
 function quotedStringSpan(ours: PositionedToken[], openingQuote: PositionedToken): PositionedToken[] {
   const next = ours[openingQuote.index + 1];
   const afterNext = ours[openingQuote.index + 2];
+
   if (next?.type === 'STRING' && afterNext) {
     return [openingQuote, next, afterNext];
   }
+
   return next ? [openingQuote, next] : [openingQuote];
 }
 
 function spanOf(twigToken: GoldenToken, first: PositionedToken, ours: PositionedToken[]): PositionedToken[] {
   const next = ours[first.index + 1];
+
   if (BEGIN_DELIMITER_TWIG_TYPES.has(twigToken.type) && next && MODIFIER_TYPES.has(next.type)) {
     return [first, next];
   }
+
   if (END_DELIMITER_TWIG_TYPES.has(twigToken.type) && next && MODIFIER_TYPES.has(first.type)) {
     return [first, next];
   }
+
   if (twigToken.type === 'string' && first.type === 'OPENING_QUOTE') {
     return quotedStringSpan(ours, first);
   }
+
   return [first];
 }
 
@@ -222,15 +282,18 @@ function describeSpan(span: PositionedToken[]): string {
 
 function stringShapeMismatch(span: PositionedToken[]): string | undefined {
   const [first, middle, last] = span;
+
   if (span.length === 1 && first?.type === 'STRING') {
     return undefined;
   }
 
   const closing = span.length === 3 ? last : middle;
   const hasContent = span.length === 2 || middle?.type === 'STRING';
+
   if (first?.type === 'OPENING_QUOTE' && hasContent && closing?.type === 'CLOSING_QUOTE' && closing.value === first.value) {
     return undefined;
   }
+
   return `our tokens are ${describeSpan(span)}, not one quoted string`;
 }
 
@@ -241,14 +304,21 @@ function typeMismatch(twigToken: GoldenToken, span: PositionedToken[]): string |
 
   const expectedType = expectedTypeOf(twigToken);
   const main = END_DELIMITER_TWIG_TYPES.has(twigToken.type) ? span.at(-1) : span[0];
-  return main?.type === expectedType ? undefined : `our token is ${describeSpan(span)}, expected ${expectedType}`;
+
+  if (main?.type === expectedType) {
+    return undefined;
+  }
+
+  return `our token is ${describeSpan(span)}, expected ${expectedType}`;
 }
 
 function ourValueAsTwigSees(twigToken: GoldenToken, span: PositionedToken[]): unknown {
   const [first] = span;
+
   if (!first) {
     return undefined;
   }
+
   switch (twigToken.type) {
     case 'name':
     case 'punctuation':
@@ -266,7 +336,12 @@ function ourValueAsTwigSees(twigToken: GoldenToken, span: PositionedToken[]): un
 
 function valueMismatch(twigToken: GoldenToken, span: PositionedToken[]): string | undefined {
   const ourValue = ourValueAsTwigSees(twigToken, span);
-  return ourValue === twigToken.value ? undefined : `our value is ${JSON.stringify(ourValue)}`;
+
+  if (ourValue === twigToken.value) {
+    return undefined;
+  }
+
+  return `our value is ${JSON.stringify(ourValue)}`;
 }
 
 function extentMismatch(twigToken: GoldenToken, span: PositionedToken[], template: Template): string | undefined {
@@ -276,20 +351,31 @@ function extentMismatch(twigToken: GoldenToken, span: PositionedToken[], templat
 
   const twigEnd = toUtf16Index(template, twigToken.end);
   const ourEnd = span.at(-1)?.end;
-  return ourEnd === twigEnd ? undefined : `our token ends at ${ourEnd}, Twig's at ${twigEnd}`;
+
+  if (ourEnd === twigEnd) {
+    return undefined;
+  }
+
+  return `our token ends at ${ourEnd}, Twig's at ${twigEnd}`;
 }
 
 function positionMismatches(twigToken: GoldenToken, first: PositionedToken, template: Template): string[] {
   const mismatches: string[] = [];
+
   if (first.line !== twigToken.line) {
     mismatches.push(`our line is ${first.line}`);
   }
 
-  const columnIsReset = template.columnsResetByLineTag.some((range) => range.start <= first.start && first.start < range.end);
+  const columnIsReset = template.columnsResetByLineTag.some(
+    (range) => range.start <= first.start && first.start < range.end,
+  );
+
   const physicalColumn = physicalColumnOf(template, first.start);
+
   if (!columnIsReset && first.column !== physicalColumn) {
     mismatches.push(`our column is ${first.column}, the source's is ${physicalColumn}`);
   }
+
   return mismatches;
 }
 
@@ -305,6 +391,7 @@ function endOfTwigsEndverbatimMatch(source: string, tagTokens: PositionedToken[]
   const tagEnd = tagTokens.at(-1)?.end ?? 0;
   const modifier = tagTokens.at(-2);
   const trailing = modifier?.type === 'TRIMMING_MODIFIER' ? /^[ \t\n\v\f\r]*/ : modifier?.type === 'LINE_TRIMMING_MODIFIER' ? /^[ \t\0\v]*/ : /^/;
+
   return tagEnd + (trailing.exec(source.slice(tagEnd))?.[0].length ?? 0);
 }
 
@@ -318,6 +405,7 @@ function findVerbatimBodies(tags: PositionedToken[][], ours: PositionedToken[], 
 // Returns the line Twig reports for text that starts at start.
 function ourLineAsTwigCountsIt(template: Template, containing: PositionedToken, start: number): number {
   const endverbatimEnd = template.verbatimBodies.get(containing.index);
+
   if (endverbatimEnd === undefined) {
     return lineOfOffset(containing, start, template.source);
   }
@@ -327,78 +415,125 @@ function ourLineAsTwigCountsIt(template: Template, containing: PositionedToken, 
 
 function compareText(twigToken: GoldenToken, start: number, template: Template): Comparison {
   const end = endOfNormalisedText(template.source, start, String(twigToken.value));
+
   if (end === undefined) {
-    return { mismatches: [describeMismatch(twigToken, 'the source differs from Twig\'s text')], claimed: [] };
+    return {
+      mismatches: [describeMismatch(twigToken, 'the source differs from Twig\'s text')],
+      claimed: [] 
+    };
   }
 
-  const text = { start, end };
+  const text = {
+    start,
+    end 
+  };
+
   const containing = tokenContaining(template, start);
+
   if (!containing) {
-    return { mismatches: [describeMismatch(twigToken, 'no token of ours covers it')], claimed: [], text };
+    return {
+      mismatches: [describeMismatch(twigToken, 'no token of ours covers it')],
+      claimed: [],
+      text 
+    };
   }
 
   const intruder = tokensOverlapping(template, containing, end).find((token) => token.type !== 'TEXT' || token.insideComment);
   const mismatches: string[] = [];
+
   if (intruder) {
     const where = intruder.insideComment ? 'inside our comment' : 'in our tokens';
+
     mismatches.push(describeMismatch(twigToken, `our ${intruder.type} ${JSON.stringify(intruder.value)} at offset ${intruder.start} is ${where}, but Twig has text there`));
   }
+
   const ourLine = ourLineAsTwigCountsIt(template, containing, start);
+
   if (ourLine !== twigToken.line) {
     mismatches.push(describeMismatch(twigToken, `our line is ${ourLine}`));
   }
-  return { mismatches, claimed: [], text };
+
+  return {
+    mismatches,
+    claimed: [],
+    text 
+  };
 }
 
 function compareTwigToken(twigToken: GoldenToken, template: Template): Comparison {
   const start = toUtf16Index(template, twigToken.offset);
+
   if (twigToken.type === 'text') {
     return compareText(twigToken, start, template);
   }
 
   const first = template.oursByStart.get(start);
+
   if (!first) {
-    return { mismatches: [describeMismatch(twigToken, 'no token of ours starts here')], claimed: [] };
+    return {
+      mismatches: [describeMismatch(twigToken, 'no token of ours starts here')],
+      claimed: [] 
+    };
   }
 
   const span = spanOf(twigToken, first, template.ours);
   const shapeMismatch = typeMismatch(twigToken, span);
+
   if (shapeMismatch) {
-    return { mismatches: [describeMismatch(twigToken, shapeMismatch)], claimed: span };
+    return {
+      mismatches: [describeMismatch(twigToken, shapeMismatch)],
+      claimed: span 
+    };
   }
 
-  const reasons = [valueMismatch(twigToken, span), extentMismatch(twigToken, span, template), ...positionMismatches(twigToken, first, template)];
-  return { mismatches: reasons.filter((reason) => reason !== undefined).map((reason) => describeMismatch(twigToken, reason)), claimed: span };
+  const reasons = [
+    valueMismatch(twigToken, span),
+    extentMismatch(twigToken, span, template),
+    ...positionMismatches(twigToken, first, template),
+  ];
+
+  return {
+    mismatches: reasons.filter((reason) => reason !== undefined).map((reason) => describeMismatch(twigToken, reason)),
+    claimed: span 
+  };
 }
 
 function closingQuoteOf(ours: PositionedToken[], openingQuote: PositionedToken): PositionedToken | undefined {
   let depth = 0;
+
   for (let index = openingQuote.index + 1; index < ours.length; index += 1) {
     const type = ours[index]?.type;
+
     if (type === 'OPENING_QUOTE') {
       depth += 1;
     }
+
     if (type === 'CLOSING_QUOTE' && depth === 0) {
       return ours[index];
     }
+
     if (type === 'CLOSING_QUOTE') {
       depth -= 1;
     }
   }
+
   return undefined;
 }
 
 function findQuotesOfStringsTwigLexesInParts(ours: PositionedToken[], claimed: Set<number>): PositionedToken[] {
   return ours.flatMap((token) => {
     const next = ours[token.index + 1];
+
     if (token.type !== 'OPENING_QUOTE' || token.value !== '"' || claimed.has(token.index)) {
       return [];
     }
+
     if (!next || !claimed.has(next.index) || !['STRING', 'INTERPOLATION_START'].includes(next.type)) {
       return [];
     }
 
     const closingQuote = closingQuoteOf(ours, token);
+
     return closingQuote ? [token, closingQuote] : [token];
   });
 }
@@ -408,6 +543,7 @@ function findTokensWithoutTwigToken(template: Template, claimed: Set<number>): s
     ...template.tagsConsumedByTwigLexer.flat(),
     ...findQuotesOfStringsTwigLexesInParts(template.ours, claimed),
   ].map((token) => token.index));
+
   return template.ours
     .filter((token) => !claimed.has(token.index) && !silent.has(token.index) && !token.insideComment && token.type !== 'TEXT' && !TYPES_TWIG_SKIPS.has(token.type))
     .map((token) => `our ${token.type} ${JSON.stringify(token.value)} at offset ${token.start} has no Twig token`);
@@ -415,29 +551,38 @@ function findTokensWithoutTwigToken(template: Template, claimed: Set<number>): s
 
 function uncoveredRuns(token: PositionedToken, covered: Uint8Array): Range[] {
   const runs: Range[] = [];
+
   for (let offset = token.start; offset < token.end; offset += 1) {
     if (covered[offset]) {
       continue;
     }
+
     const previous = runs.at(-1);
+
     if (previous?.end === offset) {
       previous.end = offset + 1;
     } else {
-      runs.push({ start: offset, end: offset + 1 });
+      runs.push({
+        start: offset,
+        end: offset + 1 
+      });
     }
   }
+
   return runs;
 }
 
 function isTrimmedFromLeft(ours: PositionedToken[], text: PositionedToken): boolean {
   const endDelimiter = ours[text.index - 1];
   const modifier = ours[text.index - 2];
+
   return Boolean(endDelimiter && modifier && ['VARIABLE_END', 'TAG_END', 'COMMENT_END'].includes(endDelimiter.type) && MODIFIER_TYPES.has(modifier.type));
 }
 
 function isTrimmedFromRight(ours: PositionedToken[], text: PositionedToken): boolean {
   const beginDelimiter = ours[text.index + 1];
   const modifier = ours[text.index + 2];
+
   return Boolean(beginDelimiter && modifier && ['VARIABLE_START', 'TAG_START', 'COMMENT_START'].includes(beginDelimiter.type) && MODIFIER_TYPES.has(modifier.type));
 }
 
@@ -445,15 +590,25 @@ function isWhitespaceTwigTrims(template: Template, text: PositionedToken, run: R
   if (!WHITESPACE_TWIG_TRIMS.test(template.source.slice(run.start, run.end))) {
     return false;
   }
-  return (run.start === text.start && isTrimmedFromLeft(template.ours, text)) || (run.end === text.end && isTrimmedFromRight(template.ours, text));
+
+  const isLeftTrim = run.start === text.start && isTrimmedFromLeft(template.ours, text);
+  const isRightTrim = run.end === text.end && isTrimmedFromRight(template.ours, text);
+
+  return isLeftTrim || isRightTrim;
 }
 
 function findTextTwigDoesNotHave(template: Template, twigTexts: Range[]): string[] {
   const covered = new Uint8Array(template.source.length);
+
   twigTexts.forEach((range) => covered.fill(1, range.start, range.end));
+
   return template.ours
     .filter((token) => token.type === 'TEXT' && !token.insideComment)
-    .flatMap((text) => uncoveredRuns(text, covered).filter((run) => !isWhitespaceTwigTrims(template, text, run)).map((run) => ({ text, run })))
+    .flatMap((text) => uncoveredRuns(text, covered).filter((run) => !isWhitespaceTwigTrims(template, text, run))
+      .map((run) => ({
+        text,
+        run 
+      })))
     .map(({ run }) => `our TEXT ${JSON.stringify(template.source.slice(run.start, run.end))} at offset ${run.start} is not text in Twig`);
 }
 
@@ -461,6 +616,7 @@ function prepareTemplate(source: string): Template {
   const ours = positionTokens(new TwigLexer().tokenize(source));
   const lineStarts = findLineStarts(source);
   const tagsConsumedByTwigLexer = findTagsConsumedByTwigLexer(ours);
+
   return {
     source,
     ours,

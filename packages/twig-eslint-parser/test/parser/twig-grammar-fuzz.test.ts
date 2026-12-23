@@ -21,8 +21,10 @@ const WRAPPERS: readonly ((expression: string) => string)[] = [
 
 function createRandom(seed: number): () => number {
   let state = seed;
+
   return () => {
     state = (state * 1664525 + 1013904223) >>> 0;
+
     return state / 2 ** 32;
   };
 }
@@ -33,7 +35,11 @@ function pick<T>(items: readonly T[], random: () => number): T {
 
 function buildTemplate(random: () => number): string {
   const length = 1 + Math.floor(random() * 9);
-  const expression = Array.from({ length }, () => pick(PIECES, random)).join(' ');
+
+  const expression = Array.from({
+    length 
+  }, () => pick(PIECES, random)).join(' ');
+
   return pick(WRAPPERS, random)(expression);
 }
 
@@ -44,11 +50,16 @@ describe('the Twig grammar on random token soup', () => {
 
     for (let run = 0; run < 5000; run += 1) {
       const code = buildTemplate(random);
+
       try {
         const { ast, services } = parseForESLint(code);
         const { convertedBlockCount, ignoredBlockCount, blocks } = services.twig;
         const unparsedCount = services.twig.diagnostics.filter((diagnostic) => diagnostic.code === 'x-unparsed-twig').length;
-        const statementsAreNodes = (ast.twigBody as unknown as { type?: unknown }[]).every((statement) => typeof statement.type === 'string');
+
+        const statementsAreNodes = (ast.twigBody as unknown as {
+          type?: unknown 
+        }[]).every((statement) => typeof statement.type === 'string');
+
         if (convertedBlockCount + ignoredBlockCount + unparsedCount !== blocks.length || !statementsAreNodes) {
           failures.push(code);
         }

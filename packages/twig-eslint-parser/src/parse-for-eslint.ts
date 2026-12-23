@@ -23,7 +23,10 @@ import type { TwigBlock, TwigBlockSummary } from './twig/blocks.js';
 import type { TwigComment } from './twig/comments.js';
 import type { TwigStringSummary } from './twig/strings.js';
 
-export type ParserOptions = { readonly ignoreInterpolatedAttributes?: readonly string[]; readonly rawContentTags?: readonly string[] } & Record<string, unknown>;
+export type ParserOptions = {
+  readonly ignoreInterpolatedAttributes?: readonly string[];
+  readonly rawContentTags?: readonly string[] 
+} & Record<string, unknown>;
 
 export type TwigParserServices = {
   readonly convertedBlockCount: number;
@@ -36,8 +39,12 @@ export type TwigParserServices = {
 };
 
 export type TwigParseResult = Omit<Linter.ESLintParseResult, 'ast' | 'services'> & {
-  readonly ast: Linter.ESLintParseResult['ast'] & { readonly twigBody: readonly EstreeNode[] };
-  readonly services: Record<string, unknown> & { readonly twig: TwigParserServices };
+  readonly ast: Linter.ESLintParseResult['ast'] & {
+    readonly twigBody: readonly EstreeNode[] 
+  };
+  readonly services: Record<string, unknown> & {
+    readonly twig: TwigParserServices 
+  };
 };
 
 type TwigExpressions = {
@@ -48,10 +55,18 @@ type TwigExpressions = {
 };
 
 function describeUnparsedBlock(block: TwigBlock, reason: string): TwigDiagnostic {
-  return { code: 'x-unparsed-twig', message: `This Twig block could not be parsed: ${reason}`, range: blockRangeOf(block) };
+  return {
+    code: 'x-unparsed-twig',
+    message: `This Twig block could not be parsed: ${reason}`,
+    range: blockRangeOf(block) 
+  };
 }
 
-function convertTwigBlocks(blocks: readonly TwigBlock[], openerIndexByBlockIndex: ReadonlyMap<number, number>, locate: (offset: number) => SourcePosition): TwigExpressions {
+function convertTwigBlocks(
+  blocks: readonly TwigBlock[],
+  openerIndexByBlockIndex: ReadonlyMap<number, number>,
+  locate: (offset: number) => SourcePosition,
+): TwigExpressions {
   const statements: EstreeNode[] = [];
   const unparsedBlockDiagnostics: TwigDiagnostic[] = [];
   let convertedBlockCount = 0;
@@ -61,27 +76,47 @@ function convertTwigBlocks(blocks: readonly TwigBlock[], openerIndexByBlockIndex
     const openerIndex = openerIndexByBlockIndex.get(index);
     const opener = openerIndex === undefined ? undefined : blocks[openerIndex];
     const parsed = parseTwigBlock(block, locate, opener);
+
     if (parsed === undefined) {
       ignoredBlockCount += 1;
       continue;
     }
+
     if (!parsed.isParsed) {
       unparsedBlockDiagnostics.push(describeUnparsedBlock(block, parsed.reason));
       continue;
     }
+
     convertedBlockCount += 1;
     statements.push(...parsed.statements);
   }
 
-  return { statements, convertedBlockCount, ignoredBlockCount, unparsedBlockDiagnostics };
+  return {
+    statements,
+    convertedBlockCount,
+    ignoredBlockCount,
+    unparsedBlockDiagnostics 
+  };
 }
 
 function addTwigComments(program: HtmlProgram, code: string, blocks: readonly TwigBlock[]) {
   const locate = createOffsetLocator(code);
-  const isInHtmlComment = ({ range }: TwigComment) => program.comments.some((comment) => comment.range[0] <= range[0] && range[1] <= comment.range[1]);
+
+  const isInHtmlComment = ({ range }: TwigComment) => {
+    return program.comments.some((comment) => comment.range[0] <= range[0] && range[1] <= comment.range[1]);
+  };
+
   const twigComments = findTwigDirectiveComments(code, blocks, locate).filter((comment) => !isInHtmlComment(comment));
   const comments = [...program.comments, ...twigComments].sort((first, second) => first.range[0] - second.range[0]);
-  return { comments, tokens: cutCommentsOutOfTokens(program.tokens as Parameters<typeof cutCommentsOutOfTokens>[0], twigComments, locate) };
+
+  return {
+    comments,
+    tokens: cutCommentsOutOfTokens(
+      program.tokens as Parameters<typeof cutCommentsOutOfTokens>[0],
+      twigComments,
+      locate,
+    ),
+  };
 }
 
 function parseMarkupWithinStack(code: string, blocks: readonly TwigBlock[], rawContentTags: ReadonlySet<string>) {
@@ -89,8 +124,11 @@ function parseMarkupWithinStack(code: string, blocks: readonly TwigBlock[], rawC
     return parseMarkup(code, blocks, rawContentTags);
   } catch (error) {
     if (error instanceof RangeError && /call stack/i.test(error.message)) {
-      throw new Error('twig-eslint-parser could not parse this file because its markup is nested too deeply.', { cause: error });
+      throw new Error('twig-eslint-parser could not parse this file because its markup is nested too deeply.', {
+        cause: error 
+      });
     }
+
     throw error;
   }
 }
@@ -101,26 +139,60 @@ export function parseForESLint(code: string, options: ParserOptions = {}): TwigP
   const blocks = groupTwigBlocks(tokens);
   const blockSummaries = summariseTwigBlocks(blocks);
   const tagPairs = pairTwigTags(blockSummaries);
+
   if (!tagPairs.isPaired) {
     const { line, column } = createOffsetLocator(code)(tagPairs.unpairedTag.block.range[0]);
     throw new TwigSyntaxError(tagPairs.unpairedTag.message, line, column + 1);
   }
+
   const misplacedTagDiagnostics = findMisplacedTagDiagnostics(blockSummaries, tagPairs.openerIndexByBlockIndex);
 
   const markup = parseMarkupWithinStack(code, blocks, rawContentTags);
-  const { diagnostics: markupDiagnostics, unreadableTagStarts } = findMarkupDiagnostics({ errors: markup.errors, document: markup.ast.body[0] as MarkupTreeNode, text: code, blocks: blockSummaries });
-  const omittedAttributes = omitInterpolatedAttributes(markup.ast, ignoreInterpolatedAttributes);
-  const { statements, unparsedBlockDiagnostics, ...blockCounts } = convertTwigBlocks(blocks, tagPairs.openerIndexByBlockIndex, createOffsetLocator(code));
-  const diagnostics = [...markupDiagnostics, ...misplacedTagDiagnostics, ...unparsedBlockDiagnostics].sort(compareDiagnostics);
-  const visitorKeys = unionWith(markup.visitorKeys);
-  const ast = { ...markup.ast, ...addTwigComments(markup.ast, code, blocks), twigBody: statements } as unknown as TwigParseResult['ast'];
 
-  const scopeManager = analyseScopes({ type: 'Program', body: [], range: ast.range, sourceType: 'script' } as unknown as Parameters<typeof analyseScopes>[0]);
+  const { diagnostics: markupDiagnostics, unreadableTagStarts } = findMarkupDiagnostics({
+    errors: markup.errors,
+    document: markup.ast.body[0] as MarkupTreeNode,
+    text: code,
+    blocks: blockSummaries 
+  });
+
+  const omittedAttributes = omitInterpolatedAttributes(markup.ast, ignoreInterpolatedAttributes);
+  const locate = createOffsetLocator(code);
+  const convertedBlocks = convertTwigBlocks(blocks, tagPairs.openerIndexByBlockIndex, locate);
+  const { statements, unparsedBlockDiagnostics, ...blockCounts } = convertedBlocks;
+  const allDiagnostics = [...markupDiagnostics, ...misplacedTagDiagnostics, ...unparsedBlockDiagnostics];
+  const diagnostics = allDiagnostics.sort(compareDiagnostics);
+  const visitorKeys = unionWith(markup.visitorKeys);
+
+  const ast = {
+    ...markup.ast,
+    ...addTwigComments(markup.ast, code, blocks),
+    twigBody: statements 
+  } as unknown as TwigParseResult['ast'];
+
+  const scopeManager = analyseScopes({
+    type: 'Program',
+    body: [],
+    range: ast.range,
+    sourceType: 'script' 
+  } as unknown as Parameters<typeof analyseScopes>[0]);
 
   return {
     ast,
     scopeManager,
-    visitorKeys: { ...visitorKeys, Program: [...(visitorKeys['Program'] ?? []), 'twigBody'] },
-    services: { twig: { ...blockCounts, diagnostics, unreadableTagStarts, omittedAttributes, blocks: blockSummaries, strings: summariseTwigStrings(tokens) } },
+    visitorKeys: {
+      ...visitorKeys,
+      Program: [...(visitorKeys['Program'] ?? []), 'twigBody'] 
+    },
+    services: {
+      twig: {
+        ...blockCounts,
+        diagnostics,
+        unreadableTagStarts,
+        omittedAttributes,
+        blocks: blockSummaries,
+        strings: summariseTwigStrings(tokens) 
+      } 
+    },
   };
 }

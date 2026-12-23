@@ -31,7 +31,9 @@ function isDefined<Value>(value: Value | undefined): value is Value {
 function findSkippedInElement(
   element: Element,
   unreadableTagStarts: ReadonlySet<number>,
-  attributes: readonly { readonly range: Range }[],
+  attributes: readonly {
+    readonly range: Range 
+  }[],
   ignoredNames: ReadonlySet<string>,
   whitespaceSensitiveNames: ReadonlySet<string>,
 ): Range[] {
@@ -43,6 +45,7 @@ function findSkippedInElement(
   }
 
   const isUnreadableOpenTag = isOpenTagUnreadable(element, unreadableTagStarts);
+
   if (isUnreadableOpenTag) {
     return [[openStart.range[1], element.range[1]]];
   }
@@ -55,7 +58,10 @@ function findSkippedInElement(
     return [...attributeInteriors, [openEnd.range[1], close.range[1]]];
   }
 
-  const isContentLeftAlone = Object.hasOwn(RAW_TEXT_ELEMENT_NAMES, element.type) || ignoredNames.has(elementNameOf(element));
+  const isRawTextElement = Object.hasOwn(RAW_TEXT_ELEMENT_NAMES, element.type);
+  const isIgnoredElement = ignoredNames.has(elementNameOf(element));
+  const isContentLeftAlone = isRawTextElement || isIgnoredElement;
+
   if (isContentLeftAlone) {
     return [...attributeInteriors, [openEnd.range[1], close.range[0]]];
   }
@@ -65,14 +71,17 @@ function findSkippedInElement(
 
 function findTextLeftUnread(document: MarkupNode, text: string): Range[] {
   const treeEnd = document.range[1];
+
   return treeEnd < text.length ? [[treeEnd, Infinity]] : [];
 }
 
 function findUnclosedContent(element: Element): Range | undefined {
   const hasUnclosedChildren = !element.close && (element.children ?? []).length > 0;
+
   if (!element.openEnd || !hasUnclosedChildren) {
     return undefined;
   }
+
   return [element.openEnd.range[1], element.range[1]];
 }
 
@@ -83,8 +92,14 @@ export function findHtmlRegions(document: MarkupNode, source: HtmlSource): HtmlR
   const markupNodes = flattenMarkup(document.children ?? []);
   const elements = markupNodes.filter(isElement);
 
-  const tokenInteriors = markupNodes.filter((node) => SINGLE_TOKEN_NODE_TYPES.includes(node.type)).map((node) => interiorOf(node.range));
-  const elementSkips = elements.flatMap((element) => findSkippedInElement(element, unreadableTagStarts, attributesOf(element), ignoredNames, whitespaceSensitiveNames));
+  const singleTokenNodes = markupNodes.filter((node) => SINGLE_TOKEN_NODE_TYPES.includes(node.type));
+  const tokenInteriors = singleTokenNodes.map((node) => interiorOf(node.range));
+
+  const elementSkips = elements.flatMap((element) => {
+    const attributes = attributesOf(element);
+
+    return findSkippedInElement(element, unreadableTagStarts, attributes, ignoredNames, whitespaceSensitiveNames);
+  });
 
   return {
     elements,
@@ -95,7 +110,11 @@ export function findHtmlRegions(document: MarkupNode, source: HtmlSource): HtmlR
   };
 }
 
-export function describeOpenTags(elements: readonly Element[], source: HtmlSource, depthUnknown: RangeCoverage): OpenTag[] {
+export function describeOpenTags(
+  elements: readonly Element[],
+  source: HtmlSource,
+  depthUnknown: RangeCoverage,
+): OpenTag[] {
   const { text, attributesOf } = source;
 
   return elements.flatMap((element): OpenTag[] => {

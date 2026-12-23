@@ -10,7 +10,10 @@ export type InterpolationReport = {
   readonly findProblems: () => Problem[];
 };
 
-type InterpolationSource = { readonly omittedAttributes: readonly OmittedAttribute[]; readonly strings: readonly TwigStringSummary[] };
+type InterpolationSource = {
+  readonly omittedAttributes: readonly OmittedAttribute[];
+  readonly strings: readonly TwigStringSummary[] 
+};
 
 export function createInterpolationReport(source: InterpolationSource, options: ResolvedOptions): InterpolationReport {
   const tagProblems: Problem[] = [];
@@ -19,8 +22,13 @@ export function createInterpolationReport(source: InterpolationSource, options: 
     addTag: (tag) => tagProblems.push(...findInterpolatedAttributeProblems(tag, options)),
     findProblems: () => {
       const attributeProblems = [...tagProblems, ...findOmittedAttributeProblems(source.omittedAttributes, options)];
-      const isInReportedAttribute = (problem: Problem) => attributeProblems.some((attributeProblem) => isRangeWithin(problem.range, attributeProblem.range));
-      const stringProblems = findInterpolatedStringProblems(source.strings).filter((problem) => !isInReportedAttribute(problem));
+
+      const isInReportedAttribute = (problem: Problem) => {
+        return attributeProblems.some((attributeProblem) => isRangeWithin(problem.range, attributeProblem.range));
+      };
+
+      const interpolatedStringProblems = findInterpolatedStringProblems(source.strings);
+      const stringProblems = interpolatedStringProblems.filter((problem) => !isInReportedAttribute(problem));
 
       return [...attributeProblems, ...stringProblems];
     },

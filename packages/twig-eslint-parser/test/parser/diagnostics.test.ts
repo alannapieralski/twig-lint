@@ -14,7 +14,11 @@ function codesOf(code: string): DiagnosticCode[] {
 describe('eof-in-tag', () => {
   it('reports an open tag that never ends with >', () => {
     const [diagnostic] = diagnosticsOf('<div class="a"');
-    expect(diagnostic).toMatchObject({ code: 'eof-in-tag', range: [0, 14] });
+
+    expect(diagnostic).toMatchObject({
+      code: 'eof-in-tag',
+      range: [0, 14] 
+    });
   });
 
   it('reports it once when only a line break follows it', () => {
@@ -25,7 +29,10 @@ describe('eof-in-tag', () => {
     ['<div class="a><p>x</p></div>', [0, 28]],
     ['<span class="abc', [0, 16]],
   ])('reports an attribute quote that is never closed once, over the rest of the file: %j', (code, range) => {
-    expect(diagnosticsOf(code)).toEqual([expect.objectContaining({ code: 'eof-in-tag', range })]);
+    expect(diagnosticsOf(code)).toEqual([expect.objectContaining({
+      code: 'eof-in-tag',
+      range 
+    })]);
   });
 
   it('stays quiet for a tag that ends with > or />', () => {
@@ -38,7 +45,10 @@ describe('eof-in-tag', () => {
     ['<div>a</div><!-- ok --></div', [23, 28]],
     ['<!DOCTYPE html', [0, 14]],
   ])('reports a tag cut off by the end of the file: %j', (code, range) => {
-    expect(diagnosticsOf(code)).toEqual([expect.objectContaining({ code: 'eof-in-tag', range })]);
+    expect(diagnosticsOf(code)).toEqual([expect.objectContaining({
+      code: 'eof-in-tag',
+      range 
+    })]);
   });
 
   it.each([
@@ -53,7 +63,10 @@ describe('eof-in-tag', () => {
 
 describe('eof-in-comment', () => {
   it('reports a comment that never ends, at its <!--', () => {
-    expect(diagnosticsOf('<p>a</p>\n<!-- note\n<p>b</p>')).toEqual([expect.objectContaining({ code: 'eof-in-comment', range: [9, 13] })]);
+    expect(diagnosticsOf('<p>a</p>\n<!-- note\n<p>b</p>')).toEqual([expect.objectContaining({
+      code: 'eof-in-comment',
+      range: [9, 13] 
+    })]);
   });
 
   it('reads the rest of the file as the comment and reports the elements it leaves open', () => {
@@ -72,7 +85,12 @@ describe('a / that does not end the tag', () => {
   });
 
   it('reads the attributes after the /, as a browser does', () => {
-    const [document] = parseForESLint('<img src="a" / alt="b">').ast.body as unknown as { children: { attributes: unknown[] }[] }[];
+    const [document] = parseForESLint('<img src="a" / alt="b">').ast.body as unknown as {
+      children: {
+        attributes: unknown[] 
+      }[] 
+    }[];
+
     expect(document?.children[0]?.attributes).toHaveLength(2);
   });
 });
@@ -122,7 +140,11 @@ describe('unexpected-character-in-attribute-name', () => {
     '<li class="a data-x="y" id="z">x</li>',
   ])('reports an attribute that holds a quote left over from a mis-quoted value: %s', (code) => {
     const [diagnostic] = diagnosticsOf(code);
-    expect(diagnostic).toMatchObject({ code: 'unexpected-character-in-attribute-name', range: [0, code.indexOf('>') + 1] });
+
+    expect(diagnostic).toMatchObject({
+      code: 'unexpected-character-in-attribute-name',
+      range: [0, code.indexOf('>') + 1] 
+    });
   });
 
   it.each([
@@ -153,7 +175,11 @@ describe('unexpected-character-in-attribute-name', () => {
 describe('unexpected-character-in-unquoted-attribute-value', () => {
   it('reports an unquoted value that runs into the next tag', () => {
     const [diagnostic] = diagnosticsOf('<li id=b<span>x</span></li>');
-    expect(diagnostic).toMatchObject({ code: 'unexpected-character-in-unquoted-attribute-value', range: [0, 14] });
+
+    expect(diagnostic).toMatchObject({
+      code: 'unexpected-character-in-unquoted-attribute-value',
+      range: [0, 14] 
+    });
   });
 
   it('stays quiet for quotes in an unquoted value after a Twig tag, which decides the quoting', () => {
@@ -177,6 +203,7 @@ describe('x-invalid-end-tag', () => {
 
   it('says when an earlier tag of the same name ended with "/>", which browsers ignore on that element', () => {
     const [diagnostic] = diagnosticsOf('<div>\n  <button class="a" type="button" />\n  <span>x</span>\n</button>\n</div>');
+
     expect(diagnostic?.message).toBe('</button> closes nothing, because the <button … /> before it already ended with "/>". Remove the "/" there or remove this closing tag.');
   });
 
@@ -217,6 +244,7 @@ describe('x-invalid-end-tag', () => {
 
   it('stays quiet for a closing tag whose element a Twig branch already closed', () => {
     const code = '<div>{% for a in b %}{% if c %}<div><ul>{% endif %}<li>{{ a }}</li>{% if d %}</ul></div>{% endif %}{% endfor %}{% if e %}</ul></div>{% endif %}</div>';
+
     expect(codesOf(code)).toEqual([]);
   });
 
@@ -248,7 +276,11 @@ describe('x-unclosed-element', () => {
 
   it('reports an element that is never closed, at its open tag', () => {
     const [diagnostic] = diagnosticsOf('<div><p>x</p>');
-    expect(diagnostic).toMatchObject({ code: 'x-unclosed-element', range: [0, 5] });
+
+    expect(diagnostic).toMatchObject({
+      code: 'x-unclosed-element',
+      range: [0, 5] 
+    });
   });
 
   it('reports an element that a later closing tag closed over', () => {
@@ -296,8 +328,13 @@ describe('x-misplaced-twig-tag', () => {
     ['{% for a in b %}{% else %}{% else %}{% endfor %}', '{% else %} cannot follow {% else %}'],
   ])('reports %s', (code, message) => {
     const diagnostics = diagnosticsOf(code);
+
     expect(diagnostics).toHaveLength(1);
-    expect(diagnostics[0]).toMatchObject({ code: 'x-misplaced-twig-tag' });
+
+    expect(diagnostics[0]).toMatchObject({
+      code: 'x-misplaced-twig-tag' 
+    });
+
     expect(diagnostics[0]?.message).toContain(message);
   });
 
@@ -319,7 +356,12 @@ describe('x-misplaced-twig-tag', () => {
 describe('x-unparsed-twig', () => {
   it('reports a for loop that has no "in"', () => {
     const [diagnostic] = diagnosticsOf('{% for item items %}{{ item }}{% endfor %}');
-    expect(diagnostic).toMatchObject({ code: 'x-unparsed-twig', range: [0, 20] });
+
+    expect(diagnostic).toMatchObject({
+      code: 'x-unparsed-twig',
+      range: [0, 20] 
+    });
+
     expect(diagnostic?.message).toBe('This Twig block could not be parsed: Unexpected token "name" of value "items" ("operator" expected with value "in").');
   });
 
@@ -330,12 +372,21 @@ describe('x-unparsed-twig', () => {
   it('reports a block nested too deeply to read instead of throwing', () => {
     const depth = 50_000;
     const [diagnostic] = diagnosticsOf(`{{ ${'('.repeat(depth)}a${')'.repeat(depth)} }}`);
-    expect(diagnostic).toMatchObject({ code: 'x-unparsed-twig', message: 'This Twig block could not be parsed: The expression is nested too deeply to read.' });
+
+    expect(diagnostic).toMatchObject({
+      code: 'x-unparsed-twig',
+      message: 'This Twig block could not be parsed: The expression is nested too deeply to read.' 
+    });
   });
 
   it('reports a block that is not a valid expression, with the reason', () => {
     const [diagnostic] = diagnosticsOf('<p>{{ title subtitle }}</p>');
-    expect(diagnostic).toMatchObject({ code: 'x-unparsed-twig', range: [3, 23] });
+
+    expect(diagnostic).toMatchObject({
+      code: 'x-unparsed-twig',
+      range: [3, 23] 
+    });
+
     expect(diagnostic?.message).toBe('This Twig block could not be parsed: Unexpected token "name" of value "subtitle" ("end of print statement" expected).');
   });
 });
@@ -351,7 +402,11 @@ describe('x-unparsed-twig for blocks Twig rejects', () => {
     ['a list of set targets in brackets', '{% set [a, b] = x %}'],
   ])('reports %s', (_name, code) => {
     const [diagnostic] = diagnosticsOf(code);
-    expect(diagnostic).toMatchObject({ code: 'x-unparsed-twig' });
+
+    expect(diagnostic).toMatchObject({
+      code: 'x-unparsed-twig' 
+    });
+
     expect(diagnostic?.range[0]).toBe(0);
   });
 
@@ -386,6 +441,7 @@ describe('unreadable open tags', () => {
 
   it('lists the start of every open tag the parser could not read, whether or not it is reported', () => {
     const code = '<p class="a\' data-b="c">x</p>{% if a %}<i title="a\' data-b="c">y</i>{% endif %}<div class="c"';
+
     expect(parseForESLint(code).services.twig.unreadableTagStarts).toEqual([0, code.indexOf('<i'), code.indexOf('<div')]);
   });
 });
@@ -393,6 +449,7 @@ describe('unreadable open tags', () => {
 describe('diagnostics', () => {
   it('lists every problem in source order', () => {
     const code = '<div>{{ a b }}{% block x %}{% else %}{% endblock %}</span>';
+
     expect(diagnosticsOf(code).map((diagnostic) => diagnostic.range[0])).toEqual([0, 5, 27, 51]);
   });
 
@@ -403,8 +460,17 @@ describe('diagnostics', () => {
 
 describe('void elements', () => {
   it.each(VOID_ELEMENT_NAMES)('matches the elements the markup parser closes at their open tag: %s', (name) => {
-    const document = parseForESLint(`<${name}><p>x</p>`).ast.body[0] as unknown as { children: { name: string; selfClosing: boolean }[] };
-    expect(document.children[0]).toMatchObject({ name, selfClosing: true });
+    const document = parseForESLint(`<${name}><p>x</p>`).ast.body[0] as unknown as {
+      children: {
+        name: string;
+        selfClosing: boolean 
+      }[] 
+    };
+
+    expect(document.children[0]).toMatchObject({
+      name,
+      selfClosing: true 
+    });
   });
 });
 
@@ -413,7 +479,10 @@ describe('repeats of an attribute that is also written in a Twig branch', () => 
     const code = '<div {% if a %}class="x"{% endif %} class="y" class="z"></div>';
     const second = code.indexOf('class="z"');
 
-    expect(diagnosticsOf(code)).toEqual([expect.objectContaining({ code: 'duplicate-attribute', range: [second, second + 'class="z"'.length] })]);
+    expect(diagnosticsOf(code)).toEqual([expect.objectContaining({
+      code: 'duplicate-attribute',
+      range: [second, second + 'class="z"'.length] 
+    })]);
   });
 
   it('stays quiet when only one of them is outside every branch', () => {

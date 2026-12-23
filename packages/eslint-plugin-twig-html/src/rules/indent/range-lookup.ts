@@ -62,7 +62,10 @@ export function createRangeCoverage(ranges: readonly Range[]): RangeCoverage {
   const sortedEnds = nonEmptyRanges.map((range) => range[1]).sort(byOffset);
   const countAt = (offset: number) => countAtOrBefore(sortedStarts, offset) - countAtOrBefore(sortedEnds, offset);
 
-  return { countAt, covers: (offset) => countAt(offset) > 0 };
+  return {
+    countAt,
+    covers: (offset) => countAt(offset) > 0 
+  };
 }
 
 /**
@@ -73,7 +76,10 @@ export function createRangeCoverage(ranges: readonly Range[]): RangeCoverage {
  * @param startOf - Reads the offset an item starts at.
  * @returns A function from an offset to the last item started at or before it, or `undefined` when none has.
  */
-export function createLastStartingLookup<Item>(items: readonly Item[], startOf: (item: Item) => number): (offset: number) => Item | undefined {
+export function createLastStartingLookup<Item>(
+  items: readonly Item[],
+  startOf: (item: Item) => number,
+): (offset: number) => Item | undefined {
   const sortedItems = items.toSorted((first, second) => startOf(first) - startOf(second));
   const sortedStarts = sortedItems.map(startOf);
 

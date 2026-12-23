@@ -15,6 +15,7 @@ function isSeparatorCorrect(separatorText: string, separator: AttributeSeparator
   if (!separator.isLineBreak) {
     return separatorText === separator.expected;
   }
+
   return separatorText.startsWith(lineBreak) && IGNORED_INDENTATION.test(separatorText.slice(lineBreak.length));
 }
 
@@ -22,6 +23,7 @@ function messageIdForSeparator(separator: AttributeSeparator, closeStyle: CloseS
   if (!separator.isClosing) {
     return 'attributeLine';
   }
+
   return closeStyle === 'newline' ? 'closeOnOwnLine' : 'closeAfterLastAttribute';
 }
 
@@ -31,6 +33,7 @@ function findReportedEnd(separator: AttributeSeparator, tag: TagNode, groups: re
   }
 
   const groupAfterSeparator = groups.find(([start]) => start === separator.range[1]);
+
   return groupAfterSeparator?.[1] ?? separator.range[1];
 }
 
@@ -38,24 +41,44 @@ export function findAttributeProblems(tag: TagNode, source: TagSource, options: 
   const { text, lineBreak, blocks, attributesOf, isIgnored, unreadableTagStarts } = source;
   const attributes = attributesOf(tag);
   const groups = groupAttributes(tag, attributes, blocks);
+
   if (groups.length <= options.ifAttrsMoreThan || isIgnored(tag)) {
     return [];
   }
 
   const separators = describeSeparators(tag, groups, text, lineBreak, options.closeStyle);
-  const wrongSeparators = separators.filter((separator) => !isSeparatorCorrect(text.slice(...separator.range), separator, lineBreak));
+
+  const wrongSeparators = separators.filter((separator) => {
+    const writtenSeparator = text.slice(...separator.range);
+
+    return !isSeparatorCorrect(writtenSeparator, separator, lineBreak);
+  });
+
   const firstWrongSeparator = wrongSeparators[0];
+
   if (!firstWrongSeparator) {
     return [];
   }
 
-  const areAllSeparatorsWhitespace = separators.every((separator) => WHITESPACE_ONLY.test(text.slice(...separator.range)));
+  const areAllSeparatorsWhitespace = separators.every((separator) => {
+    const writtenSeparator = text.slice(...separator.range);
+
+    return WHITESPACE_ONLY.test(writtenSeparator);
+  });
+
   const isFixable = areAllSeparatorsWhitespace && !isOpenTagUnreadable(tag, unreadableTagStarts);
 
   return [{
     range: [firstWrongSeparator.range[1], findReportedEnd(firstWrongSeparator, tag, groups)],
     messageId: messageIdForSeparator(firstWrongSeparator, options.closeStyle),
-    data: { close: tag.openEnd.value },
-    ...(isFixable && { edits: wrongSeparators.map((separator) => ({ range: separator.range, text: separator.expected })) }),
+    data: {
+      close: tag.openEnd.value 
+    },
+    ...(isFixable && {
+      edits: wrongSeparators.map((separator) => ({
+        range: separator.range,
+        text: separator.expected 
+      })) 
+    }),
   }];
 }

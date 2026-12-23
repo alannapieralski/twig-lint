@@ -28,8 +28,17 @@ export const indent: Rule.RuleModule = {
     const { strings } = services;
     const rawContentTags = readRawContentTags(context.languageOptions.parserOptions);
 
-    const checkProgram = (program: unknown) => reportProblems(context, findIndentProblems(program as MarkupProgram, { text, blocks, attributesOf, rawContentTags, strings, unreadableTagStarts }, options));
+    const checkProgram = (program: unknown) => reportProblems(context, findIndentProblems(program as MarkupProgram, {
+      text,
+      blocks,
+      attributesOf,
+      rawContentTags,
+      strings,
+      unreadableTagStarts 
+    }, options));
 
-    return { Program: checkProgram };
+    return {
+      Program: checkProgram 
+    };
   },
 };

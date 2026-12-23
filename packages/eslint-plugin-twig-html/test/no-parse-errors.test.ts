@@ -11,12 +11,29 @@ const otherRules: Linter.RulesRecord = {
 };
 
 async function lint(code: string, ruleOptions?: Record<string, boolean>) {
-  const rules: Linter.RulesRecord = { ...otherRules, ...(ruleOptions && { 'twig-html/no-parse-errors': ['warn', ruleOptions] }) };
-  const eslint = new ESLint({ overrideConfigFile: true, overrideConfig: [twigHtml.configs.recommended, { files: ['**/*.twig'], rules }] });
-  const [result] = await eslint.lintText(code, { filePath: 'template.html.twig' });
+  const rules: Linter.RulesRecord = {
+    ...otherRules,
+    ...(ruleOptions && {
+      'twig-html/no-parse-errors': ['warn', ruleOptions] 
+    }) 
+  };
+
+  const eslint = new ESLint({
+    overrideConfigFile: true,
+    overrideConfig: [twigHtml.configs.recommended, {
+      files: ['**/*.twig'],
+      rules 
+    }] 
+  });
+
+  const [result] = await eslint.lintText(code, {
+    filePath: 'template.html.twig' 
+  });
+
   if (!result) {
     throw new Error('ESLint returned no result.');
   }
+
   return result.messages;
 }
 
@@ -40,7 +57,12 @@ describe('twig-html/no-parse-errors', () => {
     ['<p>{{ title, subtitle }}</p>', 'x-unparsed-twig', 1],
   ])('reports %j as %s on line %i', async (code, diagnosticCode, line) => {
     const messages = await lint(code);
-    expect(messages[0]).toMatchObject({ ruleId: 'twig-html/no-parse-errors', line });
+
+    expect(messages[0]).toMatchObject({
+      ruleId: 'twig-html/no-parse-errors',
+      line 
+    });
+
     expect(messages[0]?.message).toContain(`(${diagnosticCode})`);
   });
 
@@ -53,16 +75,25 @@ describe('twig-html/no-parse-errors', () => {
   });
 
   it('turns one code off and keeps the others', async () => {
-    const messages = await lint('<div>\n</span>', { 'x-unclosed-element': false });
+    const messages = await lint('<div>\n</span>', {
+      'x-unclosed-element': false 
+    });
+
     expect(messages.map((message) => message.message)).toEqual([expect.stringContaining('(x-invalid-end-tag)')]);
   });
 
   it('reports the thrown error instead when the Twig is fatally broken', async () => {
     const messages = await lint('<p>{{ a </p>');
-    expect(messages).toMatchObject([{ fatal: true, message: expect.stringContaining('Unclosed variable') }]);
+
+    expect(messages).toMatchObject([{
+      fatal: true,
+      message: expect.stringContaining('Unclosed variable') 
+    }]);
   });
 
   it('rejects an option that is not a diagnostic code', async () => {
-    await expect(lint('<p></p>', { 'not-a-code': true })).rejects.toThrow();
+    await expect(lint('<p></p>', {
+      'not-a-code': true 
+    })).rejects.toThrow();
   });
 });

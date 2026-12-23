@@ -4,7 +4,13 @@ import { TWIG_OPERATORS } from './operators.js';
 import type { TokenType } from '../lexer/TokenType.js';
 
 export type TwigTokenType = TokenType;
-export type TwigToken = { readonly type: TwigTokenType; readonly value: string; readonly start: number; readonly end: number };
+
+export type TwigToken = {
+  readonly type: TwigTokenType;
+  readonly value: string;
+  readonly start: number;
+  readonly end: number 
+};
 
 const NON_SIGNIFICANT_TYPES: ReadonlySet<TwigTokenType> = new Set(['WHITESPACE', 'TRIMMING_MODIFIER', 'LINE_TRIMMING_MODIFIER', 'INLINE_COMMENT']);
 
@@ -38,24 +44,36 @@ function lexTwig(source: string): ReturnType<Lexer['tokenize']> {
     if (error instanceof TwigLexerSyntaxError) {
       throw new TwigSyntaxError(error.message, error.line, error.column);
     }
+
     throw error;
   }
 }
 
 export function tokenizeTwig(source: string): TwigToken[] {
   let start = 0;
+
   const tokens = lexTwig(source).map((token): TwigToken => {
     const value = token.value === null || token.value === undefined ? '' : String(token.value);
+
     if (!source.startsWith(value, start)) {
       throw new Error(`The Twig lexer read "${value}" at offset ${start}, where the template has different text.`);
     }
-    const positioned = { type: token.type, value, start, end: start + value.length };
+
+    const positioned = {
+      type: token.type,
+      value,
+      start,
+      end: start + value.length 
+    };
+
     start = positioned.end;
+
     return positioned;
   });
 
   if (start !== source.length) {
     throw new Error(`Twig tokens cover ${start} of ${source.length} characters; the lexer is expected to be lossless.`);
   }
+
   return tokens;
 }

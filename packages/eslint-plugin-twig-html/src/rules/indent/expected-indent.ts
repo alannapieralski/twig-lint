@@ -7,6 +7,7 @@ export function isChecked(offset: number, layout: IndentLayout): boolean {
   if (layout.skipped.covers(offset)) {
     return false;
   }
+
   if (!layout.depthUnknown.covers(offset)) {
     return true;
   }
@@ -18,11 +19,13 @@ export function expectedIndentAt(offset: number, layout: IndentLayout, options: 
   const { nestings } = layout;
 
   const openTag = layout.findOpenTagAt(offset);
+
   if (openTag) {
     return expectedInOpenTag(openTag, offset, nestings, options);
   }
 
   const closeTag = layout.findCloseTagAt(offset);
+
   if (closeTag) {
     return expectedInCloseTag(closeTag, nestings, options);
   }

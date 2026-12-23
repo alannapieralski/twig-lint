@@ -17,7 +17,15 @@ const twigTypeByKind = {
 type CompactToken = readonly [kind: keyof typeof twigTypeByKind, byteOffset: number, text?: string];
 
 function golden(tokens: readonly CompactToken[]): Golden {
-  return { twig: '3.30.0', tokens: tokens.map(([kind, offset, text]) => ({ type: twigTypeByKind[kind], value: text ?? '', line: 1, offset })) };
+  return {
+    twig: '3.30.0',
+    tokens: tokens.map(([kind, offset, text]) => ({
+      type: twigTypeByKind[kind],
+      value: text ?? '',
+      line: 1,
+      offset 
+    })) 
+  };
 }
 
 function plainHtml(source: string): CompactToken[] {
@@ -25,14 +33,28 @@ function plainHtml(source: string): CompactToken[] {
 }
 
 function oracleIssues(source: string, tokens: readonly CompactToken[]) {
-  return compareWithHtmlOracle(source, twigRangesFromOracle(source, golden(tokens)), parseForESLint(source).ast).map(({ check, detail }) => ({ check, detail }));
+  const twigRanges = twigRangesFromOracle(source, golden(tokens));
+  const issues = compareWithHtmlOracle(source, twigRanges, parseForESLint(source).ast);
+
+  return issues.map(({ check, detail }) => ({
+    check,
+    detail 
+  }));
 }
 
 function issuesForTreeWithoutTwigKinds(source: string, tokens: readonly CompactToken[]) {
   const ranges = twigRangesFromOracle(source, golden(tokens));
   const templateInfos = ranges.map(({ start, end }): [number, number] => [start, end]);
-  const ast = parseHtmlDocument(source, { templateInfos, rawContentTags: [] }).program;
-  return compareWithHtmlOracle(source, ranges, ast).map(({ check, detail }) => ({ check, detail }));
+
+  const ast = parseHtmlDocument(source, {
+    templateInfos,
+    rawContentTags: [] 
+  }).program;
+
+  return compareWithHtmlOracle(source, ranges, ast).map(({ check, detail }) => ({
+    check,
+    detail 
+  }));
 }
 
 function withoutCloseOf(ast: unknown, name: string): unknown {
@@ -40,41 +62,81 @@ function withoutCloseOf(ast: unknown, name: string): unknown {
     if (typeof node !== 'object' || node === null) {
       return;
     }
+
     const record = node as Record<string, unknown>;
+
     if (record['type'] === 'Tag' && record['name'] === name) {
       delete record['close'];
     }
+
     for (const [key, child] of Object.entries(record)) {
       if (key !== 'parent') {
         (Array.isArray(child) ? child : [child]).forEach(visit);
       }
     }
   };
+
   visit(ast);
+
   return ast;
 }
 
-function checksOf(issues: readonly { check: string }[]): string[] {
+function checksOf(issues: readonly {
+  check: string 
+}[]): string[] {
   return [...new Set(issues.map((issue) => issue.check))].sort();
 }
 
 describe('twigRangesFromOracle', () => {
   it('derives print, tag and comment ranges through whitespace control, verbatim and multibyte text', () => {
     const source = '<p class="{{ a }}">  {{- b -}}  {# c #}  {%- if x ~%}é\n{% endif %}{% verbatim %}{{ y }}{% endverbatim %}</p>{# end #}';
+
     const tokens: CompactToken[] = [
       ['text', 0, '<p class="'], ['print', 10], ['endPrint', 15], ['text', 17, '">'], ['print', 21], ['endPrint', 27],
       ['tag', 41], ['endTag', 50], ['text', 53, 'é\n'], ['tag', 56], ['endTag', 65], ['text', 81, '{{ y }}'], ['text', 105, '</p>'], ['end', 118],
     ];
 
     expect(twigRangesFromOracle(source, golden(tokens))).toEqual<TwigRange[]>([
-      { start: 10, end: 17, kind: 'print' },
-      { start: 21, end: 30, kind: 'print' },
-      { start: 32, end: 39, kind: 'comment' },
-      { start: 41, end: 53, kind: 'tag' },
-      { start: 55, end: 66, kind: 'tag' },
-      { start: 66, end: 80, kind: 'tag' },
-      { start: 87, end: 104, kind: 'tag' },
-      { start: 108, end: 117, kind: 'comment' },
+      {
+        start: 10,
+        end: 17,
+        kind: 'print' 
+      },
+      {
+        start: 21,
+        end: 30,
+        kind: 'print' 
+      },
+      {
+        start: 32,
+        end: 39,
+        kind: 'comment' 
+      },
+      {
+        start: 41,
+        end: 53,
+        kind: 'tag' 
+      },
+      {
+        start: 55,
+        end: 66,
+        kind: 'tag' 
+      },
+      {
+        start: 66,
+        end: 80,
+        kind: 'tag' 
+      },
+      {
+        start: 87,
+        end: 104,
+        kind: 'tag' 
+      },
+      {
+        start: 108,
+        end: 117,
+        kind: 'comment' 
+      },
     ]);
   });
 
@@ -83,8 +145,16 @@ describe('twigRangesFromOracle', () => {
     const tokens: CompactToken[] = [['text', 0, '<p>\n'], ['print', 17], ['endPrint', 22], ['text', 24, '\n</p>'], ['end', 30]];
 
     expect(twigRangesFromOracle(source, golden(tokens))).toEqual<TwigRange[]>([
-      { start: 5, end: 15, kind: 'comment' },
-      { start: 17, end: 24, kind: 'print' },
+      {
+        start: 5,
+        end: 15,
+        kind: 'comment' 
+      },
+      {
+        start: 17,
+        end: 24,
+        kind: 'print' 
+      },
     ]);
   });
 
@@ -101,6 +171,7 @@ describe('twigRangesFromOracle', () => {
 describe('compareWithHtmlOracle', () => {
   it('passes clean markup with Twig in text and attribute values', () => {
     const source = '<ul class="list {{ modifier }}" data-id=\'{{ id }}\'>\n  {% for item in items %}\n    <li>{{ item }}</li>\n  {% endfor %}\n</ul>';
+
     const tokens: CompactToken[] = [
       ['text', 0, '<ul class="list '], ['print', 16], ['endPrint', 28], ['text', 30, '" data-id=\''], ['print', 41], ['endPrint', 47],
       ['text', 49, '\'>\n  '], ['tag', 54], ['endTag', 75], ['text', 78, '    <li>'], ['print', 86], ['endPrint', 94],
@@ -112,6 +183,7 @@ describe('compareWithHtmlOracle', () => {
 
   it('passes Drupal attribute prints after a tag name and Twig inside a tag name', () => {
     const source = '<div{{ attributes }}><h{{ level }} class="a">t</h{{ level }}></div>';
+
     const tokens: CompactToken[] = [
       ['text', 0, '<div'], ['print', 4], ['endPrint', 18], ['text', 20, '><h'], ['print', 23], ['endPrint', 32],
       ['text', 34, ' class="a">t</h'], ['print', 49], ['endPrint', 58], ['text', 60, '></div>'], ['end', 67],
@@ -138,7 +210,10 @@ describe('compareWithHtmlOracle', () => {
     const tokens: CompactToken[] = [['text', 0, '<span '], ['tag', 6], ['endTag', 14], ['text', 16, 'class="a"'], ['tag', 25], ['endTag', 34], ['text', 36, '>t</span>'], ['end', 45]];
 
     expect(issuesForTreeWithoutTwigKinds(source, tokens)).toEqual([
-      { check: 'html-oracle: attribute names', detail: 'line 1: oracle reads the name "class" in "{% if x %}class"' },
+      {
+        check: 'html-oracle: attribute names',
+        detail: 'line 1: oracle reads the name "class" in "{% if x %}class"' 
+      },
     ]);
   });
 
@@ -147,8 +222,12 @@ describe('compareWithHtmlOracle', () => {
     const tokens: CompactToken[] = [['text', 0, '<p '], ['print', 3], ['endPrint', 8], ['tag', 10], ['endTag', 18], ['text', 20, ' id="c"'], ['tag', 27], ['endTag', 36], ['text', 38, '>t</p>'], ['end', 44]];
 
     expect(oracleIssues(source, tokens)).toEqual([]);
+
     expect(issuesForTreeWithoutTwigKinds(source, tokens)).toEqual([
-      { check: 'html-oracle: attribute names', detail: 'line 1: attribute key glues a Twig tag to other content "{{ a }}{% if b %}"' },
+      {
+        check: 'html-oracle: attribute names',
+        detail: 'line 1: attribute key glues a Twig tag to other content "{{ a }}{% if b %}"' 
+      },
     ]);
   });
 
@@ -166,13 +245,21 @@ describe('compareWithHtmlOracle', () => {
     const ranges = twigRangesFromOracle(source, golden(tokens));
 
     expect(oracleIssues(source, tokens)).toEqual([]);
-    expect(compareWithHtmlOracle(source, ranges, withoutCloseOf(parseForESLint(source).ast, '{{ element }}')).map(({ check, detail }) => ({ check, detail }))).toEqual([
-      { check: 'html-oracle: end tags', detail: 'line 1: end tag is not the close of any element "</{{element}}>"' },
+
+    expect(compareWithHtmlOracle(source, ranges, withoutCloseOf(parseForESLint(source).ast, '{{ element }}')).map(({ check, detail }) => ({
+      check,
+      detail 
+    }))).toEqual([
+      {
+        check: 'html-oracle: end tags',
+        detail: 'line 1: end tag is not the close of any element "</{{element}}>"' 
+      },
     ]);
   });
 
   it('separates an element opened and closed in different Twig branches', () => {
     const source = '{% if u %}<a>{% else %}<div>{% endif %}x{% if u %}</a>{% else %}</div>{% endif %}';
+
     const tokens: CompactToken[] = [
       ['tag', 0], ['endTag', 8], ['text', 10, '<a>'], ['tag', 13], ['endTag', 21], ['text', 23, '<div>'], ['tag', 28], ['endTag', 37],
       ['text', 39, 'x'], ['tag', 40], ['endTag', 48], ['text', 50, '</a>'], ['tag', 54], ['endTag', 62], ['text', 64, '</div>'], ['tag', 70], ['endTag', 79], ['end', 81],
@@ -185,7 +272,10 @@ describe('compareWithHtmlOracle', () => {
     const source = '<div></div></div>';
 
     expect(oracleIssues(source, plainHtml(source))).toEqual([
-      { check: 'html-oracle: unmatched end tags', detail: 'line 1: end tag is not the close of any element "</div>"' },
+      {
+        check: 'html-oracle: unmatched end tags',
+        detail: 'line 1: end tag is not the close of any element "</div>"' 
+      },
     ]);
   });
 
@@ -193,8 +283,12 @@ describe('compareWithHtmlOracle', () => {
     const source = '<textarea>\n<b>x</b></textarea>';
 
     expect(oracleIssues(source, plainHtml(source))).toEqual([]);
+
     expect(issuesForTreeWithoutTwigKinds(source, plainHtml(source))).toEqual([
-      { check: 'html-oracle: raw text', detail: 'line 2: <b> is parsed as a tag inside raw text "<b>"' },
+      {
+        check: 'html-oracle: raw text',
+        detail: 'line 2: <b> is parsed as a tag inside raw text "<b>"' 
+      },
     ]);
   });
 
@@ -207,17 +301,36 @@ describe('compareWithHtmlOracle', () => {
 
   it('compares attribute names and value ranges by offset', () => {
     const source = '<a href="x" id=y>t</a>';
+
     const ast = {
       type: 'Program',
       body: [{
         type: 'Tag',
         name: 'a',
         range: [0, 22],
-        openStart: { value: '<a', range: [0, 2] },
-        openEnd: { value: '>', range: [16, 17] },
-        close: { value: '</a>', range: [18, 22] },
+        openStart: {
+          value: '<a',
+          range: [0, 2] 
+        },
+        openEnd: {
+          value: '>',
+          range: [16, 17] 
+        },
+        close: {
+          value: '</a>',
+          range: [18, 22] 
+        },
         attributes: [
-          { key: { value: 'href', range: [3, 7] }, value: { value: 'x"', range: [9, 11] } },
+          {
+            key: {
+              value: 'href',
+              range: [3, 7] 
+            },
+            value: {
+              value: 'x"',
+              range: [9, 11] 
+            } 
+          },
         ],
       }],
     };
@@ -228,11 +341,25 @@ describe('compareWithHtmlOracle', () => {
   it('reports an element the parser nests differently from the oracle', () => {
     const source = '<div><p>a</p><span>b</span></div>';
     const ast = parseForESLint(source).ast;
-    const [div] = (ast.body[0] as unknown as { children: { children: { name: string }[] }[] }).children;
+
+    const [div] = (ast.body[0] as unknown as {
+      children: {
+        children: {
+          name: string 
+        }[] 
+      }[] 
+    }).children;
+
     const [paragraph, span] = div?.children ?? [];
 
     expect(checksOf(compareWithHtmlOracle(source, [], ast))).toEqual([]);
-    Object.assign(paragraph ?? {}, { children: [...((paragraph as { children?: unknown[] }).children ?? []), span] });
+
+    Object.assign(paragraph ?? {}, {
+      children: [...((paragraph as {
+        children?: unknown[] 
+      }).children ?? []), span] 
+    });
+
     div?.children.pop();
     expect(checksOf(compareWithHtmlOracle(source, [], ast))).toEqual(['html-oracle: parents']);
   });
@@ -240,10 +367,18 @@ describe('compareWithHtmlOracle', () => {
   it('gives each issue the range it covers and can lift the issue limit', () => {
     const source = `<textarea>${'\n<b></b>'.repeat(30)}</textarea>`;
     const ranges = twigRangesFromOracle(source, golden(plainHtml(source)));
-    const ast = parseHtmlDocument(source, { templateInfos: [], rawContentTags: [] }).program;
+
+    const ast = parseHtmlDocument(source, {
+      templateInfos: [],
+      rawContentTags: [] 
+    }).program;
 
     expect(compareWithHtmlOracle(source, ranges, ast).every((issue) => issue.range !== undefined)).toBe(true);
-    expect(compareWithHtmlOracle(source, ranges, ast, Infinity).length).toBeGreaterThan(compareWithHtmlOracle(source, ranges, ast).length);
+
+    const unlimitedIssues = compareWithHtmlOracle(source, ranges, ast, Infinity);
+    const limitedIssues = compareWithHtmlOracle(source, ranges, ast);
+
+    expect(unlimitedIssues.length).toBeGreaterThan(limitedIssues.length);
   });
 
   it('de-duplicates identical issues', () => {

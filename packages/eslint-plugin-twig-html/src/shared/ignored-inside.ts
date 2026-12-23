@@ -5,7 +5,10 @@ import type { ParsedTag } from './tag-node.js';
 
 type EslintNode = Parameters<SourceCode['getAncestors']>[0];
 
-export function createIgnoredInsideCheck(sourceCode: SourceCode, ignores: readonly string[]): (tag: ParsedTag) => boolean {
+export function createIgnoredInsideCheck(
+  sourceCode: SourceCode,
+  ignores: readonly string[],
+): (tag: ParsedTag) => boolean {
   const ignoredElementNames = elementNameSet(ignores);
 
   return (tag) => {
