@@ -2,12 +2,12 @@ import { NodeTypes } from '../constants/index.js';
 import { VOID_ELEMENT_NAMES } from '../../html/syntax.js';
 import { leaveCurrentNodeUnclosed } from './open-nodes.js';
 import { readToken } from './token-handlers.js';
-import type { AnyToken, DocumentNode, OpenDocument, ParseError, Range } from '../types/index.js';
+import type { AnyToken, OpenDocument, ParseError, Range } from '../types/index.js';
 import type { SourceLocation } from '../../source-text.js';
 import type { TreeState } from './open-nodes.js';
 
 export type MarkupTree = {
-  ast: DocumentNode;
+  ast: OpenDocument;
   errors: ParseError[];
 };
 
@@ -73,7 +73,7 @@ export function constructTree(tokens: readonly AnyToken[], extraVoidElements: re
   }
 
   return {
-    ast: state.document as DocumentNode,
+    ast: state.document,
     errors: state.errors,
   };
 }

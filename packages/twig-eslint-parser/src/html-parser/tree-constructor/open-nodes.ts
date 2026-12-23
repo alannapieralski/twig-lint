@@ -60,7 +60,7 @@ function reportUnclosedElement(state: TreeState, node: OpenNode): void {
     code: 'x-unclosed-element',
     range: [node.openStart.range[0], node.openEnd.range[1]],
     element: node,
-  } as ParseError);
+  });
 }
 
 /** Leaves the innermost open node without an end tag, so it ends where its last child does. */

@@ -4,7 +4,7 @@ import type { CharsBuffer } from '../chars-buffer.js';
 import type { TokenizerState } from '../../types/index.js';
 
 /** Reads the ">" that the state before this one stopped at. */
-export function parse(chars: CharsBuffer, state: TokenizerState) {
+export function parse(_chars: CharsBuffer, state: TokenizerState) {
   const position = calculateTokenPosition(state, {
     keepBuffer: true 
   });

@@ -733,6 +733,23 @@ describe('markup and options', () => {
     expect(childTypesOf([])).toEqual(['Tag']);
   });
 
+  it('takes the start of a raw text element named in rawContentTags from its latest start tag', () => {
+    const code = '<script a>1</script><script b>2</script>';
+
+    const { ast } = parse(code, {
+      rawContentTags: ['script'] 
+    }).result;
+
+    expect(ast.body[0]).toMatchObject({
+      children: [{
+        openStart: {
+          range: [20, 27] 
+        },
+        range: [0, 30] 
+      }] 
+    });
+  });
+
   it('reports blocks it cannot convert instead of dropping them silently', () => {
     const { services } = parse('<p>{{ foo.is not }}</p>');
 

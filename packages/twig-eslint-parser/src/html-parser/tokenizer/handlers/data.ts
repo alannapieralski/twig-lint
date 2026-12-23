@@ -62,7 +62,7 @@ export function parseTemplate(kind: TemplateKind, state: TokenizerState) {
 function isAfterLoneOpeningCornerBrace(chars: CharsBuffer): boolean {
   const [first, ...rest] = chars.getParts();
 
-  return rest.length === 1 && first !== undefined && !first.template && first.value === '<';
+  return rest.length === 1 && first?.value === '<';
 }
 
 export function handleContentEnd(state: TokenizerState) {

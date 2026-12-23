@@ -22,7 +22,7 @@ import { SourceCode } from './source-code.js';
 import { CharsBuffer } from './chars-buffer.js';
 import type { AnyToken, ParseError, ParseOptions, TokenizerState, TokenizeHandler } from '../types/index.js';
 
-const contextHandlers: Record<TokenizerContextTypes, TokenizeHandler> = {
+const CONTEXT_HANDLERS: Record<TokenizerContextTypes, TokenizeHandler> = {
   [TokenizerContextTypes.Data]: data,
   [TokenizerContextTypes.OpenTagStart]: openTagStart,
   [TokenizerContextTypes.CloseTag]: closeTag,
@@ -43,7 +43,7 @@ const contextHandlers: Record<TokenizerContextTypes, TokenizeHandler> = {
 
 function tokenizeChars(state: TokenizerState): void {
   for (let current = state.sourceCode.current(); current; current = state.sourceCode.current()) {
-    const handler = contextHandlers[state.currentContext];
+    const handler = CONTEXT_HANDLERS[state.currentContext];
 
     state.decisionBuffer.concat(current);
 
@@ -56,7 +56,7 @@ function tokenizeChars(state: TokenizerState): void {
     }
   }
 
-  contextHandlers[state.currentContext].handleContentEnd?.(state);
+  CONTEXT_HANDLERS[state.currentContext].handleContentEnd?.(state);
 }
 
 export function tokenize(

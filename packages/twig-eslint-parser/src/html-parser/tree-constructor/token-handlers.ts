@@ -2,7 +2,7 @@ import { NodeTypes, TokenTypes } from '../constants/index.js';
 import { pairingKeyOf } from '../utils/tag-name.js';
 import { copyPosition, createNodeFrom, moveNodeEnd } from './node-from-token.js';
 import { appendChild, currentNodeOf, findParent, leaveCurrentNodeUnclosed, openChild } from './open-nodes.js';
-import type { AnyToken, OpenAttribute, OpenRawTextElement, OpenTag, ParseError } from '../types/index.js';
+import type { AnyToken, OpenAttribute, OpenRawTextElement, OpenTag } from '../types/index.js';
 import type { TreeState } from './open-nodes.js';
 
 type TokenType = AnyToken['type'];
@@ -99,7 +99,7 @@ function reportInvalidEndTag(token: TokenOf<TokenTypes.CloseTag>, state: TreeSta
     name: token.name,
     openElement: currentNode.type === NodeTypes.Tag ? currentNode : undefined,
     selfClosedElement: state.selfClosedTagsByName.get(pairingKeyOf(token.name)),
-  } as ParseError);
+  });
 }
 
 function closeTag(token: TokenOf<TokenTypes.CloseTag>, state: TreeState): void {

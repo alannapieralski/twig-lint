@@ -13,14 +13,14 @@ export interface SimpleNode<T extends NodeTypes> extends BaseNode {
   value: string;
 }
 
-export interface PartNodeBase<T extends Exclude<NodeTypes, NodeTypes.Part>>
+interface PartNodeBase<T extends Exclude<NodeTypes, NodeTypes.Part>>
   extends BaseNode {
   type: NodeTypes.Part;
   partOf: T;
   value: string;
 }
 
-export interface TemplateNodeBase<
+interface TemplateNodeBase<
   T extends Exclude<NodeTypes, NodeTypes.Template | NodeTypes.Part>
 > extends BaseNode {
   type: NodeTypes.Template;
@@ -38,15 +38,6 @@ export interface CompositeNode<
 
 export interface DocumentNode extends BaseNode {
   type: NodeTypes.Document;
-  children: Array<
-    | TextNode
-    | RawContentNode
-    | TagNode
-    | ScriptTagNode
-    | StyleTagNode
-    | CommentNode
-    | DoctypeNode
-  >;
 }
 
 export type TextNode = CompositeNode<NodeTypes.Text>;
@@ -60,22 +51,13 @@ export interface TagNode extends BaseNode {
   openStart: OpenTagStartNode;
   openEnd: OpenTagEndNode;
   close?: CloseTagNode;
-  children: Array<
-    | TextNode
-    | TagNode
-    | ScriptTagNode
-    | StyleTagNode
-    | CommentNode
-    | RawContentNode
-  >;
-  attributes: Array<AttributeNode>;
 }
 
-export type OpenTagStartNode = SimpleNode<NodeTypes.OpenTagStart>;
+type OpenTagStartNode = SimpleNode<NodeTypes.OpenTagStart>;
 
-export type OpenTagEndNode = SimpleNode<NodeTypes.OpenTagEnd>;
+type OpenTagEndNode = SimpleNode<NodeTypes.OpenTagEnd>;
 
-export type CloseTagNode = SimpleNode<NodeTypes.CloseTag>;
+type CloseTagNode = SimpleNode<NodeTypes.CloseTag>;
 
 export interface AttributeNode extends BaseNode {
   type: NodeTypes.Attribute;
@@ -85,49 +67,15 @@ export interface AttributeNode extends BaseNode {
   endWrapper?: AttributeValueWrapperEndNode;
 }
 
-export type AttributeKeyNode = CompositeNode<NodeTypes.AttributeKey>;
+type AttributeKeyNode = CompositeNode<NodeTypes.AttributeKey>;
 
-export type AttributeValueNode = CompositeNode<NodeTypes.AttributeValue>;
+type AttributeValueNode = CompositeNode<NodeTypes.AttributeValue>;
 
-export type AttributeValueWrapperStartNode =
+type AttributeValueWrapperStartNode =
   SimpleNode<NodeTypes.AttributeValueWrapperStart>;
 
-export type AttributeValueWrapperEndNode =
+type AttributeValueWrapperEndNode =
   SimpleNode<NodeTypes.AttributeValueWrapperEnd>;
-
-export interface ScriptTagNode extends BaseNode {
-  type: NodeTypes.ScriptTag;
-  attributes: Array<AttributeNode>;
-  openStart: OpenScriptTagStartNode;
-  openEnd: OpenScriptTagEndNode;
-  close: CloseScriptTagNode;
-  value?: ScriptTagContentNode;
-}
-
-export type OpenScriptTagStartNode = SimpleNode<NodeTypes.OpenScriptTagStart>;
-
-export type CloseScriptTagNode = SimpleNode<NodeTypes.CloseScriptTag>;
-
-export type OpenScriptTagEndNode = SimpleNode<NodeTypes.OpenScriptTagEnd>;
-
-export type ScriptTagContentNode = CompositeNode<NodeTypes.ScriptTagContent>;
-
-export interface StyleTagNode extends BaseNode {
-  type: NodeTypes.StyleTag;
-  attributes: Array<AttributeNode>;
-  openStart: OpenStyleTagStartNode;
-  openEnd: OpenStyleTagEndNode;
-  close: CloseStyleTagNode;
-  value?: StyleTagContentNode;
-}
-
-export type OpenStyleTagStartNode = SimpleNode<NodeTypes.OpenStyleTagStart>;
-
-export type OpenStyleTagEndNode = SimpleNode<NodeTypes.OpenStyleTagEnd>;
-
-export type StyleTagContentNode = CompositeNode<NodeTypes.StyleTagContent>;
-
-export type CloseStyleTagNode = SimpleNode<NodeTypes.CloseStyleTag>;
 
 export interface CommentNode extends BaseNode {
   type: NodeTypes.Comment;
@@ -136,11 +84,11 @@ export interface CommentNode extends BaseNode {
   value: CommentContentNode;
 }
 
-export type CommentOpenNode = SimpleNode<NodeTypes.CommentOpen>;
+type CommentOpenNode = SimpleNode<NodeTypes.CommentOpen>;
 
-export type CommentCloseNode = SimpleNode<NodeTypes.CommentClose>;
+type CommentCloseNode = SimpleNode<NodeTypes.CommentClose>;
 
-export type CommentContentNode = CompositeNode<NodeTypes.CommentContent>;
+type CommentContentNode = CompositeNode<NodeTypes.CommentContent>;
 
 export interface DoctypeNode extends BaseNode {
   type: NodeTypes.Doctype;
@@ -149,22 +97,22 @@ export interface DoctypeNode extends BaseNode {
   attributes: DoctypeAttributeNode[];
 }
 
-export type DoctypeOpenNode = SimpleNode<NodeTypes.DoctypeOpen>;
+type DoctypeOpenNode = SimpleNode<NodeTypes.DoctypeOpen>;
 
-export type DoctypeCloseNode = SimpleNode<NodeTypes.DoctypeClose>;
+type DoctypeCloseNode = SimpleNode<NodeTypes.DoctypeClose>;
 
-export interface DoctypeAttributeNode extends BaseNode {
+interface DoctypeAttributeNode extends BaseNode {
   type: NodeTypes.DoctypeAttribute;
   startWrapper?: DoctypeAttributeWrapperStartNode;
   value?: DoctypeAttributeValueNode;
   endWrapper?: DoctypeAttributeWrapperEndNode;
 }
 
-export type DoctypeAttributeValueNode =
+type DoctypeAttributeValueNode =
   SimpleNode<NodeTypes.DoctypeAttributeValue>;
 
-export type DoctypeAttributeWrapperStartNode =
+type DoctypeAttributeWrapperStartNode =
   SimpleNode<NodeTypes.DoctypeAttributeWrapperStart>;
 
-export type DoctypeAttributeWrapperEndNode =
+type DoctypeAttributeWrapperEndNode =
   SimpleNode<NodeTypes.DoctypeAttributeWrapperEnd>;

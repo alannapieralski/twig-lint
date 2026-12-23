@@ -6,7 +6,7 @@ type PartialBy<Node, Key extends keyof Node> = Omit<Node, Key> & Partial<Pick<No
 /** `<a ="b">` makes an attribute without a key. */
 export type OpenAttribute = PartialBy<AttributeNode, 'key'>;
 
-export type OpenTag = PartialBy<Omit<TagNode, 'attributes' | 'children'>, 'openEnd' | 'selfClosing'> & {
+export type OpenTag = PartialBy<TagNode, 'openEnd' | 'selfClosing'> & {
   attributes: OpenAttribute[];
   children: OpenChild[];
 };
@@ -29,6 +29,6 @@ export type OpenNode = OpenTag | OpenRawTextElement | OpenComment | OpenDoctype;
 
 export type OpenChild = OpenNode | TextNode | RawContentNode;
 
-export type OpenDocument = Omit<DocumentNode, 'children'> & {
+export type OpenDocument = DocumentNode & {
   children: OpenChild[];
 };
