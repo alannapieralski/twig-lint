@@ -149,8 +149,9 @@ position in the markup says:
 - A close tag's name ends at whitespace, `/` or `>`, as in a browser: `</div class="x">` closes a
   `div`, and `</ div>` closes nothing. Names pair ignoring whitespace inside Twig, so
   `</{{element}}>` closes `<{{ element }}>`; Twig names keep their case. A close tag that matches an element further up closes the elements in between,
-  as a browser does, so one element that is never closed stays open on its own instead of
-  taking in the rest of the document.
+  so one element that is never closed stays open on its own instead of taking in the rest of the
+  document. Unlike a browser, the parser does this for a tag such as `</span>` even when a block
+  element such as `div` is open in between.
 - Drupal: `<head-placeholder>`, `<css-placeholder>`, `<js-placeholder>` and
   `<js-bottom-placeholder>` are always void elements, whatever the project, because Drupal swaps the exact opening tag and the
   templates leave them unclosed. The list is `DRUPAL_VOID_ELEMENTS` in `src/drupal.ts`, next to the
@@ -316,7 +317,7 @@ since April 2024, brought up to Twig 3.30.
 
 `src/html-parser` started as a copy of [es-html-parser](https://github.com/yeonjuan/es-html-parser)
 0.3.2, the HTML parser behind html-eslint. It is this package's own code now and is edited in place.
-It treats Twig blocks by kind and position, closes back to an open element as browsers do, and
+It treats Twig blocks by kind and position, closes back to an open element further up, and
 reports the markup problems it reads past. Its tree keeps the node types and property names
 html-eslint rules and better-tailwindcss read. es-html-parser is licensed under the MIT License, kept
 in [`third_party/es-html-parser/LICENSE.md`](third_party/es-html-parser/LICENSE.md) and named in
