@@ -1,5 +1,5 @@
 import { TokenizerContextTypes } from '../constants/index.js';
-import { readTemplateAsContent, templateKindOf } from '../utils/index.js';
+import { readAsContent } from '../utils/index.js';
 import {
   attributeKey,
   attributeValueBare,
@@ -9,19 +9,18 @@ import {
   data,
   doctypeAttributeBare,
   doctypeAttributes,
-  DoctypeClose,
-  DoctypeOpen,
+  doctypeClose,
+  doctypeOpen,
   openTagEnd,
   openTagStart,
   doctypeAttributeWrapped,
   attributeValue,
   attributeValueWrapped,
   rawText,
-  noop,
 } from './handlers/index.js';
 import { SourceCode } from './source-code.js';
 import { CharsBuffer } from './chars-buffer.js';
-import type { AnyToken, TemplateInfo, TokenAdapter, TokenizerState, TokenizeHandler } from '../types/index.js';
+import type { AnyToken, ParseError, ParseOptions, TokenizerState, TokenizeHandler } from '../types/index.js';
 
 const contextHandlers: Record<TokenizerContextTypes, TokenizeHandler> = {
   [TokenizerContextTypes.Data]: data,
@@ -34,83 +33,55 @@ const contextHandlers: Record<TokenizerContextTypes, TokenizeHandler> = {
   [TokenizerContextTypes.AttributeValueBare]: attributeValueBare,
   [TokenizerContextTypes.AttributeValueWrapped]: attributeValueWrapped,
   [TokenizerContextTypes.RawText]: rawText,
-  [TokenizerContextTypes.DoctypeOpen]: DoctypeOpen,
-  [TokenizerContextTypes.DoctypeClose]: DoctypeClose,
+  [TokenizerContextTypes.DoctypeOpen]: doctypeOpen,
+  [TokenizerContextTypes.DoctypeClose]: doctypeClose,
   [TokenizerContextTypes.DoctypeAttributes]: doctypeAttributes,
   [TokenizerContextTypes.DoctypeAttributeWrapped]: doctypeAttributeWrapped,
   [TokenizerContextTypes.DoctypeAttributeBare]: doctypeAttributeBare,
   [TokenizerContextTypes.CommentContent]: commentContent,
-  [TokenizerContextTypes.CommentOpen]: noop,
-  [TokenizerContextTypes.CommentClose]: noop,
 };
 
-function tokenizeChars(state: TokenizerState) {
-  while (!state.sourceCode.isEof()) {
+function tokenizeChars(state: TokenizerState): void {
+  for (let current = state.sourceCode.current(); current; current = state.sourceCode.current()) {
     const handler = contextHandlers[state.currentContext];
-    const current = state.sourceCode.current();
 
     state.decisionBuffer.concat(current);
 
-    if (current.isTemplate) {
-      (handler.parseTemplate ?? readTemplateAsContent)(templateKindOf(current), state);
-    } else {
+    if (!current.template) {
       handler.parse(state.decisionBuffer, state);
+    } else if (handler.parseTemplate) {
+      handler.parseTemplate(current.template.kind, state);
+    } else {
+      readAsContent(state);
     }
   }
 
-  const handler = contextHandlers[state.currentContext];
-
-  state.sourceCode.prev();
-
-  if (handler.handleContentEnd !== undefined) {
-    handler.handleContentEnd(state);
-  }
+  contextHandlers[state.currentContext].handleContentEnd?.(state);
 }
 
-export type TokenizeOptions = {
-  templateInfos?: TemplateInfo[];
-  rawContentTags?: string[];
-};
-
 export function tokenize(
-  source = '',
-  tokenAdapter: TokenAdapter,
-  options: TokenizeOptions = {
-    templateInfos: undefined,
-    rawContentTags: undefined,
-  }
+  source: string,
+  { templateInfos, rawContentTags }: Pick<ParseOptions, 'templateInfos' | 'rawContentTags'>
 ): {
-  state: TokenizerState;
-  tokens: AnyToken[] 
+  tokens: AnyToken[];
+  errors: ParseError[] 
 } {
-  const tokens: AnyToken[] = [];
-
   const state: TokenizerState = {
     currentContext: TokenizerContextTypes.Data,
     contextParams: {},
-    mode: options.templateInfos ? 'template' : 'default',
-    templateInfos: options.templateInfos || [],
     decisionBuffer: new CharsBuffer(),
     accumulatedContent: new CharsBuffer(),
-    tokenAdapter,
-    rawContentTags: options.rawContentTags,
-    sourceCode: new SourceCode(source, options.templateInfos || []),
+    rawContentTags,
+    sourceCode: new SourceCode(source, templateInfos),
+    tagStart: 0,
     errors: [],
-    tokens: {
-      push(token: AnyToken) {
-        tokens.push({
-          ...token,
-          range: tokenAdapter.finalizeRange(token),
-          loc: tokenAdapter.finalizeLocation(token),
-        });
-      },
-    },
+    tokens: [],
   };
 
   tokenizeChars(state);
 
   return {
-    state,
-    tokens 
+    tokens: state.tokens,
+    errors: state.errors 
   };
 }

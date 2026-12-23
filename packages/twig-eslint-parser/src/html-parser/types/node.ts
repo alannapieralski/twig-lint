@@ -1,11 +1,40 @@
 import type { NodeTypes } from '../constants/index.js';
-import type {
-  SimpleNode,
-  CompositeNode,
-  PartNodeBase,
-  TemplateNodeBase,
-} from './simple-node.js';
-import type { BaseNode } from './base-node.js';
+import type { Range } from './range.js';
+import type { SourceLocation } from '../../source-text.js';
+
+export interface BaseNode {
+  type: NodeTypes;
+  range: Range;
+  loc: SourceLocation;
+}
+
+export interface SimpleNode<T extends NodeTypes> extends BaseNode {
+  type: T;
+  value: string;
+}
+
+export interface PartNodeBase<T extends Exclude<NodeTypes, NodeTypes.Part>>
+  extends BaseNode {
+  type: NodeTypes.Part;
+  partOf: T;
+  value: string;
+}
+
+export interface TemplateNodeBase<
+  T extends Exclude<NodeTypes, NodeTypes.Template | NodeTypes.Part>
+> extends BaseNode {
+  type: NodeTypes.Template;
+  partOf: T;
+  open: SimpleNode<NodeTypes.OpenTemplate>;
+  close: SimpleNode<NodeTypes.CloseTemplate>;
+}
+
+export interface CompositeNode<
+  T extends Exclude<NodeTypes, NodeTypes.Template | NodeTypes.Part>
+> extends BaseNode {
+  parts: (PartNodeBase<T> | TemplateNodeBase<T>)[];
+  value: string;
+}
 
 export interface DocumentNode extends BaseNode {
   type: NodeTypes.Document;
@@ -139,51 +168,3 @@ export type DoctypeAttributeWrapperStartNode =
 
 export type DoctypeAttributeWrapperEndNode =
   SimpleNode<NodeTypes.DoctypeAttributeWrapperEnd>;
-
-export type OpenTemplateNode = SimpleNode<NodeTypes.OpenTemplate>;
-
-export type CloseTemplateNode = SimpleNode<NodeTypes.CloseTemplate>;
-
-export type TemplateNode = TemplateNodeBase<
-  Exclude<NodeTypes, NodeTypes.Template | NodeTypes.Part>
->;
-
-export type PartNode = PartNodeBase<Exclude<NodeTypes, NodeTypes.Part>>;
-
-export type AnyNode =
-  | DocumentNode
-  | TextNode
-  | TagNode
-  | OpenTagStartNode
-  | OpenTagEndNode
-  | CloseTagNode
-  | AttributeNode
-  | AttributeKeyNode
-  | AttributeValueNode
-  | AttributeValueWrapperStartNode
-  | AttributeValueWrapperEndNode
-  | ScriptTagNode
-  | OpenScriptTagStartNode
-  | CloseScriptTagNode
-  | OpenScriptTagEndNode
-  | ScriptTagContentNode
-  | StyleTagNode
-  | OpenStyleTagStartNode
-  | OpenStyleTagEndNode
-  | StyleTagContentNode
-  | CloseStyleTagNode
-  | CommentNode
-  | CommentOpenNode
-  | CommentCloseNode
-  | CommentContentNode
-  | DoctypeNode
-  | DoctypeOpenNode
-  | DoctypeCloseNode
-  | DoctypeAttributeNode
-  | DoctypeAttributeValueNode
-  | DoctypeAttributeWrapperStartNode
-  | DoctypeAttributeWrapperEndNode
-  | PartNode
-  | TemplateNode
-  | OpenTemplateNode
-  | CloseTemplateNode;

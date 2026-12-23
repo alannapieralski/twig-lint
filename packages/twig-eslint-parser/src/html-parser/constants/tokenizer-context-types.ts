@@ -14,7 +14,5 @@ export enum TokenizerContextTypes {
   DoctypeAttributes = 'DoctypeAttributes',
   DoctypeAttributeWrapped = 'DoctypeAttributeWrapped',
   DoctypeAttributeBare = 'DoctypeAttributeBare',
-  CommentOpen = 'CommentOpen',
   CommentContent = 'CommentContent',
-  CommentClose = 'CommentClose',
 }

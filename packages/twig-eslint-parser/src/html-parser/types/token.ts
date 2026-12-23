@@ -1,5 +1,5 @@
 import type { TokenTypes } from '../constants/index.js';
-import type { SourceLocation } from './source-location.js';
+import type { SourceLocation } from '../../source-text.js';
 import type { Range } from './range.js';
 
 export interface BaseToken {
@@ -20,8 +20,8 @@ export interface PartToken<T extends TokenTypes>
 export interface TemplateToken<T extends TokenTypes>
   extends Token<TokenTypes.Template> {
   partOf: T;
-  open?: Token<TokenTypes.OpenTemplate>;
-  close?: Token<TokenTypes.CloseTemplate>;
+  open: Token<TokenTypes.OpenTemplate>;
+  close: Token<TokenTypes.CloseTemplate>;
 }
 
 export interface NamedToken<T extends TokenTypes> extends Token<T> {

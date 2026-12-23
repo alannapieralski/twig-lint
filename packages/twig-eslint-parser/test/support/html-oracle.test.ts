@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { parseHtmlDocument } from '../../src/html/program.js';
 import { parseForESLint } from '../../src/index.js';
 import { compareWithHtmlOracle, twigRangesFromOracle } from './html-oracle.js';
+import type { TemplateInfo } from '../../src/html-parser/types/index.js';
 import type { Golden } from '../lexer/parity.js';
 import type { TwigRange } from './html-oracle.js';
 
@@ -44,11 +45,17 @@ function oracleIssues(source: string, tokens: readonly CompactToken[]) {
 
 function issuesForTreeWithoutTwigKinds(source: string, tokens: readonly CompactToken[]) {
   const ranges = twigRangesFromOracle(source, golden(tokens));
-  const templateInfos = ranges.map(({ start, end }): [number, number] => [start, end]);
+
+  const templateInfos = ranges.map(({ start, end }): TemplateInfo => ({
+    open: [start, start + 2],
+    close: [end - 2, end],
+    kind: 'print' 
+  }));
 
   const ast = parseHtmlDocument(source, {
     templateInfos,
-    rawContentTags: [] 
+    rawContentTags: [],
+    voidElements: [] 
   }).program;
 
   return compareWithHtmlOracle(source, ranges, ast).map(({ check, detail }) => ({
@@ -370,7 +377,8 @@ describe('compareWithHtmlOracle', () => {
 
     const ast = parseHtmlDocument(source, {
       templateInfos: [],
-      rawContentTags: [] 
+      rawContentTags: [],
+      voidElements: [] 
     }).program;
 
     expect(compareWithHtmlOracle(source, ranges, ast).every((issue) => issue.range !== undefined)).toBe(true);

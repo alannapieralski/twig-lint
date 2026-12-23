@@ -26,8 +26,8 @@ export type ParseError =
     code: 'x-invalid-end-tag';
     range: Range;
     name: string;
-    openElement?: TagNode;
-    selfClosedElement?: TagNode 
+    openElement?: TagNode | undefined;
+    selfClosedElement?: TagNode | undefined 
   }
   | {
     code: 'x-unclosed-element';

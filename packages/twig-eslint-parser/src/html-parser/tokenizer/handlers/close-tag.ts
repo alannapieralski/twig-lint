@@ -1,7 +1,13 @@
 import { TokenizerContextTypes, TokenTypes } from '../../constants/index.js';
-import { calculateTokenPosition, isTemplateName, readTagName, reportEndOfInputInTag } from '../../utils/index.js';
+import {
+  calculateTokenPosition,
+  isTemplateName,
+  readAsContent,
+  readTagName,
+  reportEndOfInputInTag,
+} from '../../utils/index.js';
 import type { CharsBuffer } from '../chars-buffer.js';
-import type { AnyToken, TokenizerState } from '../../types/index.js';
+import type { TokenizerState } from '../../types/index.js';
 
 export function parse(chars: CharsBuffer, state: TokenizerState) {
   const value = chars.value();
@@ -10,9 +16,7 @@ export function parse(chars: CharsBuffer, state: TokenizerState) {
     return parseClosingCornerBrace(state);
   }
 
-  state.accumulatedContent.concatBuffer(state.decisionBuffer);
-  state.decisionBuffer.clear();
-  state.sourceCode.next();
+  readAsContent(state);
 }
 
 function parseClosingCornerBrace(state: TokenizerState) {
@@ -31,7 +35,7 @@ function parseClosingCornerBrace(state: TokenizerState) {
     value: state.accumulatedContent.value() + state.decisionBuffer.value(),
     range: position.range,
     loc: position.loc,
-  } as AnyToken);
+  });
 
   state.contextParams[TokenizerContextTypes.CloseTag] = undefined;
 

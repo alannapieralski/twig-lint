@@ -1,12 +1,24 @@
 import { TokenizerContextTypes, TokenTypes } from '../../constants/index.js';
-import { calculateTokenPosition, createParts, moveIntoContentExceptLast, pushContentAtEndOfInput } from '../../utils/index.js';
+import {
+  moveIntoContentExceptLast,
+  pushContentAtEndOfInput,
+  pushContentToken,
+  readAsContent,
+  startOfDecisionBuffer,
+} from '../../utils/index.js';
 import type { CharsBuffer } from '../chars-buffer.js';
-import type { AnyToken, Range, TokenizerState } from '../../types/index.js';
+import type { Range, TokenizerState } from '../../types/index.js';
 
 const END_TAG_NAME_END = /[\t\n\f\r />]/;
 
 function endTagOf(state: TokenizerState): string {
   return `</${state.contextParams[TokenizerContextTypes.RawText]?.tagName ?? ''}`;
+}
+
+function isCompleteEndTagName(value: string, endTag: string): boolean {
+  const isOneCharacterLonger = value.length === endTag.length + 1;
+
+  return isOneCharacterLonger && value.slice(0, -1).toLowerCase() === endTag && END_TAG_NAME_END.test(value.slice(-1));
 }
 
 export function parse(chars: CharsBuffer, state: TokenizerState) {
@@ -19,9 +31,7 @@ export function parse(chars: CharsBuffer, state: TokenizerState) {
     return;
   }
 
-  const isEndTag = value.length === endTag.length + 1 && value.slice(0, -1).toLowerCase() === endTag && END_TAG_NAME_END.test(value.slice(-1));
-
-  if (isEndTag) {
+  if (isCompleteEndTagName(value, endTag)) {
     return parseEndTag(state);
   }
 
@@ -29,9 +39,7 @@ export function parse(chars: CharsBuffer, state: TokenizerState) {
     return keepLastOpeningCornerBrace(state);
   }
 
-  state.accumulatedContent.concatBuffer(state.decisionBuffer);
-  state.decisionBuffer.clear();
-  state.sourceCode.next();
+  readAsContent(state);
 }
 
 function keepLastOpeningCornerBrace(state: TokenizerState) {
@@ -39,34 +47,17 @@ function keepLastOpeningCornerBrace(state: TokenizerState) {
   state.sourceCode.next();
 }
 
-function pushContent(state: TokenizerState) {
-  const params = state.contextParams[TokenizerContextTypes.RawText];
-
-  if (!params || state.accumulatedContent.length() === 0) {
-    return;
-  }
-
-  const position = calculateTokenPosition(state, {
-    keepBuffer: false 
-  });
-
-  state.tokens.push({
-    type: params.contentType,
-    value: state.accumulatedContent.value(),
-    range: position.range,
-    loc: position.loc,
-    parts: createParts(state, params.contentType),
-  } as AnyToken);
-}
-
 function parseEndTag(state: TokenizerState) {
   const params = state.contextParams[TokenizerContextTypes.RawText];
 
-  pushContent(state);
+  if (params && state.accumulatedContent.length() !== 0) {
+    pushContentToken(state, params.contentType);
+  }
+
   state.contextParams[TokenizerContextTypes.RawText] = undefined;
 
   if (state.decisionBuffer.value().endsWith('>')) {
-    const range: Range = [state.sourceCode.index() - (state.decisionBuffer.length() - 1), state.sourceCode.index() + 1];
+    const range: Range = [startOfDecisionBuffer(state), state.sourceCode.index() + 1];
 
     state.tokens.push({
       type: params?.closeType ?? TokenTypes.CloseTag,
@@ -74,7 +65,7 @@ function parseEndTag(state: TokenizerState) {
       value: state.decisionBuffer.value(),
       range,
       loc: state.sourceCode.getLocationOf(range),
-    } as AnyToken);
+    });
 
     state.accumulatedContent.clear();
     state.decisionBuffer.clear();

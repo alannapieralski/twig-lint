@@ -330,7 +330,7 @@ Run these from the repository root; see the [root README](https://github.com/ala
 | Command | What it does |
 |---|---|
 | `npm test -w twig-eslint-parser` | Unit, parity and ESLint tests. |
-| `npm run typecheck -w twig-eslint-parser` | Type-checks the lexer and the HTML parser (with their upstreams' settings) and everything else (strict). |
+| `npm run typecheck -w twig-eslint-parser` | Type-checks the lexer with its upstream's settings and everything else (strict). |
 | `npm run build -w twig-eslint-parser` | Compiles to `dist`. |
 | `npm run test:upstream -w twig-eslint-parser` | Runs twig-lexer's own test suite against the patched code. |
 | `npm run vendor:check -w twig-eslint-parser` / `vendor:write` | Checks or regenerates `src/lexer` from pristine plus patches. |

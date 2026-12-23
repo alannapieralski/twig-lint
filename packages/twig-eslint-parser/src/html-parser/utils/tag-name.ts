@@ -15,7 +15,7 @@ export function readTagName(buffer: CharsBuffer, opening: '<' | '</'): string {
   let name = '';
 
   for (const [index, chars] of buffer.getParts().entries()) {
-    if (chars.isTemplate) {
+    if (chars.template) {
       if (name !== '') {
         return name;
       }
@@ -38,7 +38,7 @@ export function readTagName(buffer: CharsBuffer, opening: '<' | '</'): string {
 }
 
 export function isTemplateName(buffer: CharsBuffer, name: string): boolean {
-  return buffer.getParts().some((chars) => chars.isTemplate && chars.value === name);
+  return buffer.getParts().some((chars) => chars.template && chars.value === name);
 }
 
 export function pairingKeyOf(name: string): string {

@@ -1,5 +1,11 @@
 import { TokenizerContextTypes, TokenTypes } from '../../constants/index.js';
-import { calculateTokenPosition, createParts, moveIntoContentExceptLast, pushContentAtEndOfInput, reportError } from '../../utils/index.js';
+import {
+  moveIntoContentExceptLast,
+  pushContentAtEndOfInput,
+  pushContentToken,
+  readAsContent,
+  reportError,
+} from '../../utils/index.js';
 import type { CharsBuffer } from '../chars-buffer.js';
 import type { Range, TokenizerState } from '../../types/index.js';
 
@@ -29,31 +35,18 @@ export function parse(chars: CharsBuffer, state: TokenizerState) {
     return;
   }
 
-  state.accumulatedContent.concatBuffer(state.decisionBuffer);
-  state.decisionBuffer.clear();
-  state.sourceCode.next();
+  readAsContent(state);
 }
 
 function parseCommentClose(state: TokenizerState, closeLength: number) {
-  const position = calculateTokenPosition(state, {
-    keepBuffer: false 
-  });
-
-  const endRange: Range = [position.range[1], position.range[1] + closeLength];
-
-  state.tokens.push({
-    type: TokenTypes.CommentContent,
-    value: state.accumulatedContent.value(),
-    range: position.range,
-    loc: position.loc,
-    parts: createParts(state, TokenTypes.CommentContent),
-  });
+  const [, contentEnd] = pushContentToken(state, TokenTypes.CommentContent);
+  const closeRange: Range = [contentEnd, contentEnd + closeLength];
 
   state.tokens.push({
     type: TokenTypes.CommentClose,
     value: state.decisionBuffer.value(),
-    range: endRange,
-    loc: state.sourceCode.getLocationOf(endRange),
+    range: closeRange,
+    loc: state.sourceCode.getLocationOf(closeRange),
   });
 
   state.accumulatedContent.clear();

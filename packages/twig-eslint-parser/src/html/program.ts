@@ -2,7 +2,7 @@ import { parse as parseCss, toPlainObject } from 'css-tree';
 import { parse as parseMarkupTree, TokenTypes } from '../html-parser/index.js';
 import { cssVisitorKeys, htmlVisitorKeys } from './visitor-keys.js';
 import type { CssNodePlain } from 'css-tree';
-import type { ParseError, TemplateInfo } from '../html-parser/types/index.js';
+import type { ParseError, ParseOptions } from '../html-parser/types/index.js';
 
 type Position = {
   line: number;
@@ -49,12 +49,6 @@ export type HtmlProgram = {
 export type HtmlDocument = {
   readonly program: HtmlProgram;
   readonly errors: readonly ParseError[] 
-};
-
-export type HtmlParseOptions = {
-  readonly templateInfos: readonly TemplateInfo[];
-  readonly rawContentTags?: readonly string[];
-  readonly voidElements?: readonly string[] 
 };
 
 const COMMENT_TOKEN_TYPES: ReadonlySet<string> = new Set([
@@ -110,17 +104,8 @@ function parseStylesheet(content: Node): CssNodePlain {
   return stylesheet;
 }
 
-export function parseHtmlDocument(text: string, options: HtmlParseOptions): HtmlDocument {
-  const { ast, tokens, errors } = parseMarkupTree(text, {
-    templateInfos: [...options.templateInfos],
-    ...(options.rawContentTags && {
-      rawContentTags: [...options.rawContentTags] 
-    }),
-    ...(options.voidElements && {
-      voidElements: [...options.voidElements] 
-    }),
-  });
-
+export function parseHtmlDocument(text: string, options: ParseOptions): HtmlDocument {
+  const { ast, tokens, errors } = parseMarkupTree(text, options);
   const document = ast as unknown as Node;
   const comments: Comment[] = [];
 

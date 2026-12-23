@@ -1,73 +1,53 @@
 import type { Chars } from './chars.js';
 
 export class CharsBuffer {
-  public charsBuffer: Chars[] = [];
+  private charsBuffer: Chars[] = [];
 
-  public concat(chars: Chars) {
-    const last = this.last();
+  public concat(chars: Chars): void {
+    const last = this.charsBuffer.at(-1);
 
-    if (!last || last.isTemplate || chars.isTemplate) {
+    if (!last || last.template || chars.template) {
       this.charsBuffer.push(chars);
     } else {
       last.concat(chars);
     }
   }
 
-  public concatBuffer(buffer: CharsBuffer) {
-    const last = this.last();
-    const first = buffer.first();
-
-    if (last?.isTemplate === false && first?.isTemplate === false) {
-      last.concat(first);
-      this.charsBuffer.push(...buffer.charsBuffer.slice(1));
-
-      return;
+  public concatBuffer(buffer: CharsBuffer): void {
+    for (const chars of buffer.charsBuffer) {
+      this.concat(chars);
     }
-
-    this.charsBuffer.push(...buffer.charsBuffer);
   }
 
-  public hasTemplate() {
-    return this.charsBuffer.some((char) => char.isTemplate);
+  public hasTemplate(): boolean {
+    return this.charsBuffer.some((chars) => chars.template);
   }
 
-  public getParts() {
-    return [...this.charsBuffer];
+  public getParts(): readonly Chars[] {
+    return this.charsBuffer;
   }
 
   public length(): number {
-    return this.charsBuffer
-      .map((chars) => chars.length())
-      .reduce((a, b) => a + b, 0);
+    return this.charsBuffer.reduce((length, chars) => length + chars.value.length, 0);
   }
 
-  public clear() {
+  public clear(): void {
     this.charsBuffer = [];
   }
 
-  public value() {
-    const v = this.charsBuffer.map((chars) => chars.value).join('');
-
-    return v;
-  }
-
-  public last(): Chars | undefined {
-    return this.charsBuffer[this.charsBuffer.length - 1];
+  public value(): string {
+    return this.charsBuffer.map((chars) => chars.value).join('');
   }
 
   public first(): Chars | undefined {
     return this.charsBuffer[0];
   }
 
-  public removeLast(): void {
-    this.charsBuffer.splice(this.charsBuffer.length - 1, 1);
-  }
-
   public removeFirst(): void {
-    this.charsBuffer.splice(0, 1);
+    this.charsBuffer.shift();
   }
 
-  public replace(other: CharsBuffer) {
+  public replace(other: CharsBuffer): void {
     this.charsBuffer = [...other.charsBuffer];
   }
 }

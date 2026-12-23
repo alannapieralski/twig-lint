@@ -1,8 +1,9 @@
 import { TokenizerContextTypes, TokenTypes } from '../../constants/index.js';
-import { calculateTokenPosition, reportEndOfInputInTag } from '../../utils/index.js';
+import { calculateTokenPosition } from '../../utils/index.js';
 import type { CharsBuffer } from '../chars-buffer.js';
-import type { TemplateKind, TokenizerState } from '../../types/index.js';
+import type { TokenizerState } from '../../types/index.js';
 
+/** Reads the ">" that the state before this one stopped at. */
 export function parse(chars: CharsBuffer, state: TokenizerState) {
   const position = calculateTokenPosition(state, {
     keepBuffer: true 
@@ -19,12 +20,4 @@ export function parse(chars: CharsBuffer, state: TokenizerState) {
   state.decisionBuffer.clear();
   state.currentContext = TokenizerContextTypes.Data;
   state.sourceCode.next();
-}
-
-export function parseTemplate(_kind: TemplateKind, state: TokenizerState) {
-  parse(state.decisionBuffer, state);
-}
-
-export function handleContentEnd(state: TokenizerState) {
-  reportEndOfInputInTag(state);
 }

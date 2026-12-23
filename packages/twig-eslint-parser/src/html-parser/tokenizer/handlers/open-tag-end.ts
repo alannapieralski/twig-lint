@@ -1,9 +1,11 @@
 import { TokenizerContextTypes, TokenTypes } from '../../constants/index.js';
-import { calculateTokenPosition, reportEndOfInputInTag } from '../../utils/index.js';
+import { calculateTokenPosition } from '../../utils/index.js';
 import type { CharsBuffer } from '../chars-buffer.js';
 import type { TokenizerState } from '../../types/index.js';
 
-const OPEN_TAG_END_TYPES: ReadonlyMap<string, TokenTypes> = new Map([
+type OpenRawTextTagEnd = TokenTypes.OpenScriptTagEnd | TokenTypes.OpenStyleTagEnd;
+
+const OPEN_TAG_END_TYPES: ReadonlyMap<string, OpenRawTextTagEnd> = new Map([
   ['script', TokenTypes.OpenScriptTagEnd],
   ['style', TokenTypes.OpenStyleTagEnd],
 ]);
@@ -26,17 +28,8 @@ const CUSTOM_RAW_TEXT_TOKEN_TYPES: RawTextTokenTypes = {
   closeType: TokenTypes.CloseTag 
 };
 
-export function parse(chars: CharsBuffer, state: TokenizerState) {
-  if (chars.value() === '>') {
-    return parseClosingCornerBrace(state);
-  }
-
-  state.accumulatedContent.concatBuffer(state.decisionBuffer);
-  state.decisionBuffer.clear();
-  state.sourceCode.next();
-}
-
-function parseClosingCornerBrace(state: TokenizerState) {
+/** Reads the ">" that the state before this one stopped at. */
+export function parse(_chars: CharsBuffer, state: TokenizerState) {
   const position = calculateTokenPosition(state, {
     keepBuffer: true 
   });
@@ -44,7 +37,7 @@ function parseClosingCornerBrace(state: TokenizerState) {
   const tagName = state.contextParams[TokenizerContextTypes.OpenTagEnd]?.tagName ?? '';
 
   state.tokens.push({
-    type: (OPEN_TAG_END_TYPES.get(tagName) ?? TokenTypes.OpenTagEnd) as TokenTypes.OpenTagEnd,
+    type: OPEN_TAG_END_TYPES.get(tagName) ?? TokenTypes.OpenTagEnd,
     value: state.accumulatedContent.value() + state.decisionBuffer.value(),
     range: position.range,
     loc: position.loc,
@@ -53,7 +46,9 @@ function parseClosingCornerBrace(state: TokenizerState) {
   state.accumulatedContent.clear();
   state.decisionBuffer.clear();
 
-  const rawTextTokenTypes = state.rawContentTags?.includes(tagName) ? CUSTOM_RAW_TEXT_TOKEN_TYPES : RAW_TEXT_TOKEN_TYPES.get(tagName);
+  const rawTextTokenTypes = state.rawContentTags.includes(tagName)
+    ? CUSTOM_RAW_TEXT_TOKEN_TYPES
+    : RAW_TEXT_TOKEN_TYPES.get(tagName);
 
   if (rawTextTokenTypes) {
     state.contextParams[TokenizerContextTypes.RawText] = {
@@ -69,8 +64,4 @@ function parseClosingCornerBrace(state: TokenizerState) {
   state.sourceCode.next();
 
   state.contextParams[TokenizerContextTypes.OpenTagEnd] = undefined;
-}
-
-export function handleContentEnd(state: TokenizerState) {
-  reportEndOfInputInTag(state);
 }
