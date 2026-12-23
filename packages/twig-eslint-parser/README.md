@@ -71,7 +71,8 @@ export default [
 this one after any config that turns core rules on for every file, such as
 `js.configs.recommended`.
 
-ESLint's directive comments work inside Twig comments, which never reach the rendered page:
+ESLint's `eslint-disable` and `eslint-enable` comments work inside Twig comments, which never reach the rendered page.
+Every other Twig comment is left out of the comments ESLint reads, so its wording is never taken as configuration:
 
 ```twig
 {# eslint-disable twig-html/indent #}

@@ -6,15 +6,18 @@ import type { TwigBlock } from './blocks.js';
 export type TwigComment = { readonly type: 'Block'; readonly range: Range; readonly loc: SourceLocation; readonly value: string };
 
 const DELIMITERS_AND_TRIM_MARKS = /^\{#[-~]?|[-~]?#\}$/g;
+const DISABLE_DIRECTIVE = /^\s*eslint-(?:disable(?:-next-line|-line)?|enable)(?![\w-])/;
 
 type SourceToken = { readonly range: Range; readonly loc: SourceLocation; readonly value: string };
 
-export function findTwigComments(text: string, blocks: readonly TwigBlock[], locate: (offset: number) => SourcePosition): TwigComment[] {
-  return blocks.filter((block) => block.kind === 'comment').map((block) => {
+export function findTwigDirectiveComments(text: string, blocks: readonly TwigBlock[], locate: (offset: number) => SourcePosition): TwigComment[] {
+  const comments = blocks.filter((block) => block.kind === 'comment').map((block): TwigComment => {
     const range = blockRangeOf(block);
     const value = text.slice(...range).replace(DELIMITERS_AND_TRIM_MARKS, '');
     return { type: 'Block', range, loc: { start: locate(range[0]), end: locate(range[1]) }, value };
   });
+
+  return comments.filter((comment) => DISABLE_DIRECTIVE.test(comment.value));
 }
 
 function sliceToken(token: SourceToken, range: Range, locate: (offset: number) => SourcePosition): SourceToken {
