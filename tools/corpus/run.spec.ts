@@ -104,7 +104,11 @@ describe.skipIf(options.list)('corpus', () => {
     const report = buildCheckReport(result, baseline, isExpectedFailure);
     const canaries = evaluateCanaries(canaryExpectations, check.id, outcome);
 
-    canaryNotes.push(...canaries.missed.map((note) => `- missed: ${note}`), ...canaries.nowPassing.map((note) => `- now passing, remove "pending": ${note}`), ...canaries.stillPending.map((note) => `- pending: ${note}`));
+    const missedNotes = canaries.missed.map((note) => `- missed: ${note}`);
+    const nowPassingNotes = canaries.nowPassing.map((note) => `- now passing, remove "pending": ${note}`);
+    const stillPendingNotes = canaries.stillPending.map((note) => `- pending: ${note}`);
+
+    canaryNotes.push(...missedNotes, ...nowPassingNotes, ...stillPendingNotes);
 
     reporter.phase(report.skipped === undefined
       ? `${label}: done in ${report.seconds.toFixed(1)}s, ${report.reports} reports, ${report.failures} failures (${report.newFailures.length} new)`
@@ -131,7 +135,9 @@ describe.skipIf(options.list)('corpus', () => {
     }));
 
     const baselineCoverage = baselineCoverageOf(checkRuns, templates, isFullRun);
-    const recordedKeys = new Set(results.flatMap(({ outcome }) => outcome.findings.filter((finding) => finding.severity === 'failure').map(findingKey)));
+    const everyFinding = results.flatMap(({ outcome }) => outcome.findings);
+    const failures = everyFinding.filter((finding) => finding.severity === 'failure');
+    const recordedKeys = new Set(failures.map(findingKey));
 
     const staleBaselineKeys = options.updateBaseline
       ? []

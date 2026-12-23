@@ -100,7 +100,8 @@ export function findMarkupDiagnostics(source: MarkupDiagnosticsSource): MarkupDi
   const readingErrors = source.errors.filter(isReadingError);
   const unreadableTagStarts = new Set(readingErrors.map((error) => error.tagStart));
   const isOnReadableTag = (error: ParseError) => error.code !== 'duplicate-attribute' || !unreadableTagStarts.has(error.tagStart);
-  const otherErrors = source.errors.filter((error) => !isReadingError(error)).filter(isOnReadableTag);
+  const nonReadingErrors = source.errors.filter((error) => !isReadingError(error));
+  const otherErrors = nonReadingErrors.filter(isOnReadableTag);
 
   const reportedErrors = applyTwigPolicy([...selectOneErrorPerTag(readingErrors), ...otherErrors], {
     blocks: source.blocks,

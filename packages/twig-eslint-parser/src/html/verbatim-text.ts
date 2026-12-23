@@ -75,7 +75,10 @@ export function restoreVerbatimDelimiters(tree: unknown, source: string, maskedR
     const node = value as Record<string, unknown>;
     const range = node['range'];
 
-    if (isRange(range) && typeof node['value'] === 'string' && overlaps(range, maskedRanges) && node['value'].length === range[1] - range[0]) {
+    const nodeValue = node['value'];
+    const isMaskedText = isRange(range) && typeof nodeValue === 'string' && overlaps(range, maskedRanges);
+
+    if (isMaskedText && nodeValue.length === range[1] - range[0]) {
       node['value'] = source.slice(...range);
     }
 

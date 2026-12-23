@@ -49,7 +49,9 @@ function parseEntry(file: string, entry: unknown): Expectation[] {
     throw new Error(`${expectationsPath}: ${file} has unknown keys ${unknownKeys.join(', ')}.`);
   }
 
-  if (output !== undefined && (typeof output !== 'string' || output.endsWith('.twig') || !existsSync(join(canaryRoot, output)))) {
+  const isUsableOutput = typeof output === 'string' && !output.endsWith('.twig') && existsSync(join(canaryRoot, output));
+
+  if (output !== undefined && !isUsableOutput) {
     throw new Error(`${expectationsPath}: "output" for ${file} must name a file in ${canaryRoot} that does not end in .twig.`);
   }
 
@@ -153,7 +155,13 @@ function meetsExpectation(expectation: Expectation, line: number | 'all', outcom
   }
 
   const findings = outcome.findings.filter((finding) => isCanary(finding.template));
-  const relevant = findings.filter((finding) => finding.template.relativePath === expectation.file && finding.severity !== 'skipped' && (line === 'all' || finding.line === line));
+
+  const relevant = findings.filter((finding) => {
+    const isInExpectedFile = finding.template.relativePath === expectation.file;
+    const isOnExpectedLine = line === 'all' || finding.line === line;
+
+    return isInExpectedFile && isOnExpectedLine && finding.severity !== 'skipped';
+  });
 
   switch (expectation.kind) {
     case 'clean':
@@ -168,7 +176,17 @@ function meetsExpectation(expectation: Expectation, line: number | 'all', outcom
 }
 
 function provesTheCheckWorks(expectation: Expectation): boolean {
-  return expectation.pending === undefined && (expectation.kind === 'reports' || expectation.kind === 'failures' || expectation.kind === 'output');
+  const isPositiveKind = expectation.kind === 'reports' || expectation.kind === 'failures' || expectation.kind === 'output';
+
+  return expectation.pending === undefined && isPositiveKind;
+}
+
+function expectedLinesOf(expectation: Expectation): readonly (number | 'all')[] {
+  if (expectation.lines === 'all') {
+    return ['all'];
+  }
+
+  return expectation.lines;
 }
 
 export function evaluateCanaries(
@@ -189,11 +207,14 @@ export function evaluateCanaries(
   const nowPassing: string[] = [];
   const checkExpectations = expectations.filter((candidate) => candidate.check === check);
 
-  const isCheckWorking = checkExpectations.filter(provesTheCheckWorks).every((expectation) =>
-    (expectation.lines === 'all' ? ['all' as const] : expectation.lines).every((line) => meetsExpectation(expectation, line, outcome)));
+  const provingExpectations = checkExpectations.filter(provesTheCheckWorks);
+
+  const isCheckWorking = provingExpectations.every(
+    (expectation) => expectedLinesOf(expectation).every((line) => meetsExpectation(expectation, line, outcome)),
+  );
 
   for (const expectation of checkExpectations) {
-    for (const line of expectation.lines === 'all' ? ['all' as const] : expectation.lines) {
+    for (const line of expectedLinesOf(expectation)) {
       const isMet = meetsExpectation(expectation, line, outcome);
       const description = describeExpectation(expectation, line);
 
@@ -223,9 +244,15 @@ export function isExpectedCanaryFailure(expectations: readonly Expectation[], fi
     return false;
   }
 
-  return expectations.some((expectation) =>
-    expectation.check === finding.check
-    && expectation.file === finding.template.relativePath
-    && (expectation.kind === 'failures' || expectation.pending !== undefined)
-    && (finding.line === undefined || expectation.lines === 'all' || expectation.lines.includes(finding.line)));
+  return expectations.some((expectation) => {
+    const isSameCheck = expectation.check === finding.check;
+    const isSameFile = expectation.file === finding.template.relativePath;
+    const expectsFailure = expectation.kind === 'failures' || expectation.pending !== undefined;
+
+    const isOnExpectedLine = finding.line === undefined
+      || expectation.lines === 'all'
+      || expectation.lines.includes(finding.line);
+
+    return isSameCheck && isSameFile && expectsFailure && isOnExpectedLine;
+  });
 }

@@ -20,11 +20,14 @@ export function selectChecks(
 
   const isFiltered = options.package !== undefined || options.rule !== undefined || options.check !== undefined;
 
-  const selected = everyCheck.filter(({ package: packageName, check }) =>
-    (isFiltered || options.slow || check.isSlow !== true)
-    && (options.package === undefined || packageName === options.package)
-    && (options.rule === undefined || matchesRule(check, options.rule))
-    && (options.check === undefined || check.id === options.check));
+  const selected = everyCheck.filter(({ package: packageName, check }) => {
+    const isIncludedBySpeed = isFiltered || options.slow || check.isSlow !== true;
+    const isWantedPackage = options.package === undefined || packageName === options.package;
+    const isWantedRule = options.rule === undefined || matchesRule(check, options.rule);
+    const isWantedCheck = options.check === undefined || check.id === options.check;
+
+    return isIncludedBySpeed && isWantedPackage && isWantedRule && isWantedCheck;
+  });
 
   if (selected.length > 0) {
     return selected;

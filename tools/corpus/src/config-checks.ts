@@ -183,7 +183,12 @@ async function runConfigCheck(
 ): Promise<CheckOutcome> {
   const { linterFor, fallbackRoots } = createTailwindLinterPool(configs, context, fallbackCwd);
   const outcome = await runLintCheck(target, linterFor, templates, context);
-  const misconfigured = outcome.findings.filter((finding) => finding.severity === 'report' && CONFIGURATION_WARNINGS.test(finding.message) && !fallbackRoots.has(finding.template.root));
+
+  const misconfigured = outcome.findings.filter((finding) => {
+    const isConfigurationWarning = finding.severity === 'report' && CONFIGURATION_WARNINGS.test(finding.message);
+
+    return isConfigurationWarning && !fallbackRoots.has(finding.template.root);
+  });
 
   return {
     ...outcome,

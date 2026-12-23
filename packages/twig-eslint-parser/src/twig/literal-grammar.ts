@@ -133,9 +133,18 @@ export function parseStringExpression(stream: TwigTokenStream): EstreeNode {
   }), first);
 }
 
+function parseSequenceElement(stream: TwigTokenStream): EstreeNode | null {
+  if (isAt(stream, 'punctuation', ',')) {
+    return null;
+  }
+
+  return parseExpression(stream);
+}
+
 export function parseSequence(stream: TwigTokenStream): EstreeNode {
   const opening = consumeToken(stream);
-  const elements = parseDelimitedList<EstreeNode | null>(stream, ']', 'A sequence element must be followed by a comma', () => (isAt(stream, 'punctuation', ',') ? null : parseExpression(stream)));
+  const separatorMessage = 'A sequence element must be followed by a comma';
+  const elements = parseDelimitedList(stream, ']', separatorMessage, () => parseSequenceElement(stream));
   const closing = expect(stream, 'punctuation', ']', 'An opened sequence is not properly closed');
 
   return createNode(stream, 'ArrayExpression', opening.start, closing.end, {
@@ -226,9 +235,18 @@ function parseProperty(stream: TwigTokenStream): EstreeNode {
   });
 }
 
+function parseMappingEntry(stream: TwigTokenStream): EstreeNode {
+  if (isAt(stream, 'operator', '...')) {
+    return parseExpression(stream);
+  }
+
+  return parseProperty(stream);
+}
+
 export function parseMapping(stream: TwigTokenStream): EstreeNode {
   const opening = consumeToken(stream);
-  const properties = parseDelimitedList(stream, '}', 'A mapping value must be followed by a comma', () => (isAt(stream, 'operator', '...') ? parseExpression(stream) : parseProperty(stream)));
+  const separatorMessage = 'A mapping value must be followed by a comma';
+  const properties = parseDelimitedList(stream, '}', separatorMessage, () => parseMappingEntry(stream));
   const closing = expect(stream, 'punctuation', '}', 'An opened mapping is not properly closed');
 
   return createNode(stream, 'ObjectExpression', opening.start, closing.end, {

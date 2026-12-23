@@ -196,7 +196,11 @@ function writeFindings(
 
 function writeFailureFiles(directory: string, results: readonly CheckResult[]): void {
   for (const { check, outcome } of results) {
-    const withDiffs = outcome.findings.filter((finding) => finding.severity === 'failure' && finding.before !== undefined && finding.after !== undefined);
+    const withDiffs = outcome.findings.filter((finding) => {
+      const hasDiff = finding.before !== undefined && finding.after !== undefined;
+
+      return finding.severity === 'failure' && hasDiff;
+    });
 
     if (withDiffs.length === 0) {
       continue;
@@ -216,22 +220,43 @@ function writeFailureFiles(directory: string, results: readonly CheckResult[]): 
   }
 }
 
+function numberContextLine(text: string, lineNumber: number, reportedLine: number): string {
+  const marker = lineNumber === reportedLine ? ' >' : '  ';
+
+  return `${String(lineNumber).padStart(5)}${marker} ${text}`;
+}
+
 function describeReportInContext(finding: Finding): string {
   const lines = finding.template.source.split(/\r?\n/);
-  const line = finding.line ?? 1;
-  const first = Math.max(1, line - EXCERPT_CONTEXT_LINES);
-  const context = lines.slice(first - 1, line + EXCERPT_CONTEXT_LINES).map((text, index) => `${String(first + index).padStart(5)}${first + index === line ? ' >' : '  '} ${text}`);
+  const reportedLine = finding.line ?? 1;
+  const firstLine = Math.max(1, reportedLine - EXCERPT_CONTEXT_LINES);
+  const surroundingLines = lines.slice(firstLine - 1, reportedLine + EXCERPT_CONTEXT_LINES);
+  const context = surroundingLines.map((text, index) => numberContextLine(text, firstLine + index, reportedLine));
+  const column = finding.column === undefined ? '' : `:${finding.column}`;
+  const location = `${describeLocation(finding)}${column}`;
 
-  return [`${describeLocation(finding)}${finding.column === undefined ? '' : `:${finding.column}`}`, finding.message, '', '```twig', ...context, '```', ''].join('\n');
+  return [location, finding.message, '', '```twig', ...context, '```', ''].join('\n');
+}
+
+/** The message with its numbers masked, cut after its second colon-separated part, so like reports group together. */
+function messageGroupOf(finding: Finding): string {
+  const maskedMessage = finding.message.replace(/\d+/g, '#');
+
+  return maskedMessage.split(': ').slice(0, 2)
+    .join(': ');
 }
 
 function writeReportSamples(directory: string, check: Check, reports: readonly Finding[], sampleSize: number): void {
-  const byMessage = Map.groupBy(reports.filter((finding) => !VENDOR_PATH.test(finding.template.relativePath)), (finding) => finding.message.replace(/\d+/g, '#').split(': ')
-    .slice(0, 2)
-    .join(': '));
-
+  const ownReports = reports.filter((finding) => !VENDOR_PATH.test(finding.template.relativePath));
+  const byMessage = Map.groupBy(ownReports, messageGroupOf);
   const perMessage = Math.max(1, Math.ceil(sampleSize / Math.max(byMessage.size, 1)));
-  const sections = [...byMessage].flatMap(([message, findings]) => [`## ${message} (${findings.length})`, '', ...evenlySpaced(findings, perMessage).map(describeReportInContext)]);
+
+  const sections = [...byMessage].flatMap(([message, findings]) => {
+    const samples = evenlySpaced(findings, perMessage).map(describeReportInContext);
+
+    return [`## ${message} (${findings.length})`, '', ...samples];
+  });
+
   const checkDirectory = join(directory, 'samples', checkDirectoryName(check.id));
 
   mkdirSync(checkDirectory, {

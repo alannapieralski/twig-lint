@@ -45,7 +45,8 @@ export function baselineCoverageOf(
   isFullRun: boolean,
 ): BaselineCoverage {
   const completedRuns = runs.filter(({ outcome }) => outcome.skipped === undefined);
-  const skippedFindings = completedRuns.flatMap(({ outcome }) => outcome.findings.filter((finding) => finding.severity === 'skipped'));
+  const completedFindings = completedRuns.flatMap(({ outcome }) => outcome.findings);
+  const skippedFindings = completedFindings.filter((finding) => finding.severity === 'skipped');
 
   return {
     isFullRun,

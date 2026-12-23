@@ -253,7 +253,14 @@ function withoutSurroundingQuotes(text: string): string {
   const trimmed = text.trim();
   const quote = trimmed[0];
 
-  return quote !== undefined && '"\'`'.includes(quote) && trimmed.endsWith(quote) && trimmed.length > 1 ? trimmed.slice(1, -1) : trimmed;
+  const isOpenedByQuote = quote !== undefined && '"\'`'.includes(quote);
+  const isQuoted = isOpenedByQuote && trimmed.length > 1 && trimmed.endsWith(quote);
+
+  if (!isQuoted) {
+    return trimmed;
+  }
+
+  return trimmed.slice(1, -1);
 }
 
 function readClassList(text: string): ClassList {
@@ -377,7 +384,9 @@ function reviewClassListFix(fix: AppliedFix, source: string, roles: ClassRuleRol
     };
   }
 
-  const mayRewrite = roles.rewritesClasses?.has(rule) === true || (lost.length === gained.length && !regroups);
+  const isDeclaredRewrite = roles.rewritesClasses?.has(rule) === true;
+  const isOneForOne = lost.length === gained.length && !regroups;
+  const mayRewrite = isDeclaredRewrite || isOneForOne;
 
   if (mayRewrite) {
     return {

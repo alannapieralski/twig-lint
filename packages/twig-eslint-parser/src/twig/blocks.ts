@@ -120,7 +120,8 @@ function summariseTwigBlock(block: TwigBlock, closedTagNames: ReadonlySet<string
 }
 
 export function summariseTwigBlocks(blocks: readonly TwigBlock[]): TwigBlockSummary[] {
-  const closedTagNames = new Set(blocks.flatMap((block) => (block.tagName?.startsWith('end') ? [block.tagName.slice('end'.length)] : [])));
+  const endTagNames = blocks.flatMap((block) => (block.tagName?.startsWith('end') ? [block.tagName] : []));
+  const closedTagNames = new Set(endTagNames.map((tagName) => tagName.slice('end'.length)));
 
   return blocks.map((block) => summariseTwigBlock(block, closedTagNames));
 }
