@@ -3,319 +3,398 @@
     "blocks": [
         {
             "source": "{{ a or b }}",
-            "error": null
+            "error": null,
+            "tree": "(a or b)"
         },
         {
             "source": "{{ a xor b }}",
-            "error": null
+            "error": null,
+            "tree": "(a xor b)"
         },
         {
             "source": "{{ a and b }}",
-            "error": null
+            "error": null,
+            "tree": "(a and b)"
         },
         {
             "source": "{{ not a }}",
-            "error": null
+            "error": null,
+            "tree": "(not a)"
         },
         {
             "source": "{{ a b-or b }}",
-            "error": null
+            "error": null,
+            "tree": "(a b-or b)"
         },
         {
             "source": "{{ a b-xor b }}",
-            "error": null
+            "error": null,
+            "tree": "(a b-xor b)"
         },
         {
             "source": "{{ a b-and b }}",
-            "error": null
+            "error": null,
+            "tree": "(a b-and b)"
         },
         {
             "source": "{{ a == b }}",
-            "error": null
+            "error": null,
+            "tree": "(a == b)"
         },
         {
             "source": "{{ a != b }}",
-            "error": null
+            "error": null,
+            "tree": "(a != b)"
         },
         {
             "source": "{{ a <=> b }}",
-            "error": null
+            "error": null,
+            "tree": "(a <=> b)"
         },
         {
             "source": "{{ a === b }}",
-            "error": null
+            "error": null,
+            "tree": "(a === b)"
         },
         {
             "source": "{{ a !== b }}",
-            "error": null
+            "error": null,
+            "tree": "(a !== b)"
         },
         {
             "source": "{{ a < b }}",
-            "error": null
+            "error": null,
+            "tree": "(a < b)"
         },
         {
             "source": "{{ a > b }}",
-            "error": null
+            "error": null,
+            "tree": "(a > b)"
         },
         {
             "source": "{{ a <= b }}",
-            "error": null
+            "error": null,
+            "tree": "(a <= b)"
         },
         {
             "source": "{{ a >= b }}",
-            "error": null
+            "error": null,
+            "tree": "(a >= b)"
         },
         {
             "source": "{{ a in b }}",
-            "error": null
+            "error": null,
+            "tree": "(a in b)"
         },
         {
             "source": "{{ a not in b }}",
-            "error": null
+            "error": null,
+            "tree": "(a not in b)"
         },
         {
             "source": "{{ a not  in b }}",
-            "error": null
+            "error": null,
+            "tree": "(a not in b)"
         },
         {
             "source": "{{ a matches '/x/' }}",
-            "error": null
+            "error": null,
+            "tree": "(a matches \"/x/\")"
         },
         {
             "source": "{{ a starts with 'x' }}",
-            "error": null
+            "error": null,
+            "tree": "(a starts with \"x\")"
         },
         {
             "source": "{{ a ends with 'y' }}",
-            "error": null
+            "error": null,
+            "tree": "(a ends with \"y\")"
         },
         {
             "source": "{{ a starts  with 'x' }}",
-            "error": null
+            "error": null,
+            "tree": "(a starts with \"x\")"
         },
         {
             "source": "{{ a has some x => x > 1 }}",
-            "error": null
+            "error": null,
+            "tree": "(a has some ((x) => (x > 1)))"
         },
         {
             "source": "{{ a has every x => x > 1 }}",
-            "error": null
+            "error": null,
+            "tree": "(a has every ((x) => (x > 1)))"
         },
         {
             "source": "{{ a .. b }}",
-            "error": null
+            "error": null,
+            "tree": "(a .. b)"
         },
         {
             "source": "{{ a + b }}",
-            "error": null
+            "error": null,
+            "tree": "(a + b)"
         },
         {
             "source": "{{ a - b }}",
-            "error": null
+            "error": null,
+            "tree": "(a - b)"
         },
         {
             "source": "{{ a ~ b }}",
-            "error": null
+            "error": null,
+            "tree": "(a ~ b)"
         },
         {
             "source": "{{ a * b }}",
-            "error": null
+            "error": null,
+            "tree": "(a * b)"
         },
         {
             "source": "{{ a / b }}",
-            "error": null
+            "error": null,
+            "tree": "(a / b)"
         },
         {
             "source": "{{ a // b }}",
-            "error": null
+            "error": null,
+            "tree": "(a // b)"
         },
         {
             "source": "{{ a % b }}",
-            "error": null
+            "error": null,
+            "tree": "(a % b)"
         },
         {
             "source": "{{ a ** b }}",
-            "error": null
+            "error": null,
+            "tree": "(a ** b)"
         },
         {
             "source": "{{ a ?? b }}",
-            "error": null
+            "error": null,
+            "tree": "(a ?? b)"
         },
         {
             "source": "{{ a ?: b }}",
-            "error": null
+            "error": null,
+            "tree": "(a ?: b)"
         },
         {
             "source": "{{ a ? : b }}",
-            "error": null
+            "error": null,
+            "tree": "(a ?: b)"
         },
         {
             "source": "{{ a ? b : c }}",
-            "error": null
+            "error": null,
+            "tree": "(a ? b : c)"
         },
         {
             "source": "{{ a ? b }}",
-            "error": null
+            "error": null,
+            "tree": "(a ? b : \"\")"
         },
         {
             "source": "{{ a is defined }}",
-            "error": null
+            "error": null,
+            "tree": "(a is defined)"
         },
         {
             "source": "{{ a is not defined }}",
-            "error": null
+            "error": null,
+            "tree": "(not (a is defined))"
         },
         {
             "source": "{{ a is same as(b) }}",
-            "error": null
+            "error": null,
+            "tree": "(a is same as(b))"
         },
         {
             "source": "{{ a is divisible by(3) }}",
-            "error": null
+            "error": null,
+            "tree": "(a is divisible by(3))"
         },
         {
             "source": "{{ a?.b?.c }}",
-            "error": null
+            "error": null,
+            "tree": "a?[\"b\"]?[\"c\"]"
         },
         {
             "source": "{{ a?.b() }}",
-            "error": null
+            "error": null,
+            "tree": "a?[\"b\"]()"
         },
         {
             "source": "{{ [...a, ...b] }}",
-            "error": null
+            "error": null,
+            "tree": "{(...a), (...b)}"
         },
         {
             "source": "{{ {...a, b: 1} }}",
-            "error": null
+            "error": null,
+            "tree": "{(...a), \"b\": 1}"
         },
         {
             "source": "{{ a==b }}",
-            "error": null
+            "error": null,
+            "tree": "(a == b)"
         },
         {
             "source": "{{ a~b }}",
-            "error": null
+            "error": null,
+            "tree": "(a ~ b)"
         },
         {
             "source": "{{ a??b }}",
-            "error": null
+            "error": null,
+            "tree": "(a ?? b)"
         },
         {
             "source": "{{ a===b }}",
-            "error": null
+            "error": null,
+            "tree": "(a === b)"
         },
         {
             "source": "{{ not(a) }}",
-            "error": null
+            "error": null,
+            "tree": "(not a)"
         },
         {
             "source": "{{ a and(b) }}",
-            "error": null
+            "error": null,
+            "tree": "(a and b)"
         },
         {
             "source": "{{ a or[b] }}",
-            "error": null
+            "error": null,
+            "tree": "(a or {0: b})"
         },
         {
             "source": "{{ a in{b: 1} }}",
-            "error": null
+            "error": null,
+            "tree": "(a in {\"b\": 1})"
         },
         {
             "source": "{{ a matches('/x/') }}",
-            "error": null
+            "error": null,
+            "tree": "(a matches \"/x/\")"
         },
         {
             "source": "{{ foo.and }}",
-            "error": null
+            "error": null,
+            "tree": "foo[\"and\"]"
         },
         {
             "source": "{{ foo.or }}",
-            "error": null
+            "error": null,
+            "tree": "foo[\"or\"]"
         },
         {
             "source": "{{ foo.not }}",
-            "error": null
+            "error": null,
+            "tree": "foo[\"not\"]"
         },
         {
             "source": "{{ foo. and }}",
-            "error": null
+            "error": null,
+            "tree": "foo[\"and\"]"
         },
         {
             "source": "{{ x|matches }}",
-            "error": null
+            "error": null,
+            "tree": "x[\"matches\"]"
         },
         {
             "source": "{{ x| in }}",
-            "error": null
+            "error": null,
+            "tree": "x[\"in\"]"
         },
         {
             "source": "{{ foo.in(1) }}",
-            "error": null
+            "error": null,
+            "tree": "foo[\"in\"](1)"
         },
         {
             "source": "{% do x = 1 %}",
-            "error": null
+            "error": null,
+            "tree": "(x = 1)"
         },
         {
             "source": "{% do [a, b] = [1, 2] %}",
-            "error": null
+            "error": null,
+            "tree": "({0: a, 1: b} = {0: 1, 1: 2})"
         },
         {
             "source": "{% do {name, age} = user %}",
-            "error": null
+            "error": null,
+            "tree": "({\"name\": name, \"age\": age} = user)"
         },
         {
             "source": "{% do {name: userName} = user %}",
-            "error": null
+            "error": null,
+            "tree": "({\"name\": userName} = user)"
         },
         {
             "source": "{{ items|map(i => i.x)|join(', ') }}",
-            "error": null
+            "error": null,
+            "tree": "items[\"map\"](((i) => i[\"x\"]))[\"join\"](\", \")"
         },
         {
             "source": "{{ items|filter((v, k) => v > k) }}",
-            "error": null
+            "error": null,
+            "tree": "items[\"filter\"](((v, k) => (v > k)))"
         },
         {
             "source": "{{ f(name: value) }}",
-            "error": null
+            "error": null,
+            "tree": "f(name: value)"
         },
         {
             "source": "{{ f(name=value) }}",
-            "error": null
+            "error": null,
+            "tree": "f(name: value)"
         },
         {
             "source": "{{ macros.(name)(args) }}",
-            "error": null
+            "error": null,
+            "tree": "macros[name](args)"
         },
         {
             "source": "{{ foo.bar(some: arg) }}",
-            "error": null
+            "error": null,
+            "tree": "foo[\"bar\"](some: arg)"
         },
         {
             "source": "{{ -a }}",
-            "error": null
+            "error": null,
+            "tree": "(-a)"
         },
         {
             "source": "{{ +a }}",
-            "error": null
+            "error": null,
+            "tree": "(+a)"
         },
         {
             "source": "{{ foo.is }}",
-            "error": null
+            "error": null,
+            "tree": "foo[\"is\"]"
         },
         {
             "source": "{{ foo. is }}",
-            "error": null
+            "error": null,
+            "tree": "foo[\"is\"]"
         },
         {
             "source": "{{ foo.is(1) }}",
-            "error": null
+            "error": null,
+            "tree": "foo[\"is\"](1)"
         },
         {
             "source": "{{ x|is }}",
-            "error": null
+            "error": null,
+            "tree": "x[\"is\"]"
         },
         {
             "source": "{{ foo.is not }}",

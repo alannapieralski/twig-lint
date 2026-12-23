@@ -238,6 +238,10 @@ describe(`Twig ${inventory.twig} syntax coverage`, () => {
     const unclassified = tagNames.filter((tag) => !CONVERTED_TAGS.has(tag) && !TAGS_LEFT_UNCONVERTED.has(tag));
 
     expect(unclassified, 'Add these to TAG_GRAMMARS in src/twig/tag-grammar.ts or TAGS_LEFT_UNCONVERTED in src/twig/syntax.ts').toEqual([]);
+
+    const classifiedTwice = [...TAGS_LEFT_UNCONVERTED].filter((tag) => CONVERTED_TAGS.has(tag));
+
+    expect(classifiedTwice, 'Remove these from TAGS_LEFT_UNCONVERTED in src/twig/syntax.ts').toEqual([]);
   });
 
   it('knows every core test and which ones take one argument without brackets', () => {

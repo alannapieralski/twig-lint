@@ -603,7 +603,7 @@ describe('tags', () => {
     expect(onlyStatement(code)).toMatchObject(statement);
   });
 
-  it.each(['{% extends a = %}', '{% use name %}', "{% import 'm' %}", "{% import 'm' as true %}", "{% from 'm' mport a %}", "{% from 'm' import a, %}"])('reports %s', (code) => {
+  it.each(['{% extends a = %}', "{% import 'm' %}", "{% from 'm' mport a %}", "{% from 'm' import a, %}"])('reports %s', (code) => {
     expect(unparsedTwig(parse(code).services)).toHaveLength(1);
   });
 
@@ -823,6 +823,37 @@ describe('subscripts', () => {
           type: 'Literal' 
         } 
       } 
+    });
+  });
+});
+
+describe('blocks Twig refuses that still have a clear tree', () => {
+  it.each([
+    ['a call of something other than a name', '{{ a[0](1) }}', 'ExpressionStatement'],
+    ['a plain argument after a spread one', '{{ f(...a, b) }}', 'ExpressionStatement'],
+    ['an empty list of targets', '{{ [] = x }}', 'ExpressionStatement'],
+    ['a reserved name as a target', '{% set true = 1 %}', 'VariableDeclaration'],
+    ['several targets around a body', '{% set a, b %}x{% endset %}', 'VariableDeclaration'],
+    ['a macro default that is not constant', '{% macro m(a = b) %}{% endmacro %}', 'ExpressionStatement'],
+    ['a parameter after a variadic one', '{% macro m(...a, b) %}{% endmacro %}', 'ExpressionStatement'],
+    ['a used template that is not a string', '{% use name %}', 'ExpressionStatement'],
+    ['a reserved name as an alias', "{% import 'm' as true %}", 'VariableDeclaration'],
+  ])('reads %s', (_name, code, type) => {
+    expect(onlyStatement(code)).toMatchObject({
+      type 
+    });
+
+    expect(checkParserOutput(code)).toEqual([]);
+  });
+
+  it.each(['{{ {"a#{b}": 1} }}', '{{ {"#{b}": 1} }}'])('reads the interpolated key of %s as a computed one', (code) => {
+    expect(expressionOf(code)).toMatchObject({
+      properties: [{
+        computed: true,
+        key: {
+          type: 'TemplateLiteral' 
+        } 
+      }] 
     });
   });
 });

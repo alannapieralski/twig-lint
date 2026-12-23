@@ -3,119 +3,148 @@
     "blocks": [
         {
             "source": "{{ a is constant('PHP_EOL') }}",
-            "error": null
+            "error": null,
+            "tree": "(a is constant(\"PHP_EOL\"))"
         },
         {
             "source": "{{ a is not constant('PHP_EOL') }}",
-            "error": null
+            "error": null,
+            "tree": "(not (a is constant(\"PHP_EOL\")))"
         },
         {
             "source": "{{ a is defined }}",
-            "error": null
+            "error": null,
+            "tree": "(a is defined)"
         },
         {
             "source": "{{ a is not defined }}",
-            "error": null
+            "error": null,
+            "tree": "(not (a is defined))"
         },
         {
             "source": "{{ a is divisible by(3) }}",
-            "error": null
+            "error": null,
+            "tree": "(a is divisible by(3))"
         },
         {
             "source": "{{ a is not divisible by(3) }}",
-            "error": null
+            "error": null,
+            "tree": "(not (a is divisible by(3)))"
         },
         {
             "source": "{{ a is divisible  by(3) }}",
-            "error": null
+            "error": null,
+            "tree": "(a is divisible by(3))"
         },
         {
             "source": "{{ a is empty }}",
-            "error": null
+            "error": null,
+            "tree": "(a is empty)"
         },
         {
             "source": "{{ a is not empty }}",
-            "error": null
+            "error": null,
+            "tree": "(not (a is empty))"
         },
         {
             "source": "{{ a is even }}",
-            "error": null
+            "error": null,
+            "tree": "(a is even)"
         },
         {
             "source": "{{ a is not even }}",
-            "error": null
+            "error": null,
+            "tree": "(not (a is even))"
         },
         {
             "source": "{{ a is iterable }}",
-            "error": null
+            "error": null,
+            "tree": "(a is iterable)"
         },
         {
             "source": "{{ a is not iterable }}",
-            "error": null
+            "error": null,
+            "tree": "(not (a is iterable))"
         },
         {
             "source": "{{ a is mapping }}",
-            "error": null
+            "error": null,
+            "tree": "(a is mapping)"
         },
         {
             "source": "{{ a is not mapping }}",
-            "error": null
+            "error": null,
+            "tree": "(not (a is mapping))"
         },
         {
             "source": "{{ a is none }}",
-            "error": null
+            "error": null,
+            "tree": "(a is none)"
         },
         {
             "source": "{{ a is not none }}",
-            "error": null
+            "error": null,
+            "tree": "(not (a is none))"
         },
         {
             "source": "{{ a is null }}",
-            "error": null
+            "error": null,
+            "tree": "(a is null)"
         },
         {
             "source": "{{ a is not null }}",
-            "error": null
+            "error": null,
+            "tree": "(not (a is null))"
         },
         {
             "source": "{{ a is odd }}",
-            "error": null
+            "error": null,
+            "tree": "(a is odd)"
         },
         {
             "source": "{{ a is not odd }}",
-            "error": null
+            "error": null,
+            "tree": "(not (a is odd))"
         },
         {
             "source": "{{ a is same as(b) }}",
-            "error": null
+            "error": null,
+            "tree": "(a is same as(b))"
         },
         {
             "source": "{{ a is not same as(b) }}",
-            "error": null
+            "error": null,
+            "tree": "(not (a is same as(b)))"
         },
         {
             "source": "{{ a is same  as(b) }}",
-            "error": null
+            "error": null,
+            "tree": "(a is same as(b))"
         },
         {
             "source": "{{ a is sequence }}",
-            "error": null
+            "error": null,
+            "tree": "(a is sequence)"
         },
         {
             "source": "{{ a is not sequence }}",
-            "error": null
+            "error": null,
+            "tree": "(not (a is sequence))"
         },
         {
             "source": "{{ a is true }}",
-            "error": null
+            "error": null,
+            "tree": "a"
         },
         {
             "source": "{{ a is not true }}",
-            "error": null
+            "error": null,
+            "tree": "(not a)"
         },
         {
             "source": "{% if a is empty and b is not null %}",
-            "error": null
+            "error": null,
+            "tree": "((a is empty) and (not (b is null)))"
         },
         {
             "source": "{% endif %}",
@@ -123,7 +152,8 @@
         },
         {
             "source": "{{ (a is odd) ? 'odd' : 'even' }}",
-            "error": null
+            "error": null,
+            "tree": "((a is odd) ? \"odd\" : \"even\")"
         }
     ]
 }

@@ -49,16 +49,6 @@ function parseWith(stream: TwigTokenStream): EstreeNode | undefined {
   return createStatement(stream, variables);
 }
 
-const NAMES_TWIG_CANNOT_ASSIGN: ReadonlySet<string> = new Set(['true', 'false', 'none', 'null']);
-
-function createAssignableIdentifier(stream: TwigTokenStream, nameToken: TwigToken): EstreeNode {
-  if (NAMES_TWIG_CANNOT_ASSIGN.has(nameToken.value.toLowerCase())) {
-    throw new TwigGrammarError(`You cannot assign a value to "${nameToken.value}".`);
-  }
-
-  return createIdentifier(stream, nameToken);
-}
-
 function parseAssignmentTargets(stream: TwigTokenStream): EstreeNode[] {
   const targets: EstreeNode[] = [];
 
@@ -67,7 +57,7 @@ function parseAssignmentTargets(stream: TwigTokenStream): EstreeNode[] {
     const isOperatorSpelledLikeAName = view.type === 'operator' && startsWithName(view.value);
     const target = isOperatorSpelledLikeAName ? consumeToken(stream) : expect(stream, 'name', undefined, 'Only variables can be assigned to');
 
-    targets.push(createAssignableIdentifier(stream, target));
+    targets.push(createIdentifier(stream, target));
   } while (nextIf(stream, 'punctuation', ','));
 
   return targets;
@@ -101,10 +91,6 @@ function combineList(
 
 function parseSetValues(stream: TwigTokenStream, targetCount: number): EstreeNode | null {
   if (!nextIf(stream, 'operator', '=')) {
-    if (targetCount > 1) {
-      throw new TwigGrammarError('When using set with a block, you cannot have a multi-target.');
-    }
-
     expect(stream, END_OF_STATEMENT_BLOCK);
 
     return null;
@@ -188,45 +174,14 @@ function parseFor(stream: TwigTokenStream, tagName: TwigToken): EstreeNode {
   });
 }
 
-function isConstantProperty(property: EstreeNode): boolean {
-  if (property.type !== 'Property') {
-    return false;
-  }
-
-  const isConstantKey = !property['computed'] || isConstant(property['key'] as EstreeNode);
-
-  return isConstantKey && isConstant(property['value'] as EstreeNode);
-}
-
-function isConstant(node: EstreeNode | null): boolean {
-  switch (node?.type) {
-    case 'Literal':
-      return true;
-    case 'TemplateLiteral':
-      return (node['expressions'] as EstreeNode[]).length === 0;
-    case 'UnaryExpression':
-      return node['operator'] !== '!' && isConstant(node['argument'] as EstreeNode);
-    case 'ArrayExpression':
-      return (node['elements'] as (EstreeNode | null)[]).every(isConstant);
-    case 'ObjectExpression':
-      return (node['properties'] as EstreeNode[]).every(isConstantProperty);
-    default:
-      return false;
-  }
-}
-
 function parseMacroParameter(stream: TwigTokenStream): EstreeNode {
-  const name = createAssignableIdentifier(stream, expect(stream, 'name', undefined, 'An argument must be a name'));
+  const name = createIdentifier(stream, expect(stream, 'name', undefined, 'An argument must be a name'));
 
   if (!nextIf(stream, 'operator', '=')) {
     return name;
   }
 
   const defaultValue = parseExpression(stream);
-
-  if (!isConstant(defaultValue)) {
-    throw new TwigGrammarError('A default value for an argument must be a constant (a boolean, a string, a number, a sequence, or a mapping).');
-  }
 
   return createNode(stream, 'AssignmentExpression', name.start, outerEndOf(stream, defaultValue), {
     operator: '=',
@@ -235,19 +190,11 @@ function parseMacroParameter(stream: TwigTokenStream): EstreeNode {
   });
 }
 
-function parseVariadicParameter(stream: TwigTokenStream, spread: TwigToken, macroName: string): EstreeNode {
+function parseVariadicParameter(stream: TwigTokenStream, spread: TwigToken): EstreeNode {
   const name = expect(stream, 'name', undefined, 'A variadic argument must be a name');
 
-  if (isAt(stream, 'operator', '=')) {
-    throw new TwigGrammarError(`The variadic argument "${name.value}" in macro "${macroName}" cannot have a default value.`);
-  }
-
-  if (nextIf(stream, 'punctuation', ',') && !isAt(stream, 'punctuation', ')')) {
-    throw new TwigGrammarError(`The variadic argument "${name.value}" in macro "${macroName}" must be the last one.`);
-  }
-
   return createNode(stream, 'SpreadElement', spread.start, name.end, {
-    argument: createAssignableIdentifier(stream, name) 
+    argument: createIdentifier(stream, name) 
   });
 }
 
@@ -259,7 +206,7 @@ function parseMacro(stream: TwigTokenStream): EstreeNode {
   const parameters = parseDelimitedList(stream, ')', 'Arguments must be separated by a comma', () => {
     const spread = nextIf(stream, 'operator', '...');
 
-    return spread ? parseVariadicParameter(stream, spread, name.value) : parseMacroParameter(stream);
+    return spread ? parseVariadicParameter(stream, spread) : parseMacroParameter(stream);
   });
 
   const closing = expect(stream, 'punctuation', ')', 'A list of arguments must be closed by a parenthesis');
@@ -314,10 +261,6 @@ function parseExtends(stream: TwigTokenStream, tagName: TwigToken): EstreeNode {
   return createStatement(stream, createTagCall(stream, tagName, [template]));
 }
 
-function isConstantString(node: EstreeNode): boolean {
-  return node.type === 'Literal' || (node.type === 'TemplateLiteral' && isConstant(node));
-}
-
 function skipBlockAlias(stream: TwigTokenStream): void {
   expect(stream, 'name');
 
@@ -328,10 +271,6 @@ function skipBlockAlias(stream: TwigTokenStream): void {
 
 function parseUse(stream: TwigTokenStream, tagName: TwigToken): EstreeNode {
   const template = parseExpression(stream);
-
-  if (!isConstantString(template)) {
-    throw new TwigGrammarError('The template references in a "use" statement must be a string.');
-  }
 
   if (nextIf(stream, 'name', 'with')) {
     do {
@@ -349,7 +288,7 @@ function parseImport(stream: TwigTokenStream, tagName: TwigToken): EstreeNode {
 
   expect(stream, 'name', 'as');
 
-  const alias = createAssignableIdentifier(stream, expect(stream, 'name'));
+  const alias = createIdentifier(stream, expect(stream, 'name'));
 
   expect(stream, END_OF_STATEMENT_BLOCK);
 
@@ -363,7 +302,7 @@ function parseImportedMacro(stream: TwigTokenStream): EstreeNode {
   const name = expect(stream, 'name');
   const aliasToken = nextIf(stream, 'name', 'as') ? expect(stream, 'name') : name;
   const key = createIdentifier(stream, name);
-  const value = createAssignableIdentifier(stream, aliasToken);
+  const value = createIdentifier(stream, aliasToken);
 
   return createNode(stream, 'Property', key.start, value.end, {
     key,
@@ -507,7 +446,7 @@ function isCallStackOverflow(error: unknown): boolean {
  * @param block - The block to read.
  * @param locate - Turns a source offset into a line and column.
  * @param opener - The opening tag of an end or middle tag, which an end tag such as `endblock` may name again.
- * @returns The statement, the reason Twig would reject the block, or `undefined` when the block is not converted.
+ * @returns The statement, the reason the block could not be read, or `undefined` when the block is not converted.
  */
 export function parseTwigBlock(
   block: TwigBlock,

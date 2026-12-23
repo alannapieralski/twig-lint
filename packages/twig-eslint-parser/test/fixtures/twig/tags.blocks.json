@@ -15,7 +15,8 @@
         },
         {
             "source": "{{ x }}",
-            "error": null
+            "error": null,
+            "tree": "x"
         },
         {
             "source": "{% endautoescape %}",
@@ -31,7 +32,8 @@
         },
         {
             "source": "{% block short 'value' %}",
-            "error": null
+            "error": null,
+            "tree": "\"value\""
         },
         {
             "source": "{% deprecated 'use x instead' package='numiko/x' version='1.0' %}",
@@ -39,11 +41,13 @@
         },
         {
             "source": "{% do 1 + 2 %}",
-            "error": null
+            "error": null,
+            "tree": "(1 + 2)"
         },
         {
             "source": "{% embed 'card.twig' with {classes: ['a']} only %}",
-            "error": null
+            "error": null,
+            "tree": "\"card.twig\" with {\"classes\": {0: \"a\"}}"
         },
         {
             "source": "{% block body %}",
@@ -67,11 +71,13 @@
         },
         {
             "source": "{% for key, value in items %}",
-            "error": null
+            "error": null,
+            "tree": "key, value in items"
         },
         {
             "source": "{{ key }}",
-            "error": null
+            "error": null,
+            "tree": "key"
         },
         {
             "source": "{% else %}",
@@ -99,11 +105,13 @@
         },
         {
             "source": "{% if a %}",
-            "error": null
+            "error": null,
+            "tree": "a"
         },
         {
             "source": "{% elseif b %}",
-            "error": null
+            "error": null,
+            "tree": "b"
         },
         {
             "source": "{% else %}",
@@ -135,19 +143,23 @@
         },
         {
             "source": "{% include 'user.twig' %}",
-            "error": null
+            "error": null,
+            "tree": "\"user.twig\""
         },
         {
             "source": "{% set a = 1 %}",
-            "error": null
+            "error": null,
+            "tree": "a = 1"
         },
         {
             "source": "{% set a, b = 1, 2 %}",
-            "error": null
+            "error": null,
+            "tree": "a, b = 1, 2"
         },
         {
             "source": "{% set c %}",
-            "error": null
+            "error": null,
+            "tree": "c"
         },
         {
             "source": "{% endset %}",
@@ -163,11 +175,13 @@
         },
         {
             "source": "{% with {a: 1} only %}",
-            "error": null
+            "error": null,
+            "tree": "{\"a\": 1}"
         },
         {
             "source": "{{ a }}",
-            "error": null
+            "error": null,
+            "tree": "a"
         },
         {
             "source": "{% endwith %}",
@@ -179,7 +193,8 @@
         },
         {
             "source": "{{ name }}",
-            "error": null
+            "error": null,
+            "tree": "name"
         },
         {
             "source": "{% plural count %}",

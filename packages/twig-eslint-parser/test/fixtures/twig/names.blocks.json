@@ -3,35 +3,43 @@
     "blocks": [
         {
             "source": "{{ foo }}",
-            "error": null
+            "error": null,
+            "tree": "foo"
         },
         {
             "source": "{{ _foo }}",
-            "error": null
+            "error": null,
+            "tree": "_foo"
         },
         {
             "source": "{{ foo_bar }}",
-            "error": null
+            "error": null,
+            "tree": "foo_bar"
         },
         {
             "source": "{{ foo123 }}",
-            "error": null
+            "error": null,
+            "tree": "foo123"
         },
         {
             "source": "{{ café }}",
-            "error": null
+            "error": null,
+            "tree": "café"
         },
         {
             "source": "{{ naïve.über }}",
-            "error": null
+            "error": null,
+            "tree": "naïve[\"über\"]"
         },
         {
             "source": "{{ 名前 }}",
-            "error": null
+            "error": null,
+            "tree": "名前"
         },
         {
             "source": "{{ données|length }}",
-            "error": null
+            "error": null,
+            "tree": "données[\"length\"]"
         }
     ]
 }

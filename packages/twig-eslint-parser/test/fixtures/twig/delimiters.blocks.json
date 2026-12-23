@@ -3,19 +3,23 @@
     "blocks": [
         {
             "source": "{{ foo }}",
-            "error": null
+            "error": null,
+            "tree": "foo"
         },
         {
             "source": "{{foo}}",
-            "error": null
+            "error": null,
+            "tree": "foo"
         },
         {
             "source": "{{\n  foo\n}}",
-            "error": null
+            "error": null,
+            "tree": "foo"
         },
         {
             "source": "{% if foo %}",
-            "error": null
+            "error": null,
+            "tree": "foo"
         },
         {
             "source": "{% endif %}",
@@ -23,11 +27,13 @@
         },
         {
             "source": "{{- foo -}}",
-            "error": null
+            "error": null,
+            "tree": "foo"
         },
         {
             "source": "{%- if foo -%}",
-            "error": null
+            "error": null,
+            "tree": "foo"
         },
         {
             "source": "{%- endif -%}",
@@ -35,11 +41,13 @@
         },
         {
             "source": "{{~ foo ~}}",
-            "error": null
+            "error": null,
+            "tree": "foo"
         },
         {
             "source": "{%~ if foo ~%}",
-            "error": null
+            "error": null,
+            "tree": "foo"
         },
         {
             "source": "{%~ endif ~%}",
@@ -47,23 +55,28 @@
         },
         {
             "source": "{{ '}}' }}",
-            "error": null
+            "error": null,
+            "tree": "\"}}\""
         },
         {
             "source": "{{ \"%}\" }}",
-            "error": null
+            "error": null,
+            "tree": "\"%}\""
         },
         {
             "source": "{{ {a: {b: 1}} }}",
-            "error": null
+            "error": null,
+            "tree": "{\"a\": {\"b\": 1}}"
         },
         {
             "source": "{{ {'a': [1, {b: 2}]}|length }}",
-            "error": null
+            "error": null,
+            "tree": "{\"a\": {0: 1, 1: {\"b\": 2}}}[\"length\"]"
         },
         {
             "source": "{{ after_line }}",
-            "error": null
+            "error": null,
+            "tree": "after_line"
         }
     ]
 }

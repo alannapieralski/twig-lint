@@ -3,43 +3,53 @@
     "blocks": [
         {
             "source": "{{ foo\r.and }}",
-            "error": null
+            "error": null,
+            "tree": "foo[\"and\"]"
         },
         {
             "source": "{{ foo.\r\nand }}",
-            "error": null
+            "error": null,
+            "tree": "foo[\"and\"]"
         },
         {
             "source": "{{ foo.\nand }}",
-            "error": null
+            "error": null,
+            "tree": "foo[\"and\"]"
         },
         {
             "source": "{{ foo\n.and }}",
-            "error": null
+            "error": null,
+            "tree": "foo[\"and\"]"
         },
         {
             "source": "{{ foo.\tand }}",
-            "error": null
+            "error": null,
+            "tree": "foo[\"and\"]"
         },
         {
             "source": "{{ foo.  and }}",
-            "error": null
+            "error": null,
+            "tree": "foo[\"and\"]"
         },
         {
             "source": "{{ foo.\u000band }}",
-            "error": null
+            "error": null,
+            "tree": "foo[\"and\"]"
         },
         {
             "source": "{{ foo. and }}",
-            "error": null
+            "error": null,
+            "tree": "foo[\" and\"]"
         },
         {
             "source": "{{ foo.not in bar }}",
-            "error": null
+            "error": null,
+            "tree": "(foo[\"not\"] in bar)"
         },
         {
             "source": "{{ foo. not in bar }}",
-            "error": null
+            "error": null,
+            "tree": "(foo[\"not\"] in bar)"
         },
         {
             "source": "{{ foo.is not null }}",
@@ -47,11 +57,13 @@
         },
         {
             "source": "{{ a?.and }}",
-            "error": null
+            "error": null,
+            "tree": "a?[\"and\"]"
         },
         {
             "source": "{{ a?. and }}",
-            "error": null
+            "error": null,
+            "tree": "a?[\"and\"]"
         },
         {
             "source": "{{ x|starts with }}",
@@ -59,27 +71,33 @@
         },
         {
             "source": "{{ a ?   : b }}",
-            "error": null
+            "error": null,
+            "tree": "(a ?: b)"
         },
         {
             "source": "{{ a ?\n: b }}",
-            "error": null
+            "error": null,
+            "tree": "(a ?: b)"
         },
         {
             "source": "{{ a?:b }}",
-            "error": null
+            "error": null,
+            "tree": "(a ?: b)"
         },
         {
             "source": "{{ a ? :b }}",
-            "error": null
+            "error": null,
+            "tree": "(a ?: b)"
         },
         {
             "source": "{{ a not   in b }}",
-            "error": null
+            "error": null,
+            "tree": "(a not in b)"
         },
         {
             "source": "{{ a starts\t\twith b }}",
-            "error": null
+            "error": null,
+            "tree": "(a starts with b)"
         },
         {
             "source": "{{ a or\"b\" }}",
@@ -87,7 +105,8 @@
         },
         {
             "source": "{{ not-1 }}",
-            "error": null
+            "error": null,
+            "tree": "(not - 1)"
         },
         {
             "source": "{{ (a and)b }}",
@@ -95,19 +114,23 @@
         },
         {
             "source": "{{ xor }}",
-            "error": null
+            "error": null,
+            "tree": "xor"
         },
         {
             "source": "{{ in }}",
-            "error": null
+            "error": null,
+            "tree": "in"
         },
         {
             "source": "{{ matches }}",
-            "error": null
+            "error": null,
+            "tree": "matches"
         },
         {
             "source": "{{ a ~ xor }}",
-            "error": null
+            "error": null,
+            "tree": "(a ~ xor)"
         },
         {
             "source": "{{ a is(b) }}",
@@ -127,11 +150,13 @@
         },
         {
             "source": "{{ a b-and(b) }}",
-            "error": null
+            "error": null,
+            "tree": "(a b-and b)"
         },
         {
             "source": "{{ a b-or[1] }}",
-            "error": null
+            "error": null,
+            "tree": "(a b-or {0: 1})"
         }
     ]
 }

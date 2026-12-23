@@ -1,0 +1,366 @@
+{
+    "twig": "3.30.0",
+    "blocks": [
+        {
+            "source": "{{ a - b - c }}",
+            "error": null,
+            "tree": "((a - b) - c)"
+        },
+        {
+            "source": "{{ a / b * c }}",
+            "error": null,
+            "tree": "((a / b) * c)"
+        },
+        {
+            "source": "{{ a ** b ** c }}",
+            "error": null,
+            "tree": "(a ** (b ** c))"
+        },
+        {
+            "source": "{{ a ?? b ?? c }}",
+            "error": null,
+            "tree": "(a ?? (b ?? c))"
+        },
+        {
+            "source": "{{ a ?: b ?: c }}",
+            "error": null,
+            "tree": "(a ?: (b ?: c))"
+        },
+        {
+            "source": "{{ a ~ b ~ c }}",
+            "error": null,
+            "tree": "((a ~ b) ~ c)"
+        },
+        {
+            "source": "{{ a + b * c }}",
+            "error": null,
+            "tree": "(a + (b * c))"
+        },
+        {
+            "source": "{{ a * b + c }}",
+            "error": null,
+            "tree": "((a * b) + c)"
+        },
+        {
+            "source": "{{ (a + b) * c }}",
+            "error": null,
+            "tree": "((a + b) * c)"
+        },
+        {
+            "source": "{{ a ~ b + c }}",
+            "error": null,
+            "tree": "((a ~ b) + c)"
+        },
+        {
+            "source": "{{ a .. b + c }}",
+            "error": null,
+            "tree": "(a .. (b + c))"
+        },
+        {
+            "source": "{{ a // b % c }}",
+            "error": null,
+            "tree": "((a // b) % c)"
+        },
+        {
+            "source": "{{ a * b ** c }}",
+            "error": null,
+            "tree": "(a * (b ** c))"
+        },
+        {
+            "source": "{{ a or b and c }}",
+            "error": null,
+            "tree": "(a or (b and c))"
+        },
+        {
+            "source": "{{ a and b or c }}",
+            "error": null,
+            "tree": "((a and b) or c)"
+        },
+        {
+            "source": "{{ a xor b or c }}",
+            "error": null,
+            "tree": "((a xor b) or c)"
+        },
+        {
+            "source": "{{ a b-or b b-and c }}",
+            "error": null,
+            "tree": "(a b-or (b b-and c))"
+        },
+        {
+            "source": "{{ a == b and c != d }}",
+            "error": null,
+            "tree": "((a == b) and (c != d))"
+        },
+        {
+            "source": "{{ a in b or c }}",
+            "error": null,
+            "tree": "((a in b) or c)"
+        },
+        {
+            "source": "{{ not a and b }}",
+            "error": null,
+            "tree": "((not a) and b)"
+        },
+        {
+            "source": "{{ not a in b }}",
+            "error": null,
+            "tree": "((not a) in b)"
+        },
+        {
+            "source": "{{ not a is defined }}",
+            "error": null,
+            "tree": "(not (a is defined))"
+        },
+        {
+            "source": "{{ not a ~ b }}",
+            "error": null,
+            "tree": "((not a) ~ b)"
+        },
+        {
+            "source": "{{ -a + b }}",
+            "error": null,
+            "tree": "((-a) + b)"
+        },
+        {
+            "source": "{{ -a.b }}",
+            "error": null,
+            "tree": "(-a[\"b\"])"
+        },
+        {
+            "source": "{{ -a|abs }}",
+            "error": null,
+            "tree": "(-a[\"abs\"])"
+        },
+        {
+            "source": "{{ -a ** b }}",
+            "error": null,
+            "tree": "((-a) ** b)"
+        },
+        {
+            "source": "{{ a ? b : c ? d : e }}",
+            "error": null,
+            "tree": "(a ? b : (c ? d : e))"
+        },
+        {
+            "source": "{{ a ? b ? c : d : e }}",
+            "error": null,
+            "tree": "(a ? (b ? c : d) : e)"
+        },
+        {
+            "source": "{{ a or b ? c : d }}",
+            "error": null,
+            "tree": "((a or b) ? c : d)"
+        },
+        {
+            "source": "{{ a ? b : c or d }}",
+            "error": null,
+            "tree": "(a ? b : (c or d))"
+        },
+        {
+            "source": "{{ a ?: b ? c : d }}",
+            "error": null,
+            "tree": "((a ?: b) ? c : d)"
+        },
+        {
+            "source": "{{ a == 'x' ? 'y' : 'z' }}",
+            "error": null,
+            "tree": "((a == \"x\") ? \"y\" : \"z\")"
+        },
+        {
+            "source": "{{ a ?? b ~ c }}",
+            "error": null,
+            "tree": "((a ?? b) ~ c)"
+        },
+        {
+            "source": "{{ a ~ b ?? c }}",
+            "error": null,
+            "tree": "(a ~ (b ?? c))"
+        },
+        {
+            "source": "{{ a ?? b|upper }}",
+            "error": null,
+            "tree": "(a ?? b[\"upper\"])"
+        },
+        {
+            "source": "{{ a ~ b|upper }}",
+            "error": null,
+            "tree": "(a ~ b[\"upper\"])"
+        },
+        {
+            "source": "{{ (a ~ b)|upper }}",
+            "error": null,
+            "tree": "(a ~ b)[\"upper\"]"
+        },
+        {
+            "source": "{{ a.b ~ c|join(' ') }}",
+            "error": null,
+            "tree": "(a[\"b\"] ~ c[\"join\"](\" \"))"
+        },
+        {
+            "source": "{{ a|nl2br }}",
+            "error": null,
+            "tree": "a[\"nl2br\"]"
+        },
+        {
+            "source": "{{ a ~ b|spaceless }}",
+            "error": null,
+            "tree": "(a ~ b[\"spaceless\"])"
+        },
+        {
+            "source": "{{ a is same as b ~ c }}",
+            "error": null,
+            "tree": "((a is same as(b)) ~ c)"
+        },
+        {
+            "source": "{{ a is divisible by b + c }}",
+            "error": null,
+            "tree": "((a is divisible by(b)) + c)"
+        },
+        {
+            "source": "{{ a is same as b or c }}",
+            "error": null,
+            "tree": "((a is same as(b)) or c)"
+        },
+        {
+            "source": "{{ a is not defined and b }}",
+            "error": null,
+            "tree": "((not (a is defined)) and b)"
+        },
+        {
+            "source": "{{ a ~ b is empty }}",
+            "error": null,
+            "tree": "(a ~ (b is empty))"
+        },
+        {
+            "source": "{{ [...a ~ b, c] }}",
+            "error": null,
+            "tree": "{(...(a ~ b)), 1: c}"
+        },
+        {
+            "source": "{{ [...a ? b : c] }}",
+            "error": null,
+            "tree": "{(...(a ? b : c))}"
+        },
+        {
+            "source": "{{ f(...a ?? b) }}",
+            "error": null,
+            "tree": "f((...(a ?? b)))"
+        },
+        {
+            "source": "{{ {...a, (b ~ c): d ~ e} }}",
+            "error": null,
+            "tree": "{(...a), (b ~ c): (d ~ e)}"
+        },
+        {
+            "source": "{{ a|map((value, key) => value ~ key) }}",
+            "error": null,
+            "tree": "a[\"map\"](((value, key) => (value ~ key)))"
+        },
+        {
+            "source": "{{ a|filter(v => v.x or v.y) }}",
+            "error": null,
+            "tree": "a[\"filter\"](((v) => (v[\"x\"] or v[\"y\"])))"
+        },
+        {
+            "source": "{{ a|reduce((carry, v) => carry + v * 2, 0) }}",
+            "error": null,
+            "tree": "a[\"reduce\"](((carry, v) => (carry + (v * 2))), 0)"
+        },
+        {
+            "source": "{{ a?.b.c?.d }}",
+            "error": null,
+            "tree": "a?[\"b\"][\"c\"]?[\"d\"]"
+        },
+        {
+            "source": "{{ a.b?.c }}",
+            "error": null,
+            "tree": "a[\"b\"]?[\"c\"]"
+        },
+        {
+            "source": "{{ a[b ~ c] }}",
+            "error": null,
+            "tree": "a[(b ~ c)]"
+        },
+        {
+            "source": "{{ a[1:b + 2] }}",
+            "error": null,
+            "tree": "a[\"slice\"](1, (b + 2))"
+        },
+        {
+            "source": "{{ a.b(c ~ d, e: f or g) }}",
+            "error": null,
+            "tree": "a[\"b\"]((c ~ d), e: (f or g))"
+        },
+        {
+            "source": "{{ \"x#{a ~ b}y#{c}\" ~ d }}",
+            "error": null,
+            "tree": "((((\"x\" ~ (a ~ b)) ~ \"y\") ~ c) ~ d)"
+        },
+        {
+            "source": "{{ a + 12.5 - 3 }}",
+            "error": null,
+            "tree": "((a + 12.5) - 3)"
+        },
+        {
+            "source": "{% set a, b = c ~ d, e or f %}",
+            "error": null,
+            "tree": "a, b = (c ~ d), (e or f)"
+        },
+        {
+            "source": "{% if a or b and c %}",
+            "error": null,
+            "tree": "(a or (b and c))"
+        },
+        {
+            "source": "{% elseif not a in b %}",
+            "error": null,
+            "tree": "((not a) in b)"
+        },
+        {
+            "source": "{% endif %}",
+            "error": null
+        },
+        {
+            "source": "{% for k, v in a ?? [] %}",
+            "error": null,
+            "tree": "k, v in (a ?? {})"
+        },
+        {
+            "source": "{% endfor %}",
+            "error": null
+        },
+        {
+            "source": "{% include a ~ '.twig' with b|merge({c: d}) %}",
+            "error": null,
+            "tree": "(a ~ \".twig\") with b[\"merge\"]({\"c\": d})"
+        },
+        {
+            "source": "{% embed a ? 'b' : 'c' with d ?? {} %}",
+            "error": null,
+            "tree": "(a ? \"b\" : \"c\") with (d ?? {})"
+        },
+        {
+            "source": "{% endembed %}",
+            "error": null
+        },
+        {
+            "source": "{% with {a: b ~ c} %}",
+            "error": null,
+            "tree": "{\"a\": (b ~ c)}"
+        },
+        {
+            "source": "{% endwith %}",
+            "error": null
+        },
+        {
+            "source": "{% do a.b(c - d - e) %}",
+            "error": null,
+            "tree": "a[\"b\"](((c - d) - e))"
+        },
+        {
+            "source": "{% block a b ~ c %}",
+            "error": null,
+            "tree": "(b ~ c)"
+        }
+    ]
+}

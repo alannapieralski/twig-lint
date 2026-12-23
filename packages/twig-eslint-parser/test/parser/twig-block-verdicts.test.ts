@@ -16,8 +16,8 @@ function readTwigVerdicts(fixtureName: string): TwigBlockVerdict[] {
   return golden.blocks;
 }
 
-describe('block verdicts match Twig (golden files from tools/twig-oracle/parse.php)', () => {
-  it.each(fixtureNames)('%s rejects exactly the blocks Twig rejects', (fixtureName) => {
+describe('every block Twig accepts is read as Twig reads it (golden files from tools/twig-oracle/parse.php)', () => {
+  it.each(fixtureNames)('%s has no block that Twig accepts and we cannot read or read differently', (fixtureName) => {
     const code = readFileSync(new URL(fixtureName, fixturesDirectory), 'utf8');
     const { disagreements } = compareBlockVerdictsWithTwig(code, readTwigVerdicts(fixtureName));
 

@@ -3,11 +3,13 @@
     "blocks": [
         {
             "source": "{{ \"#{a }\" }}",
-            "error": null
+            "error": null,
+            "tree": "a "
         },
         {
             "source": "{{ \"#{ a}\" }}",
-            "error": null
+            "error": null,
+            "tree": " a"
         },
         {
             "source": "{% line 3 %}",
@@ -39,7 +41,8 @@
         },
         {
             "source": "{{ a b }}",
-            "error": null
+            "error": null,
+            "tree": "a b"
         }
     ]
 }
