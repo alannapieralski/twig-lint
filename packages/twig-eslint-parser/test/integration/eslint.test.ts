@@ -50,6 +50,12 @@ describe('twig-eslint-parser inside ESLint', () => {
     expect((await lint(code)).messages).toEqual([]);
   });
 
+  it.each(['{# global styles: see x #}', '{# eslint is run from the theme folder #}', '{# exported from the theme #}'])('does not read the wording of %j as configuration', async (code) => {
+    const result = await lint(code);
+
+    expect(result.messages).toEqual([]);
+  });
+
   it('does not look for JavaScript variables in Twig', async () => {
     const result = await lint('{% set a, b = 1, 2 %}{% from "f" import c %}{{ d is not null }}', {
       'no-undef': 'error',

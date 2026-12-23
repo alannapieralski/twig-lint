@@ -23,6 +23,9 @@ type TwigPolicy = {
 type StrayEndTag = Extract<ParseError, {
   code: 'x-invalid-end-tag' 
 }>;
+type DuplicateAttribute = Extract<ParseError, {
+  code: 'duplicate-attribute' 
+}>;
 
 function findFirstCloseAcrossBranchesByName(
   elements: readonly MarkupElement[],
@@ -69,18 +72,10 @@ function isUnclosedElementKept(error: Extract<ParseError, {
   return isSameOnEveryTwigBranch(error.element.range, policy.blocks);
 }
 
-function isKeptByPolicy(error: ParseError, policy: TwigPolicy): boolean {
+function isKeptByPolicy(error: Exclude<ParseError, DuplicateAttribute>, policy: TwigPolicy): boolean {
   switch (error.code) {
     case 'eof-in-comment':
       return true;
-
-    case 'duplicate-attribute': {
-      const isDuplicateInBranch = isInsideTwigBranch(error.range[0], policy.branchSpans);
-      const isFirstInBranch = isInsideTwigBranch(error.firstRange[0], policy.branchSpans);
-
-      return !isDuplicateInBranch && !isFirstInBranch;
-    }
-
     case 'eof-in-tag':
     case 'unexpected-character-in-attribute-name':
     case 'unexpected-character-in-unquoted-attribute-value':
@@ -90,6 +85,40 @@ function isKeptByPolicy(error: ParseError, policy: TwigPolicy): boolean {
     case 'x-unclosed-element':
       return isUnclosedElementKept(error, policy);
   }
+}
+
+/** Reports each repeat against the first attribute of that name that renders on every Twig branch. */
+function findRepeatsOutsideBranches(
+  errors: readonly DuplicateAttribute[],
+  branchSpans: readonly Range[],
+): DuplicateAttribute[] {
+  const firstOutsideByOriginal = new Map<number, DuplicateAttribute['firstRange']>();
+  const repeats: DuplicateAttribute[] = [];
+
+  for (const error of errors) {
+    const original = error.firstRange[0];
+
+    if (!isInsideTwigBranch(original, branchSpans)) {
+      firstOutsideByOriginal.set(original, error.firstRange);
+    }
+
+    if (isInsideTwigBranch(error.range[0], branchSpans)) {
+      continue;
+    }
+
+    const firstRange = firstOutsideByOriginal.get(original);
+
+    if (firstRange) {
+      repeats.push({
+        ...error,
+        firstRange 
+      });
+    } else {
+      firstOutsideByOriginal.set(original, error.range);
+    }
+  }
+
+  return repeats;
 }
 
 /**
@@ -107,5 +136,9 @@ export function applyTwigPolicy(errors: readonly ParseError[], source: TwigPolic
     firstCloseAcrossBranchesByName: findFirstCloseAcrossBranchesByName(source.elements, source.blocks),
   };
 
-  return errors.filter((error) => isKeptByPolicy(error, policy));
+  const duplicates = errors.filter((error) => error.code === 'duplicate-attribute');
+  const otherErrors = errors.filter((error) => error.code !== 'duplicate-attribute');
+  const keptErrors = otherErrors.filter((error) => isKeptByPolicy(error, policy));
+
+  return [...keptErrors, ...findRepeatsOutsideBranches(duplicates, policy.branchSpans)];
 }

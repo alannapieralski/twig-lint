@@ -7,7 +7,7 @@ import { parseMarkup } from './html/parse-markup.js';
 import { parseTwigParserOptions } from './options.js';
 import { createOffsetLocator } from './source-text.js';
 import { blockRangeOf, groupTwigBlocks, summariseTwigBlocks } from './twig/blocks.js';
-import { cutCommentsOutOfTokens, findTwigComments } from './twig/comments.js';
+import { cutCommentsOutOfTokens, findTwigDirectiveComments } from './twig/comments.js';
 import { findMisplacedTagDiagnostics, pairTwigTags } from './twig/tag-structure.js';
 import { summariseTwigStrings } from './twig/strings.js';
 import { parseTwigBlock } from './twig/tag-grammar.js';
@@ -106,7 +106,7 @@ function addTwigComments(program: HtmlProgram, code: string, blocks: readonly Tw
     return program.comments.some((comment) => comment.range[0] <= range[0] && range[1] <= comment.range[1]);
   };
 
-  const twigComments = findTwigComments(code, blocks, locate).filter((comment) => !isInHtmlComment(comment));
+  const twigComments = findTwigDirectiveComments(code, blocks, locate).filter((comment) => !isInHtmlComment(comment));
   const comments = [...program.comments, ...twigComments].sort((first, second) => first.range[0] - second.range[0]);
 
   return {

@@ -30,7 +30,7 @@ index a86c23f..e26a29c 100644
 -  if (value === "-" || value === "--") {
 -    state.sourceCode.next();
 -    return;
-+  const isAtCommentStart = state.accumulatedContent.length() === 0;
++  const isAtCommentStart = !state.accumulatedContent.first();
 +  if (isAtCommentStart && ABRUPT_EMPTY_COMMENT_END.has(value)) {
 +    return parseCommentClose(state, value.length);
 +  }
