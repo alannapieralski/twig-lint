@@ -1,7 +1,7 @@
 import js from '@eslint/js';
 import type { Linter } from 'eslint';
 
-const RULES_MISSING_FROM_JS_ALL = [
+const DEPRECATED_RULES = [
   'array-bracket-newline',
   'array-bracket-spacing',
   'array-element-newline',
@@ -67,7 +67,6 @@ const RULES_MISSING_FROM_JS_ALL = [
   'no-sync',
   'no-tabs',
   'no-trailing-spaces',
-  'no-unassigned-vars',
   'no-whitespace-before-property',
   'nonblock-statement-body-position',
   'object-curly-newline',
@@ -78,7 +77,6 @@ const RULES_MISSING_FROM_JS_ALL = [
   'padded-blocks',
   'padding-line-between-statements',
   'prefer-reflect',
-  'preserve-caught-error',
   'quote-props',
   'quotes',
   'require-jsdoc',
@@ -102,5 +100,5 @@ const RULES_MISSING_FROM_JS_ALL = [
 ];
 
 export const CORE_RULES_OFF: Linter.RulesRecord = Object.fromEntries(
-  [...Object.keys(js.configs.all.rules), ...RULES_MISSING_FROM_JS_ALL].map((ruleName) => [ruleName, 'off']),
+  [...Object.keys(js.configs.all.rules), ...DEPRECATED_RULES].map((ruleName) => [ruleName, 'off']),
 );
