@@ -61,7 +61,6 @@ export function summariseTwigStrings(tokens: readonly TwigToken[]): TwigStringSu
   return strings;
 }
 
-export function findInterpolatedStrings(code: string): readonly Range[] {
-  return summariseTwigStrings(tokenizeTwig(code)).filter((string) => string.isInterpolated)
-    .map((string) => string.range);
+export function findTwigStrings(code: string): TwigStringSummary[] {
+  return summariseTwigStrings(tokenizeTwig(code));
 }

@@ -3,13 +3,12 @@ import { DRUPAL_SELECTORS } from '../selectors/drupal.js';
 import { TWIG_SELECTORS } from '../selectors/twig.js';
 import { betterTailwindcss } from './better-tailwindcss.js';
 import { parseConfigOptions } from './config-options.js';
-import { isAttributeSelector, isStyleVariableSelector } from './default-selectors.js';
+import { isStyleVariableSelector } from './default-selectors.js';
 import type { ESLint, Linter } from 'eslint';
 import type { ConfigOptions } from './config-options.js';
 
 export function createConfigFactory(plugin: ESLint.Plugin): (options?: ConfigOptions) => Linter.Config {
   const defaultSelectors = betterTailwindcss.getDefaultSelectors();
-  const attributeSelectors = defaultSelectors.filter(isAttributeSelector);
   const defaultClassSelectors = defaultSelectors.filter((selector) => !isStyleVariableSelector(selector));
   const classSelectors = [...defaultClassSelectors, ...TWIG_SELECTORS];
 
@@ -38,9 +37,7 @@ export function createConfigFactory(plugin: ESLint.Plugin): (options?: ConfigOpt
       rules: {
         ...CORE_RULES_OFF,
         ...betterTailwindcss.plugin.configs.recommended.rules,
-        'better-tailwindcss/enforce-consistent-line-wrapping': ['warn', {
-          selectors: attributeSelectors 
-        }],
+        'better-tailwindcss/enforce-canonical-classes': 'off',
         'twig-tailwind/no-twig-interpolation': 'warn',
       },
     };

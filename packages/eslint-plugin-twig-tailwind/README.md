@@ -66,10 +66,10 @@ The config applies to `**/*.twig` and sets:
 - the `twig-tailwind/twig` processor (see [Interpolated strings](#interpolated-strings));
 - better-tailwindcss's selectors plus `TWIG_SELECTORS`, then `DRUPAL_SELECTORS` and your `selectors`
   when asked for;
-- better-tailwindcss's recommended rules, with `enforce-consistent-line-wrapping` limited to HTML
-  attributes such as `class=""`. Wrapping a string inside a Twig array or call splits it over
-  lines within its quotes, which reads badly, so a long list of classes there is better split
-  into more array items by hand;
+- better-tailwindcss's recommended rules;
+- `better-tailwindcss/enforce-canonical-classes` off. It can merge classes in a way that changes
+  the page, such as `text-sm leading-snug md:text-lg` into `text-sm/snug md:text-lg`, which loses
+  the line height from `md` up. To use it, turn it on as `['warn', { collapse: false }]`;
 - [`twig-tailwind/no-twig-interpolation`](docs/rules/no-twig-interpolation.md) as a warning;
 - every ESLint core rule to `'off'`, so put this config after any config that turns them on (see
   [`CORE_RULES_OFF`](https://github.com/alannapieralski/twig-lint/tree/main/packages/twig-eslint-parser#usage)).
@@ -143,6 +143,14 @@ are linted and fixed as usual, and messages from other plugins are kept. The cla
 interpolated string are therefore not checked; use an array such as `['flex', modifier]` instead
 to keep them visible. [`no-twig-interpolation`](docs/rules/no-twig-interpolation.md) reports these strings. An ESLint config applies one processor per file, so
 if you set your own processor for `.twig` files, these strings are no longer silenced.
+
+## Line wrapping in Twig strings
+
+`better-tailwindcss/enforce-consistent-line-wrapping` wraps HTML attributes such as `class=""` only.
+The `twig-tailwind/twig` processor drops its reports inside Twig strings, whatever options you give
+the rule: wrapping a string inside a Twig array or call splits it over lines within its quotes,
+which reads badly and stops `removeClass()` matching. Split a long list of classes there into more
+array items by hand.
 
 ## CUBE CSS separators
 

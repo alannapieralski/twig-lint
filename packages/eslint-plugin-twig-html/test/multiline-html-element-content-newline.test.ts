@@ -49,6 +49,21 @@ async function fixedAlone(code: string, ruleOptions?: Record<string, unknown>): 
 }
 
 describe('twig-html/multiline-html-element-content-newline', () => {
+  it.each([
+    'whitespace-pre',
+    'md:whitespace-pre-line',
+    'whitespace-pre-wrap!',
+    'whitespace-break-spaces',
+  ])('leaves an element with the %s class, and its content, alone', async (className) => {
+    const code = `<div\n  class="${className}"\n><p\n  id="a"\n>{{ body }}</p></div>`;
+
+    expect((await lint(code)).messages).toEqual([]);
+  });
+
+  it('still checks an element whose class only collapses whitespace', async () => {
+    expect(await fixed('<div\n  class="whitespace-nowrap"\n>x</div>')).toBe('<div\n  class="whitespace-nowrap"\n>\n  x\n</div>');
+  });
+
   it('moves text onto its own line when the opening tag spans several lines', async () => {
     expect(await fixed('<h2\n  id="system-breadcrumb"\n  class="sr-only"\n>You are here:</h2>')).toBe(
       '<h2\n  id="system-breadcrumb"\n  class="sr-only"\n>\n  You are here:\n</h2>',
