@@ -2,6 +2,7 @@ import { TokenizerContextTypes, TokenTypes } from "../../constants/index.js";
 import {
   calculateTokenPosition,
   createParts,
+  isTemplateName,
   isWhitespace,
   readTagName,
   reportEndOfInputInTag,
@@ -40,6 +41,7 @@ function pushOpenTagStart(state: TokenizerState): string {
   state.tokens.push({
     type: (OPEN_TAG_START_TYPES.get(tagName) ?? TokenTypes.OpenTagStart) as TokenTypes.OpenTagStart,
     name: tagName,
+    ...(isTemplateName(state.accumulatedContent, tagName) && { isNameTemplate: true }),
     value: state.accumulatedContent.value(),
     range: position.range,
     loc: position.loc,

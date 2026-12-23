@@ -109,7 +109,9 @@ position in the markup says:
   `<h{% if big %}1{% else %}2{% endif %}>` are named `h`. Only whitespace, `/` or `>` ends the open
   tag start. Close tags end their name the same way, so `</h{{ level }}>` closes `<h{{ level }}>`
   and `<input{{ attr }}>` stays a void `input`. Twig with whitespace before it, as in
-  `<div {{ attributes }}>`, is an attribute. A print straight after `<` (`<{{ html_element }}>`) is
+  `<div {{ attributes }}>`, is an attribute. When no open element has a closing tag's name, and the
+  closing tag or the innermost open element is named by Twig alone, the two are paired, so
+  `<{{ tag }}>x</div>` and `<div>x</{{ tag }}>` are each one element. A print straight after `<` (`<{{ html_element }}>`) is
   the tag name, kept as written; otherwise `<` opens a tag only before an ASCII letter, so `x <3` is
   text.
 - A Twig tag ends an attribute name and becomes an attribute of its own

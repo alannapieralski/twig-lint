@@ -31,6 +31,10 @@ export function readTagName(buffer: CharsBuffer, opening: "<" | "</"): string {
   return name;
 }
 
+export function isTemplateName(buffer: CharsBuffer, name: string): boolean {
+  return buffer.getParts().some((chars) => chars.isTemplate && chars.value === name);
+}
+
 export function pairingKeyOf(name: string): string {
   return name.replace(WHITESPACE, "");
 }

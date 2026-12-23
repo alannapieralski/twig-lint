@@ -11,6 +11,9 @@ function handleTagOpenStart(
   token: NamedToken<TokenTypes.OpenTagStart>
 ) {
   state.currentNode.name = token.name;
+  if (token.isNameTemplate) {
+    state.templateNamedElements.add(state.currentNode);
+  }
 
   state.currentContext = state.currentContext.parentRef;
 

@@ -15,4 +15,5 @@ export type ConstructTreeState<N extends AnyContextualNode> = {
   voidElements: ReadonlySet<string>;
   errors: ParseError[];
   selfClosedElementsByName: Map<string, AnyContextualNode>;
+  templateNamedElements: Set<AnyContextualNode>;
 };

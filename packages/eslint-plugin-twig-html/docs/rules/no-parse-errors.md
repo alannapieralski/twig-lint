@@ -94,7 +94,7 @@ brackets, so a code can be switched off by name.
 | A closing tag named like an element that an earlier closing tag closed across one of the blocks above, so that the element opens on one side of the block's edge and closes on the other | The branch may have taken the element this tag was meant to close | Built in |
 | A problem in an open tag that is written differently on different Twig branches | Each branch renders a different tag, and the parser reads them as one | Built in |
 | A quote in an unquoted value after a Twig tag, as in `class={% if a %}"x"{% else %}"y"{% endif %}` | The Twig tag decides the quoting | Built in |
-| A closing tag whose name extends the name of an open element followed by Twig, as in `<h{{ level }}>x</h2>`, and that element | The Twig may print the rest of the name | Built in |
+| A closing tag and the innermost open element when either is named by Twig alone, as in `<{{ tag }}>x</div>`, and no open element has the closing tag's name | What the Twig prints is unknown | Built in |
 | A problem whose code is switched off | You chose not to hear about it | Each code, default `true` |
 
 ### Not checked at all

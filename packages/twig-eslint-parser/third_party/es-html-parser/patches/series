@@ -11,3 +11,4 @@ EHP-09-content-at-end-of-input.patch
 EHP-10-error-list.patch
 EHP-11-malformed-open-tags.patch
 EHP-12-tree-errors.patch
+EHP-13-pair-template-names.patch

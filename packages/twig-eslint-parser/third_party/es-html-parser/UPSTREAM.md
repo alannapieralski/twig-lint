@@ -61,6 +61,7 @@ with upstream's own strictness (`strict`), not this package's extra checks
 | EHP-10 | An error list on the tokenizer and tree states, returned by `parse()`: a code and facts, no wording. Each tag state's end of input reports `eof-in-tag`, the comment state `eof-in-comment` | The parser's wrapper re-derived these from the final tree |  `test/parser/diagnostics.test.ts` |
 | EHP-11 | A quote or `<` in an attribute name or an unquoted value is read as part of it and reported; a `/` not followed by `>` is ignored, as a browser ignores it | Upstream threw on `<` in an open tag and took the attributes after a stray `/` into the open tag end | `test/parser/diagnostics.test.ts`, upstream "reports a < inside an open tag and reads on" |
 | EHP-12 | `duplicate-attribute` when a key ends, `x-invalid-end-tag` and `x-unclosed-element` from the element stack, with the elements involved | The wrapper found these by walking the tree and the tokens again | `test/parser/diagnostics.test.ts` |
+| EHP-13 | When no open element has a closing tag's name, and the closing tag or the innermost open element is named by a template alone, the closing tag closes that element | `<{{ tag }}>x</div>` and `<div>x</{{ tag }}>` cannot be judged: the template prints a name the parser cannot know | `test/parser/parse-for-eslint.test.ts`, `test/parser/diagnostics.test.ts` |
 
 ## Commands
 

@@ -230,8 +230,16 @@ describe('x-unclosed-element', () => {
     expect(codesOf('<{{ element }} class="a">x')).toEqual(['x-unclosed-element']);
   });
 
-  it('stays quiet when a closing tag with a written name may close an element named by Twig', () => {
-    expect(codesOf('<h{{ level }} class="a">x</h2>')).toEqual([]);
+  it.each(['<{{ tag }}>x</div>', '<div>x</{{ tag }}>', '<{{ a }}>x</{{ b }}>'])('pairs %s, where a name is Twig alone', (code) => {
+    expect(codesOf(code)).toEqual([]);
+  });
+
+  it.each(['<a{{ attributes }}>x</aside>', '<h{{ level }} class="a">x</h2>'])('reports %s, where the written names differ', (code) => {
+    expect(codesOf(code)).toEqual(['x-unclosed-element', 'x-invalid-end-tag']);
+  });
+
+  it('prefers the element with the written name over an inner one named by Twig', () => {
+    expect(codesOf('<div><{{ tag }}>x</div>')).toEqual(['x-unclosed-element']);
   });
 
   it('reports an element whose glued Twig cannot be part of the name the closing tag has', () => {

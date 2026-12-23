@@ -64,6 +64,14 @@ function findOpenTagClosedBy(node: ContextualTagNode, closeTagKey: string): Cont
   return undefined;
 }
 
+function findOpenTagClosedByTemplateName(state: ConstructTreeState<ContextualTagNode>, token: AnyToken): ContextualTagNode | undefined {
+  if (token.type !== TokenTypes.CloseTag || state.currentNode.type !== NodeTypes.Tag || state.voidElements.has(token.name)) {
+    return undefined;
+  }
+  const isEitherNameTemplate = token.isNameTemplate || state.templateNamedElements.has(state.currentNode);
+  return isEitherNameTemplate ? state.currentNode : undefined;
+}
+
 function leaveElementUnclosed(state: ConstructTreeState<ContextualTagNode>) {
   extendNodeEndToLastChild(state.currentNode);
   reportUnclosedElement(state, state.currentNode);
@@ -85,7 +93,7 @@ function handleCloseTag(
   token: AnyToken
 ) {
   const closeTagName = token.type === TokenTypes.CloseTag ? token.name : "";
-  const closedTag = findOpenTagClosedBy(state.currentNode, pairingKeyOf(closeTagName));
+  const closedTag = findOpenTagClosedBy(state.currentNode, pairingKeyOf(closeTagName)) ?? findOpenTagClosedByTemplateName(state, token);
 
   if (!closedTag) {
     reportInvalidEndTag(state, token, closeTagName);

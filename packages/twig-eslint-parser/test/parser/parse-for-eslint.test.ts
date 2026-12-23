@@ -732,8 +732,8 @@ describe('markup read as a browser reads it', () => {
   });
 
   it('keeps the case of Twig in element names when pairing', () => {
-    const code = '<{{ tag }}>a</{{ Tag }}><p>b</p>';
-    expect(tagsOf(code)[0]?.['close']).toBeUndefined();
+    const code = '<{{ tag }}><{{ Tag }}>a</{{ tag }}><p>b</p>';
+    expect(tagsOf(code)[1]?.['close']).toBeUndefined();
   });
 
   it('reads an element named like an object property', () => {

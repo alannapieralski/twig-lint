@@ -71,7 +71,7 @@ export function findMarkupDiagnostics(source: MarkupDiagnosticsSource): MarkupDi
   const unreadableTagStarts = new Set(readingErrors.map((error) => error.tagStart));
   const isOnReadableTag = (error: ParseError) => error.code !== 'duplicate-attribute' || !unreadableTagStarts.has(error.tagStart);
   const otherErrors = source.errors.filter((error) => !isReadingError(error)).filter(isOnReadableTag);
-  const reportedErrors = applyTwigPolicy([...selectOneErrorPerTag(readingErrors), ...otherErrors], { text: source.text, blocks: source.blocks, elements, elementsByTagStart });
+  const reportedErrors = applyTwigPolicy([...selectOneErrorPerTag(readingErrors), ...otherErrors], { blocks: source.blocks, elements, elementsByTagStart });
 
   return {
     diagnostics: reportedErrors.map((error) => describeError(error, source.text, elementsByTagStart)),

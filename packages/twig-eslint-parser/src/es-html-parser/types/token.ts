@@ -26,6 +26,7 @@ export interface TemplateToken<T extends TokenTypes>
 
 export interface NamedToken<T extends TokenTypes> extends Token<T> {
   name: string;
+  isNameTemplate?: true;
   parts?: (PartToken<T> | TemplateToken<T>)[];
 }
 

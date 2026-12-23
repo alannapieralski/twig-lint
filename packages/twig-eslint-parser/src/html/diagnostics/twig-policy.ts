@@ -8,38 +8,19 @@ import type { TwigBlockSummary } from '../../twig/blocks.js';
 import type { MarkupElement } from './markup-elements.js';
 
 export type TwigPolicySource = {
-  readonly text: string;
   readonly blocks: readonly TwigBlockSummary[];
   readonly elements: readonly MarkupElement[];
   readonly elementsByTagStart: ReadonlyMap<number, MarkupElement>;
 };
 
 type TwigPolicy = {
-  readonly text: string;
   readonly blocks: readonly TwigBlockSummary[];
-  readonly elementsClosedByALiteralEndTag: ReadonlySet<object>;
   readonly branchSpans: readonly Range[];
   readonly elementsByTagStart: ReadonlyMap<number, MarkupElement>;
   readonly firstCloseAcrossBranchesByName: ReadonlyMap<string, number>;
 };
 
-const TWIG_DELIMITER = /\{[{%#]/;
-
-function holdsTwig(writtenTag: string): boolean {
-  return TWIG_DELIMITER.test(writtenTag);
-}
-
 type StrayEndTag = Extract<ParseError, { code: 'x-invalid-end-tag' }>;
-
-function mayCloseAnElementNamedByTwig(error: StrayEndTag, text: string): boolean {
-  const element = error.openElement;
-  if (!element) {
-    return false;
-  }
-  const isNameGluedToTwig = holdsTwig(text.slice(...element.openStart.range));
-  const extendsTheWrittenName = error.name.startsWith(element.name) && error.name !== element.name;
-  return isNameGluedToTwig && extendsTheWrittenName;
-}
 
 function findFirstCloseAcrossBranchesByName(elements: readonly MarkupElement[], blocks: readonly TwigBlockSummary[]): Map<string, number> {
   const firstCloseByName = new Map<string, number>();
@@ -65,14 +46,13 @@ function isOpenTagSameOnEveryBranch(tagStart: number, policy: TwigPolicy): boole
 
 function isEndTagKept(error: StrayEndTag, policy: TwigPolicy): boolean {
   const isInBranch = isInsideTwigBranch(error.range[0], policy.branchSpans);
-  const isAnyNameBuiltByTwig = holdsTwig(policy.text.slice(...error.range)) || mayCloseAnElementNamedByTwig(error, policy.text);
   const closedAcrossBranchesAt = policy.firstCloseAcrossBranchesByName.get(pairingKeyOf(error.name)) ?? Infinity;
   const wasClosedAcrossBranchesBefore = closedAcrossBranchesAt < error.range[0];
-  return !isInBranch && !isAnyNameBuiltByTwig && !wasClosedAcrossBranchesBefore;
+  return !isInBranch && !wasClosedAcrossBranchesBefore;
 }
 
 function isUnclosedElementKept(error: Extract<ParseError, { code: 'x-unclosed-element' }>, policy: TwigPolicy): boolean {
-  return !policy.elementsClosedByALiteralEndTag.has(error.element) && isSameOnEveryTwigBranch(error.element.range, policy.blocks);
+  return isSameOnEveryTwigBranch(error.element.range, policy.blocks);
 }
 
 function isKeptByPolicy(error: ParseError, policy: TwigPolicy): boolean {
@@ -93,18 +73,15 @@ function isKeptByPolicy(error: ParseError, policy: TwigPolicy): boolean {
 }
 
 /**
- * Keeps the markup errors whose truth does not depend on which Twig branch renders or on what a print outputs.
+ * Keeps the markup errors whose truth does not depend on which Twig branch renders.
  *
  * @param errors - The errors the HTML parser raised, in any order.
  * @param source - The template's Twig blocks and elements.
  * @returns The errors to report.
  */
 export function applyTwigPolicy(errors: readonly ParseError[], source: TwigPolicySource): ParseError[] {
-  const strayEndTags = errors.filter((error) => error.code === 'x-invalid-end-tag').filter((error) => mayCloseAnElementNamedByTwig(error, source.text));
   const policy: TwigPolicy = {
-    text: source.text,
     blocks: source.blocks,
-    elementsClosedByALiteralEndTag: new Set(strayEndTags.flatMap((error) => error.openElement ?? [])),
     branchSpans: findTwigBranchSpans(source.blocks),
     elementsByTagStart: source.elementsByTagStart,
     firstCloseAcrossBranchesByName: findFirstCloseAcrossBranchesByName(source.elements, source.blocks),

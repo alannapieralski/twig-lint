@@ -96,6 +96,7 @@ export function constructTree(tokens: AnyToken[], extraVoidElements: readonly st
     rootNode,
     errors: [],
     selfClosedElementsByName: new Map(),
+    templateNamedElements: new Set<AnyContextualNode>(),
     voidElements: new Set([...VOID_ELEMENTS, ...extraVoidElements.map((name) => name.toLowerCase())]),
   };
 
