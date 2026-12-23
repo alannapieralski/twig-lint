@@ -1,7 +1,7 @@
-import { ConstructTreeContextTypes } from "../constants/index.js";
-import { DocumentNode } from "./node.js";
-import { AnyContextualNode } from "./contextual-node.js";
-import { ParseError } from "./parse-error.js";
+import type { ConstructTreeContextTypes } from '../constants/index.js';
+import type { DocumentNode } from './node.js';
+import type { AnyContextualNode } from './contextual-node.js';
+import type { ParseError } from './parse-error.js';
 
 export type ConstructTreeState<N extends AnyContextualNode> = {
   caretPosition: number;

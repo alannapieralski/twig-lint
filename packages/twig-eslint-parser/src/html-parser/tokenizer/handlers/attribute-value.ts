@@ -1,15 +1,16 @@
-import { TokenizerContextTypes, TokenTypes } from "../../constants/index.js";
-import { isWhitespace, reportEndOfInputInTag } from "../../utils/index.js";
-import type { TemplateKind, TokenizerState, Range } from "../../types/index.js";
-import { CharsBuffer } from "../chars-buffer.js";
+import { TokenizerContextTypes, TokenTypes } from '../../constants/index.js';
+import { isWhitespace, reportEndOfInputInTag } from '../../utils/index.js';
+import type { CharsBuffer } from '../chars-buffer.js';
+import type { TemplateKind, TokenizerState, Range } from '../../types/index.js';
 
 export function parse(chars: CharsBuffer, state: TokenizerState) {
   const value = chars.value();
+
   if (value === '"' || value === "'") {
     return parseWrapper(state);
   }
 
-  if (value === ">") {
+  if (value === '>') {
     return parseTagEnd(state);
   }
 
@@ -22,15 +23,19 @@ export function parse(chars: CharsBuffer, state: TokenizerState) {
 }
 
 export function parseTemplate(kind: TemplateKind, state: TokenizerState) {
-  if (kind === "tag") {
-    state.contextParams[TokenizerContextTypes.AttributeValueBare] = { isAfterTwigTag: true };
+  if (kind === 'tag') {
+    state.contextParams[TokenizerContextTypes.AttributeValueBare] = {
+      isAfterTwigTag: true 
+    };
   }
+
   parseBare(state);
 }
 
 function parseWrapper(state: TokenizerState) {
   const wrapper = state.decisionBuffer.value();
   const range: Range = [state.sourceCode.index(), state.sourceCode.index() + 1];
+
   state.tokens.push({
     type: TokenTypes.AttributeValueWrapperStart,
     value: wrapper,
@@ -41,9 +46,11 @@ function parseWrapper(state: TokenizerState) {
   state.accumulatedContent.clear();
   state.decisionBuffer.clear();
   state.currentContext = TokenizerContextTypes.AttributeValueWrapped;
+
   state.contextParams[TokenizerContextTypes.AttributeValueWrapped] = {
     wrapper: wrapper,
   };
+
   state.sourceCode.next();
 }
 

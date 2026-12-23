@@ -1,6 +1,6 @@
-import { TokenTypes } from "../constants/index.js";
-import { SourceLocation } from "./source-location.js";
-import { Range } from "./range.js";
+import type { TokenTypes } from '../constants/index.js';
+import type { SourceLocation } from './source-location.js';
+import type { Range } from './range.js';
 
 export interface BaseToken {
   value: string;

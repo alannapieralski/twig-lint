@@ -1,8 +1,10 @@
-import { TokenizerState, Range } from "../types/index.js";
+import type { TokenizerState, Range } from '../types/index.js';
 
 export function calculateTokenCharactersRange(
   state: TokenizerState,
-  { keepBuffer }: { keepBuffer: boolean }
+  { keepBuffer }: {
+    keepBuffer: boolean 
+  }
 ): Range {
   const startPosition =
     state.sourceCode.index() -

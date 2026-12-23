@@ -1,4 +1,4 @@
-import { ContextualDocumentNode, DocumentNode } from "../types/index.js";
+import type { ContextualDocumentNode, DocumentNode } from '../types/index.js';
 
 export function clearParent(ast: ContextualDocumentNode): DocumentNode {
   const cleanAst = ast;

@@ -2,13 +2,13 @@ import {
   ConstructTreeContextTypes,
   NodeTypes,
   TokenTypes,
-} from "../../constants/index.js";
-import {
+} from '../../constants/index.js';
+import { cloneRange, cloneLocation, initAttributesIfNone } from '../../utils/index.js';
+import type {
   AnyToken,
   ConstructTreeState,
   ContextualDoctypeNode,
-} from "../../types/index.js";
-import { cloneRange, cloneLocation, initAttributesIfNone } from "../../utils/index.js";
+} from '../../types/index.js';
 
 const ATTRIBUTE_START_TOKENS = [
   TokenTypes.DoctypeAttributeWrapperStart,

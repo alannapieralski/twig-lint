@@ -1,10 +1,10 @@
-import { Range, TemplateWrapper } from "../types/index.js";
+import type { Range, TemplateWrapper } from '../types/index.js';
 
 export enum CharsType {
-  HTML = "HTML",
-  OpenTemplate = "OpenTemplate",
-  Template = "Template",
-  CloseTemplate = "CloseTemplate",
+  HTML = 'HTML',
+  OpenTemplate = 'OpenTemplate',
+  Template = 'Template',
+  CloseTemplate = 'CloseTemplate',
 }
 
 export class Chars {

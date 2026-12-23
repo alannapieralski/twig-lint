@@ -1,5 +1,5 @@
-import { Range } from "../types/index.js";
-import { getLineInfo } from "./get-line-info.js";
+import { getLineInfo } from './get-line-info.js';
+import type { Range } from '../types/index.js';
 
 export function calculateTokenLocation(source: string, range: Range) {
   return {

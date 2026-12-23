@@ -1,4 +1,4 @@
-import { TokenizerContextTypes, TokenTypes } from "../../constants/index.js";
+import { TokenizerContextTypes, TokenTypes } from '../../constants/index.js';
 import {
   calculateTokenPosition,
   createParts,
@@ -6,21 +6,21 @@ import {
   isWhitespace,
   readTagName,
   reportEndOfInputInTag,
-} from "../../utils/index.js";
-import type { TokenizerState } from "../../types/index.js";
-import { CharsBuffer } from "../chars-buffer.js";
+} from '../../utils/index.js';
+import type { CharsBuffer } from '../chars-buffer.js';
+import type { TokenizerState } from '../../types/index.js';
 
 const OPEN_TAG_START_TYPES: ReadonlyMap<string, TokenTypes> = new Map([
-  ["script", TokenTypes.OpenScriptTagStart],
-  ["style", TokenTypes.OpenStyleTagStart],
+  ['script', TokenTypes.OpenScriptTagStart],
+  ['style', TokenTypes.OpenStyleTagStart],
 ]);
 
 export function parse(chars: CharsBuffer, state: TokenizerState) {
-  if (chars.value() === ">") {
+  if (chars.value() === '>') {
     return parseTagEnd(state);
   }
 
-  if (chars.value() === "/") {
+  if (chars.value() === '/') {
     return reconsumeInAttributes(state);
   }
 
@@ -34,19 +34,28 @@ export function parse(chars: CharsBuffer, state: TokenizerState) {
 }
 
 function pushOpenTagStart(state: TokenizerState): string {
-  const tagName = readTagName(state.accumulatedContent, "<");
-  const position = calculateTokenPosition(state, { keepBuffer: false });
+  const tagName = readTagName(state.accumulatedContent, '<');
+
+  const position = calculateTokenPosition(state, {
+    keepBuffer: false 
+  });
+
   const parts = createParts(state, TokenTypes.OpenTagStart);
 
   state.tokens.push({
     type: (OPEN_TAG_START_TYPES.get(tagName) ?? TokenTypes.OpenTagStart) as TokenTypes.OpenTagStart,
     name: tagName,
-    ...(isTemplateName(state.accumulatedContent, tagName) && { isNameTemplate: true }),
+    ...(isTemplateName(state.accumulatedContent, tagName) && {
+      isNameTemplate: true 
+    }),
     value: state.accumulatedContent.value(),
     range: position.range,
     loc: position.loc,
-    ...(parts.length > 0 && { parts }),
+    ...(parts.length > 0 && {
+      parts 
+    }),
   });
+
   return tagName;
 }
 
@@ -56,7 +65,11 @@ function reconsumeInAttributes(state: TokenizerState) {
   state.accumulatedContent.clear();
   state.decisionBuffer.clear();
   state.currentContext = TokenizerContextTypes.Attributes;
-  state.contextParams[TokenizerContextTypes.Attributes] = { tagName, attributeNameRanges: new Map() };
+
+  state.contextParams[TokenizerContextTypes.Attributes] = {
+    tagName,
+    attributeNameRanges: new Map() 
+  };
 }
 
 function parseWhitespace(state: TokenizerState) {
@@ -65,7 +78,12 @@ function parseWhitespace(state: TokenizerState) {
   state.accumulatedContent.clear();
   state.decisionBuffer.clear();
   state.currentContext = TokenizerContextTypes.Attributes;
-  state.contextParams[TokenizerContextTypes.Attributes] = { tagName, attributeNameRanges: new Map() };
+
+  state.contextParams[TokenizerContextTypes.Attributes] = {
+    tagName,
+    attributeNameRanges: new Map() 
+  };
+
   state.sourceCode.next();
 }
 
@@ -75,7 +93,10 @@ function parseTagEnd(state: TokenizerState) {
   state.decisionBuffer.clear();
   state.accumulatedContent.clear();
   state.currentContext = TokenizerContextTypes.OpenTagEnd;
-  state.contextParams[TokenizerContextTypes.OpenTagEnd] = { tagName };
+
+  state.contextParams[TokenizerContextTypes.OpenTagEnd] = {
+    tagName 
+  };
 }
 
 export function handleContentEnd(state: TokenizerState) {

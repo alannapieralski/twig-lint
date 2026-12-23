@@ -1,5 +1,6 @@
-import { ConstructTreeContextTypes, TokenTypes } from "../../constants/index.js";
-import {
+import { ConstructTreeContextTypes, TokenTypes } from '../../constants/index.js';
+import { createNodeFrom, pairingKeyOf, updateNodeEnd } from '../../utils/index.js';
+import type {
   AnyToken,
   CloseTagNode,
   ConstructTreeState,
@@ -8,8 +9,7 @@ import {
   OpenTagStartNode,
   NamedToken,
   Token,
-} from "../../types/index.js";
-import { createNodeFrom, pairingKeyOf, updateNodeEnd } from "../../utils/index.js";
+} from '../../types/index.js';
 
 const ATTRIBUTE_START_TOKENS = [
   TokenTypes.AttributeKey,
@@ -21,6 +21,7 @@ function handleOpenTagStart(
   token: NamedToken<TokenTypes.OpenTagStart>
 ) {
   state.currentNode.openStart = createNodeFrom(token) as OpenTagStartNode;
+
   state.currentContext = {
     parentRef: state.currentContext,
     type: ConstructTreeContextTypes.TagName,
@@ -49,13 +50,15 @@ function handleOpenTagEnd(
   updateNodeEnd(state.currentNode, token);
 
   if (
-    state.voidElements.has(tagName ?? "") ||
-    state.currentNode.openEnd.value === "/>"
+    state.voidElements.has(tagName ?? '') ||
+    state.currentNode.openEnd.value === '/>'
   ) {
     state.currentNode.selfClosing = true;
-    if (state.currentNode.openEnd.value === "/>") {
-      state.selfClosedElementsByName.set(pairingKeyOf(tagName ?? ""), state.currentNode);
+
+    if (state.currentNode.openEnd.value === '/>') {
+      state.selfClosedElementsByName.set(pairingKeyOf(tagName ?? ''), state.currentNode);
     }
+
     state.currentNode = state.currentNode.parentRef;
     state.currentContext = state.currentContext.parentRef;
     state.caretPosition++;
@@ -64,10 +67,12 @@ function handleOpenTagEnd(
   }
 
   state.currentNode.selfClosing = false;
+
   state.currentContext = {
     parentRef: state.currentContext,
     type: ConstructTreeContextTypes.TagContent,
   };
+
   state.caretPosition++;
 
   return state;

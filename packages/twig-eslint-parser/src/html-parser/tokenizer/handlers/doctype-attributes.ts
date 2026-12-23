@@ -1,14 +1,14 @@
-import { TokenizerContextTypes, TokenTypes } from "../../constants/index.js";
-import { isWhitespace, reportEndOfInputInTag } from "../../utils/index.js";
-import type { Range, TemplateKind, TokenizerState } from "../../types/index.js";
-import { CharsBuffer } from "../chars-buffer.js";
+import { TokenizerContextTypes, TokenTypes } from '../../constants/index.js';
+import { isWhitespace, reportEndOfInputInTag } from '../../utils/index.js';
+import type { CharsBuffer } from '../chars-buffer.js';
+import type { Range, TemplateKind, TokenizerState } from '../../types/index.js';
 
 export function parse(chars: CharsBuffer, state: TokenizerState) {
   if (chars.value() === '"' || chars.value() === "'") {
     return parseWrapper(state);
   }
 
-  if (chars.value() === ">") {
+  if (chars.value() === '>') {
     return parseClosingCornerBrace(state);
   }
 
@@ -26,10 +26,12 @@ export function parseTemplate(_kind: TemplateKind, state: TokenizerState) {
 
 function parseWrapper(state: TokenizerState) {
   const wrapper = state.decisionBuffer.value();
+
   const range: Range = [
     state.sourceCode.index(),
     state.sourceCode.index() + wrapper.length,
   ];
+
   state.tokens.push({
     type: TokenTypes.DoctypeAttributeWrapperStart,
     value: wrapper,
@@ -40,9 +42,11 @@ function parseWrapper(state: TokenizerState) {
   state.accumulatedContent.clear();
   state.decisionBuffer.clear();
   state.currentContext = TokenizerContextTypes.DoctypeAttributeWrapped;
+
   state.contextParams[TokenizerContextTypes.DoctypeAttributeWrapped] = {
     wrapper: wrapper,
   };
+
   state.sourceCode.next();
 }
 

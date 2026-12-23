@@ -1,11 +1,11 @@
-import { ConstructTreeContextTypes, TokenTypes } from "../../constants/index.js";
-import {
+import { ConstructTreeContextTypes, TokenTypes } from '../../constants/index.js';
+import { createNodeFrom } from '../../utils/index.js';
+import type {
   AnyToken,
   AttributeKeyNode,
   ConstructTreeState,
   ContextualTagNode,
-} from "../../types/index.js";
-import { createNodeFrom } from "../../utils/index.js";
+} from '../../types/index.js';
 
 const OPEN_TAG_END_TOKENS = [
   TokenTypes.OpenTagEnd,
@@ -58,6 +58,7 @@ function handleAttributeAssignment(
     parentRef: state.currentContext,
     type: ConstructTreeContextTypes.AttributeValue,
   };
+
   state.caretPosition++;
 
   return state;

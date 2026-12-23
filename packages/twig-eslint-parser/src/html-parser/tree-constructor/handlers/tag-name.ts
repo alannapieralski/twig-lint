@@ -1,16 +1,17 @@
-import { TokenTypes } from "../../constants/index.js";
-import {
+import { TokenTypes } from '../../constants/index.js';
+import type {
   AnyToken,
   ConstructTreeState,
   NamedToken,
   ContextualTagNode,
-} from "../../types/index.js";
+} from '../../types/index.js';
 
 function handleTagOpenStart(
   state: ConstructTreeState<ContextualTagNode>,
   token: NamedToken<TokenTypes.OpenTagStart>
 ) {
   state.currentNode.name = token.name;
+
   if (token.isNameTemplate) {
     state.templateNamedElements.add(state.currentNode);
   }

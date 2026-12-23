@@ -1,8 +1,8 @@
-import { TokenTypes } from "../constants/index.js";
-import { Chars, CharsType } from "../tokenizer/chars.js";
-import { AnyToken, TokenizerState } from "../types/index.js";
-import { calculateTokenPosition } from "./calculate-token-position.js";
-import { createParts } from "./templates.js";
+import { Chars, CharsType } from '../tokenizer/chars.js';
+import { calculateTokenPosition } from './calculate-token-position.js';
+import { createParts } from './templates.js';
+import type { AnyToken, TokenizerState } from '../types/index.js';
+import type { TokenTypes } from '../constants/index.js';
 
 /**
  * Moves the pending HTML text in the decision buffer into the content, except its last characters.
@@ -12,11 +12,14 @@ import { createParts } from "./templates.js";
  */
 export function moveIntoContentExceptLast(state: TokenizerState, keptLength: number): void {
   const pending = state.decisionBuffer.first();
+
   if (!pending || pending.isTemplate || pending.value.length <= keptLength) {
     return;
   }
+
   const [start, end] = pending.range;
   const splitAt = end - keptLength;
+
   state.accumulatedContent.concat(new Chars(CharsType.HTML, pending.value.slice(0, -keptLength), [start, splitAt]));
   state.decisionBuffer.clear();
   state.decisionBuffer.concat(new Chars(CharsType.HTML, pending.value.slice(-keptLength), [splitAt, end]));
@@ -40,10 +43,15 @@ export type EndOfInputTokenType =
 export function pushContentAtEndOfInput(state: TokenizerState, type: EndOfInputTokenType): void {
   state.accumulatedContent.concatBuffer(state.decisionBuffer);
   state.decisionBuffer.clear();
+
   if (state.accumulatedContent.length() === 0) {
     return;
   }
-  const position = calculateTokenPosition(state, { keepBuffer: false });
+
+  const position = calculateTokenPosition(state, {
+    keepBuffer: false 
+  });
+
   state.tokens.push({
     type,
     value: state.accumulatedContent.value(),
@@ -51,5 +59,6 @@ export function pushContentAtEndOfInput(state: TokenizerState, type: EndOfInputT
     loc: position.loc,
     parts: createParts(state, type),
   } as AnyToken);
+
   state.accumulatedContent.clear();
 }

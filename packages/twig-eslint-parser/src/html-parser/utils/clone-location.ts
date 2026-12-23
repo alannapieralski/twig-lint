@@ -1,4 +1,4 @@
-import { SourceLocation } from "../types/source-location.js";
+import type { SourceLocation } from '../types/source-location.js';
 
 export function cloneLocation(loc: SourceLocation): SourceLocation {
   return {

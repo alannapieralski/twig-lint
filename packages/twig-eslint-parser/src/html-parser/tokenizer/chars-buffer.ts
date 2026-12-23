@@ -1,10 +1,11 @@
-import { Chars } from "./chars.js";
+import type { Chars } from './chars.js';
 
 export class CharsBuffer {
   public charsBuffer: Chars[] = [];
 
   public concat(chars: Chars) {
     const last = this.last();
+
     if (!last || last.isTemplate || chars.isTemplate) {
       this.charsBuffer.push(chars);
     } else {
@@ -15,11 +16,14 @@ export class CharsBuffer {
   public concatBuffer(buffer: CharsBuffer) {
     const last = this.last();
     const first = buffer.first();
+
     if (last?.isTemplate === false && first?.isTemplate === false) {
       last.concat(first);
       this.charsBuffer.push(...buffer.charsBuffer.slice(1));
+
       return;
     }
+
     this.charsBuffer.push(...buffer.charsBuffer);
   }
 
@@ -42,7 +46,8 @@ export class CharsBuffer {
   }
 
   public value() {
-    const v = this.charsBuffer.map((chars) => chars.value).join("");
+    const v = this.charsBuffer.map((chars) => chars.value).join('');
+
     return v;
   }
 

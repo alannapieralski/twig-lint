@@ -1,11 +1,11 @@
-import { TokenizerContextTypes, TokenTypes } from "../constants/index.js";
-import { CharsBuffer } from "../tokenizer/chars-buffer.js";
-import { SourceCode } from "../tokenizer/source-code.js";
-import { TemplateInfo } from "./template.js";
-import { ParseError } from "./parse-error.js";
-import { Range } from "./range.js";
-import { AnyToken } from "./token.js";
-import { TokenAdapter } from "./token-adapter.js";
+import type { TokenizerContextTypes, TokenTypes } from '../constants/index.js';
+import type { CharsBuffer } from '../tokenizer/chars-buffer.js';
+import type { SourceCode } from '../tokenizer/source-code.js';
+import type { TemplateInfo } from './template.js';
+import type { ParseError } from './parse-error.js';
+import type { Range } from './range.js';
+import type { AnyToken } from './token.js';
+import type { TokenAdapter } from './token-adapter.js';
 
 type ContextParams = {
   [TokenizerContextTypes.AttributeValueWrapped]?: {
@@ -38,7 +38,7 @@ type ContextParams = {
 };
 
 export type TokenizerState = {
-  mode: "template" | "default";
+  mode: 'template' | 'default';
   currentContext: TokenizerContextTypes;
   contextParams: ContextParams;
   decisionBuffer: CharsBuffer;

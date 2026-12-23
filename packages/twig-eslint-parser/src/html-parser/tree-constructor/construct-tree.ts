@@ -1,9 +1,7 @@
-import { ConstructTreeContextTypes, NodeTypes } from "../constants/index.js";
-import { AnyContextualNode, ConstructTreeState, DocumentNode, Range, AnyToken } from "../types/index.js";
-import { SourceLocation } from "../types/source-location.js";
-import { extendNodeEndToLastChild, first, last } from "../utils/index.js";
-import { reportUnclosedElement } from "./element-errors.js";
-import { cloneLocation } from "../utils/clone-location.js";
+import { ConstructTreeContextTypes, NodeTypes } from '../constants/index.js';
+import { extendNodeEndToLastChild, first, last } from '../utils/index.js';
+import { cloneLocation } from '../utils/clone-location.js';
+import { reportUnclosedElement } from './element-errors.js';
 import {
   tagContent,
   tag,
@@ -17,7 +15,9 @@ import {
   doctypeAttribute,
   scriptTag,
   styleTag,
-} from "./handlers/index.js";
+} from './handlers/index.js';
+import type { SourceLocation } from '../types/source-location.js';
+import type { AnyContextualNode, ConstructTreeState, DocumentNode, Range, AnyToken } from '../types/index.js';
 
 const contextHandlers = {
   [ConstructTreeContextTypes.TagContent]: tagContent,
@@ -35,6 +35,7 @@ const contextHandlers = {
 };
 
 const EMPTY_RANGE: Range = [0, 0];
+
 const EMPTY_LOC: SourceLocation = {
   start: {
     line: 1,
@@ -47,21 +48,21 @@ const EMPTY_LOC: SourceLocation = {
 };
 
 const VOID_ELEMENTS = [
-  "area",
-  "base",
-  "br",
-  "col",
-  "embed",
-  "hr",
-  "img",
-  "input",
-  "keygen",
-  "link",
-  "meta",
-  "param",
-  "source",
-  "track",
-  "wbr",
+  'area',
+  'base',
+  'br',
+  'col',
+  'embed',
+  'hr',
+  'img',
+  'input',
+  'keygen',
+  'link',
+  'meta',
+  'param',
+  'source',
+  'track',
+  'wbr',
 ];
 
 export function constructTree(tokens: AnyToken[], extraVoidElements: readonly string[] = []) {
@@ -70,14 +71,16 @@ export function constructTree(tokens: AnyToken[], extraVoidElements: readonly st
     parentRef: undefined,
     content: [],
   };
+
   const lastToken = last(tokens);
   const firstToken = first(tokens);
   const range: Range = lastToken ? [0, lastToken.range[1]] : EMPTY_RANGE;
+
   const loc = lastToken
     ? {
-        start: cloneLocation(firstToken.loc).start,
-        end: cloneLocation(lastToken.loc).end,
-      }
+      start: cloneLocation(firstToken.loc).start,
+      end: cloneLocation(lastToken.loc).end,
+    }
     : EMPTY_LOC;
 
   loc.start.line = 1;
@@ -101,10 +104,14 @@ export function constructTree(tokens: AnyToken[], extraVoidElements: readonly st
   };
 
   const positionOffset = state!.caretPosition;
+
   processTokens(tokens, state!, positionOffset);
   endElementsLeftOpen(state!, state!.currentNode);
 
-  return { state, ast: state!.rootNode };
+  return {
+    state,
+    ast: state!.rootNode 
+  };
 }
 
 function endElementsLeftOpen(state: ConstructTreeState<any>, node: AnyContextualNode | undefined) {
@@ -120,9 +127,11 @@ function processTokens(
   positionOffset: number
 ) {
   let tokenIndex = state.caretPosition - positionOffset;
+
   while (tokenIndex < tokens.length) {
     const token = tokens[tokenIndex];
     const handler = contextHandlers[state.currentContext.type].construct;
+
     // @ts-ignore
     state = handler(token, state);
     tokenIndex = state.caretPosition - positionOffset;

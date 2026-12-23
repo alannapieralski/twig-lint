@@ -2,9 +2,9 @@ import {
   ConstructTreeContextTypes,
   NodeTypes,
   TokenTypes,
-} from "../../constants/index.js";
-import { AnyToken, ConstructTreeState, ContextualTagNode } from "../../types/index.js";
-import { cloneRange, cloneLocation, initAttributesIfNone } from "../../utils/index.js";
+} from '../../constants/index.js';
+import { cloneRange, cloneLocation, initAttributesIfNone } from '../../utils/index.js';
+import type { AnyToken, ConstructTreeState, ContextualTagNode } from '../../types/index.js';
 
 const ATTRIBUTE_START_TOKENS = [
   TokenTypes.AttributeKey,

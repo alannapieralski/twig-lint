@@ -2,8 +2,18 @@ import {
   ConstructTreeContextTypes,
   NodeTypes,
   TokenTypes,
-} from "../../constants/index.js";
+} from '../../constants/index.js';
 import {
+  cloneRange,
+  extendNodeEndToLastChild,
+  reportError,
+  pairingKeyOf,
+  createNodeFrom,
+  cloneLocation,
+  initChildrenIfNone,
+} from '../../utils/index.js';
+import { reportUnclosedElement } from '../element-errors.js';
+import type {
   ConstructTreeState,
   AnyToken,
   ContextualTagNode,
@@ -17,17 +27,7 @@ import {
   CompositeToken,
   RawContentNode,
   TagNode,
-} from "../../types/index.js";
-import {
-  cloneRange,
-  extendNodeEndToLastChild,
-  reportError,
-  pairingKeyOf,
-  createNodeFrom,
-  cloneLocation,
-  initChildrenIfNone,
-} from "../../utils/index.js";
-import { reportUnclosedElement } from "../element-errors.js";
+} from '../../types/index.js';
 
 function handleOpenTagStart(
   state: ConstructTreeState<ContextualTagNode>,
@@ -47,6 +47,7 @@ function handleOpenTagStart(
   state.currentNode.children.push(tagNode);
 
   state.currentNode = tagNode;
+
   state.currentContext = {
     parentRef: state.currentContext,
     type: ConstructTreeContextTypes.Tag,
@@ -57,10 +58,11 @@ function handleOpenTagStart(
 
 function findOpenTagClosedBy(node: ContextualTagNode, closeTagKey: string): ContextualTagNode | undefined {
   for (let open: ContextualTagNode | undefined = node; open?.type === NodeTypes.Tag; open = open.parentRef as ContextualTagNode | undefined) {
-    if (pairingKeyOf(open.name ?? "") === closeTagKey) {
+    if (pairingKeyOf(open.name ?? '') === closeTagKey) {
       return open;
     }
   }
+
   return undefined;
 }
 
@@ -68,7 +70,9 @@ function findOpenTagClosedByTemplateName(state: ConstructTreeState<ContextualTag
   if (token.type !== TokenTypes.CloseTag || state.currentNode.type !== NodeTypes.Tag || state.voidElements.has(token.name)) {
     return undefined;
   }
+
   const isEitherNameTemplate = token.isNameTemplate || state.templateNamedElements.has(state.currentNode);
+
   return isEitherNameTemplate ? state.currentNode : undefined;
 }
 
@@ -83,16 +87,24 @@ function reportInvalidEndTag(state: ConstructTreeState<ContextualTagNode>, token
   if (state.voidElements.has(name)) {
     return;
   }
+
   const openElement = state.currentNode.type === NodeTypes.Tag ? (state.currentNode as unknown as TagNode) : undefined;
   const selfClosedElement = state.selfClosedElementsByName.get(pairingKeyOf(name)) as unknown as TagNode | undefined;
-  reportError(state, { code: "x-invalid-end-tag", range: cloneRange(token.range), name, openElement, selfClosedElement });
+
+  reportError(state, {
+    code: 'x-invalid-end-tag',
+    range: cloneRange(token.range),
+    name,
+    openElement,
+    selfClosedElement 
+  });
 }
 
 function handleCloseTag(
   state: ConstructTreeState<ContextualTagNode>,
   token: AnyToken
 ) {
-  const closeTagName = token.type === TokenTypes.CloseTag ? token.name : "";
+  const closeTagName = token.type === TokenTypes.CloseTag ? token.name : '';
   const closedTag = findOpenTagClosedBy(state.currentNode, pairingKeyOf(closeTagName)) ?? findOpenTagClosedByTemplateName(state, token);
 
   if (!closedTag) {
@@ -128,6 +140,7 @@ function handleCommentOpen(
 
   // @ts-ignore
   state.currentNode = commentNode;
+
   state.currentContext = {
     parentRef: state.currentContext,
     type: ConstructTreeContextTypes.Comment,
@@ -154,6 +167,7 @@ function handleDoctypeOpen(
 
   // @ts-ignore
   state.currentNode = doctypeNode;
+
   state.currentContext = {
     parentRef: state.currentContext,
     type: ConstructTreeContextTypes.Doctype,
@@ -167,6 +181,7 @@ function handleText(
   token: CompositeToken<TokenTypes.Text>
 ) {
   initChildrenIfNone(state.currentNode);
+
   const textNode = createNodeFrom(token) as TextNode;
 
   state.currentNode.children.push(textNode);
@@ -180,6 +195,7 @@ function handleRawContent(
   token: CompositeToken<TokenTypes.RawContent>
 ) {
   initChildrenIfNone(state.currentNode);
+
   const rawContentNode = createNodeFrom(token) as RawContentNode;
 
   state.currentNode.children.push(rawContentNode);
@@ -193,6 +209,7 @@ function handleOpenScriptTagStart(
   token: Token<TokenTypes.OpenScriptTagStart>
 ) {
   initChildrenIfNone(state.currentNode);
+
   const scriptNode: ContextualScriptTagNode = {
     type: NodeTypes.ScriptTag,
     parentRef: state.currentNode,
@@ -200,10 +217,12 @@ function handleOpenScriptTagStart(
     loc: cloneLocation(token.loc),
     attributes: [],
   };
+
   state.currentNode.children.push(scriptNode);
 
   // @ts-ignore
   state.currentNode = scriptNode;
+
   state.currentContext = {
     type: ConstructTreeContextTypes.ScriptTag,
     parentRef: state.currentContext,

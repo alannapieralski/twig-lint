@@ -1,13 +1,13 @@
-import { TokenTypes } from "../../constants/index.js";
-import {
+import { TokenTypes } from '../../constants/index.js';
+import { createNodeFrom, updateNodeEnd } from '../../utils/index.js';
+import type {
   AnyToken,
   CommentContentNode,
   CommentCloseNode,
   CommentOpenNode,
   ConstructTreeState,
   ContextualCommentNode,
-} from "../../types/index.js";
-import { createNodeFrom, updateNodeEnd } from "../../utils/index.js";
+} from '../../types/index.js';
 
 function handleCommentOpen(
   state: ConstructTreeState<ContextualCommentNode>,
