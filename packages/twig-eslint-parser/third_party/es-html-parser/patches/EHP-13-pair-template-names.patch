@@ -1,0 +1,145 @@
+Description: Pair an element named entirely by a template with any closing tag
+ When no open element has the closing tag's written name, and either the
+ closing tag or the innermost open element is named by a template alone, the
+ closing tag closes that element: what the template prints is unknown.
+Author: Numiko
+Origin: vendor
+Forwarded: no
+Test: test/parser/parse-for-eslint.test.ts, test/parser/diagnostics.test.ts
+Last-Update: 2026-12-23
+---
+diff --git a/src/tokenizer/handlers/close-tag.ts b/src/tokenizer/handlers/close-tag.ts
+index b85299f..6feaeb8 100644
+--- a/src/tokenizer/handlers/close-tag.ts
++++ b/src/tokenizer/handlers/close-tag.ts
+@@ -1,5 +1,5 @@
+ import { TokenizerContextTypes, TokenTypes } from "../../constants/index.js";
+-import { calculateTokenPosition, readTagName, reportEndOfInputInTag } from "../../utils/index.js";
++import { calculateTokenPosition, isTemplateName, readTagName, reportEndOfInputInTag } from "../../utils/index.js";
+ import type { AnyToken, TokenizerState } from "../../types/index.js";
+ import { CharsBuffer } from "../chars-buffer.js";
+ 
+@@ -17,9 +17,11 @@ export function parse(chars: CharsBuffer, state: TokenizerState) {
+ function parseClosingCornerBrace(state: TokenizerState) {
+   const position = calculateTokenPosition(state, { keepBuffer: true });
+ 
++  const name = readTagName(state.accumulatedContent, "</");
+   state.tokens.push({
+     type: state.contextParams[TokenizerContextTypes.CloseTag]?.closeType ?? TokenTypes.CloseTag,
+-    name: readTagName(state.accumulatedContent, "</"),
++    name,
++    ...(isTemplateName(state.accumulatedContent, name) && { isNameTemplate: true }),
+     value: state.accumulatedContent.value() + state.decisionBuffer.value(),
+     range: position.range,
+     loc: position.loc,
+diff --git a/src/tokenizer/handlers/open-tag-start.ts b/src/tokenizer/handlers/open-tag-start.ts
+index caf89b3..7cab907 100644
+--- a/src/tokenizer/handlers/open-tag-start.ts
++++ b/src/tokenizer/handlers/open-tag-start.ts
+@@ -2,6 +2,7 @@ import { TokenizerContextTypes, TokenTypes } from "../../constants/index.js";
+ import {
+   calculateTokenPosition,
+   createParts,
++  isTemplateName,
+   isWhitespace,
+   readTagName,
+   reportEndOfInputInTag,
+@@ -40,6 +41,7 @@ function pushOpenTagStart(state: TokenizerState): string {
+   state.tokens.push({
+     type: (OPEN_TAG_START_TYPES.get(tagName) ?? TokenTypes.OpenTagStart) as TokenTypes.OpenTagStart,
+     name: tagName,
++    ...(isTemplateName(state.accumulatedContent, tagName) && { isNameTemplate: true }),
+     value: state.accumulatedContent.value(),
+     range: position.range,
+     loc: position.loc,
+diff --git a/src/tree-constructor/construct-tree.ts b/src/tree-constructor/construct-tree.ts
+index de48fa2..83c276d 100644
+--- a/src/tree-constructor/construct-tree.ts
++++ b/src/tree-constructor/construct-tree.ts
+@@ -96,6 +96,7 @@ export function constructTree(tokens: AnyToken[], extraVoidElements: readonly st
+     rootNode,
+     errors: [],
+     selfClosedElementsByName: new Map(),
++    templateNamedElements: new Set<AnyContextualNode>(),
+     voidElements: new Set([...VOID_ELEMENTS, ...extraVoidElements.map((name) => name.toLowerCase())]),
+   };
+ 
+diff --git a/src/tree-constructor/handlers/tag-content.ts b/src/tree-constructor/handlers/tag-content.ts
+index 66e8c50..66b0b5b 100644
+--- a/src/tree-constructor/handlers/tag-content.ts
++++ b/src/tree-constructor/handlers/tag-content.ts
+@@ -64,6 +64,14 @@ function findOpenTagClosedBy(node: ContextualTagNode, closeTagKey: string): Cont
+   return undefined;
+ }
+ 
++function findOpenTagClosedByTemplateName(state: ConstructTreeState<ContextualTagNode>, token: AnyToken): ContextualTagNode | undefined {
++  if (token.type !== TokenTypes.CloseTag || state.currentNode.type !== NodeTypes.Tag || state.voidElements.has(token.name)) {
++    return undefined;
++  }
++  const isEitherNameTemplate = token.isNameTemplate || state.templateNamedElements.has(state.currentNode);
++  return isEitherNameTemplate ? state.currentNode : undefined;
++}
++
+ function leaveElementUnclosed(state: ConstructTreeState<ContextualTagNode>) {
+   extendNodeEndToLastChild(state.currentNode);
+   reportUnclosedElement(state, state.currentNode);
+@@ -85,7 +93,7 @@ function handleCloseTag(
+   token: AnyToken
+ ) {
+   const closeTagName = token.type === TokenTypes.CloseTag ? token.name : "";
+-  const closedTag = findOpenTagClosedBy(state.currentNode, pairingKeyOf(closeTagName));
++  const closedTag = findOpenTagClosedBy(state.currentNode, pairingKeyOf(closeTagName)) ?? findOpenTagClosedByTemplateName(state, token);
+ 
+   if (!closedTag) {
+     reportInvalidEndTag(state, token, closeTagName);
+diff --git a/src/tree-constructor/handlers/tag-name.ts b/src/tree-constructor/handlers/tag-name.ts
+index 22ac9bd..4fb3c64 100644
+--- a/src/tree-constructor/handlers/tag-name.ts
++++ b/src/tree-constructor/handlers/tag-name.ts
+@@ -11,6 +11,9 @@ function handleTagOpenStart(
+   token: NamedToken<TokenTypes.OpenTagStart>
+ ) {
+   state.currentNode.name = token.name;
++  if (token.isNameTemplate) {
++    state.templateNamedElements.add(state.currentNode);
++  }
+ 
+   state.currentContext = state.currentContext.parentRef;
+ 
+diff --git a/src/types/construct-tree-state.ts b/src/types/construct-tree-state.ts
+index d7b7341..3fd4aeb 100644
+--- a/src/types/construct-tree-state.ts
++++ b/src/types/construct-tree-state.ts
+@@ -15,4 +15,5 @@ export type ConstructTreeState<N extends AnyContextualNode> = {
+   voidElements: ReadonlySet<string>;
+   errors: ParseError[];
+   selfClosedElementsByName: Map<string, AnyContextualNode>;
++  templateNamedElements: Set<AnyContextualNode>;
+ };
+diff --git a/src/types/token.ts b/src/types/token.ts
+index 7e09681..449dc41 100644
+--- a/src/types/token.ts
++++ b/src/types/token.ts
+@@ -26,6 +26,7 @@ export interface TemplateToken<T extends TokenTypes>
+ 
+ export interface NamedToken<T extends TokenTypes> extends Token<T> {
+   name: string;
++  isNameTemplate?: true;
+   parts?: (PartToken<T> | TemplateToken<T>)[];
+ }
+ 
+diff --git a/src/utils/tag-name.ts b/src/utils/tag-name.ts
+index 201a4a5..7581cc4 100644
+--- a/src/utils/tag-name.ts
++++ b/src/utils/tag-name.ts
+@@ -31,6 +31,10 @@ export function readTagName(buffer: CharsBuffer, opening: "<" | "</"): string {
+   return name;
+ }
+ 
++export function isTemplateName(buffer: CharsBuffer, name: string): boolean {
++  return buffer.getParts().some((chars) => chars.isTemplate && chars.value === name);
++}
++
+ export function pairingKeyOf(name: string): string {
+   return name.replace(WHITESPACE, "");
+ }

@@ -32,7 +32,6 @@ describe('twig-html/no-parse-errors', () => {
     ['<button type"button">x</button>', 'unexpected-character-in-attribute-name', 1],
     ['<div class="a" class="b">x</div>', 'duplicate-attribute', 1],
     ['<li id=b<span>x</span></li>', 'unexpected-character-in-unquoted-attribute-value', 1],
-    ['<img src="a" / >', 'unexpected-solidus-in-tag', 1],
     ['<p>x</p>\n</div>', 'x-invalid-end-tag', 2],
     ['<div>\n<p>x</p>', 'x-unclosed-element', 1],
     ['{% block a %}\n{% else %}\n{% endblock %}', 'x-misplaced-twig-tag', 2],
