@@ -15,7 +15,7 @@ const fixtureNames = readdirSync(fixturesDirectory).filter((name) => !name.endsW
 
 const parserOptionsByFixture: Readonly<Record<string, ParserOptions>> = {
   'custom-tag-raw-content.html': {
-    rawContentTags: ['custom-tag'] 
+    rawContentTags: ['markdown'] 
   },
 };
 
@@ -33,7 +33,7 @@ function findProblems(code: string): string[] {
 }
 
 describe('the markup tree of es-html-parser\'s own examples', () => {
-  it.each(fixtureNames)('%s has the tree es-html-parser records for it', (name) => {
+  it.each(fixtureNames)('%s has its recorded tree', (name) => {
     const { ast } = parseForESLint(readFixture(name), parserOptionsByFixture[name]);
     const recordedTree = readFixture(name.replace(/\.html(\.twig)?$/, '.tree.txt'));
 
@@ -61,10 +61,123 @@ describe('markup that ends early or leaves something out', () => {
     ['a print that ends a doctype value', '<!DOCTYPE a{{ b }}>', 'value: DoctypeAttributeValue 10-18 "a{{ b }}"'],
     ['a doctype with nothing in it', '<!DOCTYPE>a', 'close: DoctypeClose 9-10 ">"'],
     ['a doctype with a space before its >', '<!DOCTYPE html >a', 'close: DoctypeClose 15-16 ">"'],
+    ['the text of a comment that ends in --!>', '<!-- a --!>b', 'value: CommentContent 4-7 " a "'],
+    ['the end of a comment that ends in --!>', '<!-- a --!>b', 'close: CommentClose 7-11 "--!>"'],
+    ['the dashes at the start of a comment as text', '<!---- h ---->', 'value: CommentContent 4-11 "-- h --"'],
+    ['the end of a comment with extra dashes', '<!---- h ---->', 'close: CommentClose 11-14 "-->"'],
+    ['the content of a textarea that never ends', '<textarea>abc', 'RawContent 10-13 "abc"'],
+    ['an element after a textarea whose content ends in <', '<textarea>a <</textarea><b>c</b>', 'Tag 24-32 <b>'],
+    ['the / of a script end tag inside that end tag', '<script>a</script/><b>c</b>', 'close: CloseScriptTag 9-19 "</script/>"'],
   ])('keeps %s', (_, code, line) => {
     const tree = describeMarkupTree(parseForESLint(code).ast.body[0]);
 
     expect(tree.split('\n').map((treeLine) => treeLine.trim())).toContain(line);
+  });
+});
+
+describe('the tokens and comments of a template', () => {
+  const { ast } = parseForESLint('<a b="{{ c }}"><!-- d --></a><script>e</script>');
+
+  it('lists every token but those of comments', () => {
+    const tokens = ast.tokens.map((token) => {
+      const { type, range, value, name, parts } = token as {
+        type: string;
+        range: [number, number];
+        value: string;
+        name?: string;
+        parts?: {
+          type: string;
+          range: [number, number];
+          value: string 
+        }[] 
+      };
+
+      return {
+        type,
+        range,
+        value,
+        name,
+        parts: parts?.map((part) => [part.type, part.range, part.value]) 
+      };
+    });
+
+    expect(tokens).toEqual([
+      {
+        type: 'OpenTagStart',
+        range: [0, 2],
+        value: '<a',
+        name: 'a' 
+      },
+      {
+        type: 'AttributeKey',
+        range: [3, 4],
+        value: 'b',
+        parts: [] 
+      },
+      {
+        type: 'AttributeAssignment',
+        range: [4, 5],
+        value: '=' 
+      },
+      {
+        type: 'AttributeValueWrapperStart',
+        range: [5, 6],
+        value: '"' 
+      },
+      {
+        type: 'AttributeValue',
+        range: [6, 13],
+        value: '{{ c }}',
+        parts: [['Template', [6, 13], '{{ c }}']] 
+      },
+      {
+        type: 'AttributeValueWrapperEnd',
+        range: [13, 14],
+        value: '"' 
+      },
+      {
+        type: 'OpenTagEnd',
+        range: [14, 15],
+        value: '>' 
+      },
+      {
+        type: 'CloseTag',
+        range: [25, 29],
+        value: '</a>',
+        name: 'a' 
+      },
+      {
+        type: 'OpenScriptTagStart',
+        range: [29, 36],
+        value: '<script',
+        name: 'script' 
+      },
+      {
+        type: 'OpenScriptTagEnd',
+        range: [36, 37],
+        value: '>' 
+      },
+      {
+        type: 'ScriptTagContent',
+        range: [37, 38],
+        value: 'e',
+        parts: [] 
+      },
+      {
+        type: 'CloseScriptTag',
+        range: [38, 47],
+        value: '</script>',
+        name: 'script' 
+      },
+    ]);
+  });
+
+  it('lists the text of an HTML comment as a comment', () => {
+    expect(ast.comments).toMatchObject([{
+      type: 'CommentContent',
+      range: [19, 22],
+      value: ' d ' 
+    }]);
   });
 });
 

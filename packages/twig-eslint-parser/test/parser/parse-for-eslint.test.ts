@@ -1232,6 +1232,13 @@ describe('Twig as part of the markup structure', () => {
     expect(sourceOf(code, element['close'] as Node)).toBe('</{{element}}>');
   });
 
+  it('pairs elements named by a Twig print spaced differently in the open and close tags', () => {
+    const [document] = parse('<{{ a }}><b>x</{{a}}><i>y</i>').result.ast.body as unknown as Node[];
+    const topLevelNames = (document?.['children'] as Node[]).map((child) => child['name']);
+
+    expect(topLevelNames).toEqual(['{{ a }}', 'i']);
+  });
+
   it.each([
     ['before markup', '</><p>x</p>'],
     ['in text', 'Use a</> here<p>x</p>'],

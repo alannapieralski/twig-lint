@@ -252,8 +252,10 @@ How this is checked:
   twice are also not compared faithfully.
 - The markup in `test/fixtures/html` is es-html-parser's own examples, some with Twig in place of
   its template syntax. `test/parser/markup-tree.test.ts` compares each tree with the one
-  es-html-parser records, kept as text in `<name>.tree.txt`. It also compares the examples and 2,000
-  random nested templates with parse5, which reads HTML as a browser does.
+  es-html-parser records, kept as text in `<name>.tree.txt`. The tree of
+  `custom-tag-raw-content.html` is ours, recorded with our `rawContentTags` option, not
+  es-html-parser's. It also compares the other examples and 2,000 random nested templates with
+  parse5, which reads HTML as a browser does. That comparison covers tags, attributes and nesting.
 - On real templates (Drupal core, contributed modules and themes) the lexer matches
   Twig on every token and the output passes the same checks, apart from elements opened or closed
   in different Twig branches and a few templates with invalid HTML.

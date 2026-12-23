@@ -46,6 +46,7 @@ describe('twig-eslint-parser inside ESLint', () => {
     '{# eslint-disable no-restricted-syntax #}\n<p></p>',
     '{#- eslint-disable-next-line no-restricted-syntax -#}\n<p></p>',
     '<p></p> {# eslint-disable-line no-restricted-syntax -- a reason #}',
+    '<!-- eslint-disable no-restricted-syntax -->\n<p></p>',
   ])('obeys the directive in %j', async (code) => {
     const result = await lint(code, {
       'no-restricted-syntax': ['error', 'Tag'] 

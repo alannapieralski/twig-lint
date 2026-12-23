@@ -13,7 +13,7 @@ const CONTENT_PIECES = [
 ];
 
 const ELEMENTS: readonly ElementTags[] = [
-  ['<div>', '</div>'], ['<div>', '</DIV>'], ['<DIV\nhidden>', '</div>'], ['<p class="a">', '</p>'], ['<p\n  a\n  b="1"\n>', '</p>'],
+  ['<div>', '</div>'], ['<div>', '</DIV>'], ['<DIV\nhidden>', '</div>'], ['<p class="a">', '</p>'], ['<p\n  a\n  b="1"\n>', '</p>'], ['<p\r\n  a="1"\r\n>', '</p>'],
   ["<span id=b title='c'>", '</span>'], ['<a href=/x/y?z=1&w=2>', '</a>'], ['<a href="a>b">', '</a\n>'], ['<ul>', '</ul>'],
   ['<li>', '</li >'], ['<x-el a b=c>', '</x-el>'], ['<constructor>', '</constructor>'], ['<button type=button>', '</button>'],
   ['<i a="1"b="2">', '</i>'], ['<i / a>', '</i>'], ['<b/ c>', '</b>'], ['<i a=\n"q">', '</i>'], ['<i b=1\n c=2\td>', '</i>'],
