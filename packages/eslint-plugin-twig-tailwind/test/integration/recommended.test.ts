@@ -475,3 +475,34 @@ describe('valid Twig', () => {
     expect(result.messages).toEqual([]);
   });
 });
+
+describe('createConfig() defaults', () => {
+  it('keeps a text size and a separate line height apart', async () => {
+    const code = '<p class="text-sm leading-snug md:text-lg">x</p>';
+
+    const result = await lint(code, {
+      fix: true 
+    });
+
+    expect(result.output ?? code).toContain('leading-snug');
+  });
+
+  it('passes lineWrapping to the rule and still leaves Twig strings unwrapped', () => {
+    const rules = createConfig({
+      lineWrapping: {
+        preferSingleLine: true 
+      } 
+    }).rules;
+
+    expect(rules?.['better-tailwindcss/enforce-consistent-line-wrapping']).toEqual(['warn', expect.objectContaining({
+      preferSingleLine: true,
+      selectors: expect.any(Array) 
+    })]);
+  });
+
+  it('throws on a lineWrapping option that is not an object', () => {
+    expect(() => createConfig({
+      lineWrapping: true 
+    } as never)).toThrow(TypeError);
+  });
+});

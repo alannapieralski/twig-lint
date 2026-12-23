@@ -4,6 +4,7 @@ import { reportProblems } from '../../shared/report-problems.js';
 import { balancedTagListeners } from '../../shared/tag-listeners.js';
 import { createTagSource } from '../../shared/tag-source.js';
 import { findContentProblems } from './find-content-problems.js';
+import { isInsideWhitespaceKeepingElement } from './keeps-whitespace.js';
 import { messages } from './messages.js';
 import { optionsSchema, resolveOptions, resolveSkippedElements } from './options.js';
 import type { Rule } from 'eslint';
@@ -26,7 +27,11 @@ export const multilineHtmlElementContentNewline: Rule.RuleModule = {
     const services = readTwigServices(context.sourceCode, context.id);
     const source = createTagSource(context.sourceCode, services, resolveSkippedElements(options));
 
-    const checkTag = (tag: TagNode) => reportProblems(context, findContentProblems(tag, source, options));
+    const checkTag = (tag: TagNode) => {
+      if (!isInsideWhitespaceKeepingElement(tag, context.sourceCode)) {
+        reportProblems(context, findContentProblems(tag, source, options));
+      }
+    };
 
     return balancedTagListeners(checkTag, ['Tag'], source);
   },

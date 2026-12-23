@@ -48,12 +48,13 @@ Each release supports only the better-tailwindcss versions in its `peerDependenc
 better-tailwindcss release is added there once it has been tested, so a newer one may not be
 supported yet.
 
-`createConfig()` takes two options, both optional:
+`createConfig()` takes three options, all optional:
 
 | Option | Default | Effect |
 |---|---|---|
 | `drupal` | `false` | Adds `DRUPAL_SELECTORS`, so Drupal's `addClass()` and `removeClass()` are linted (see [What gets linted](#what-gets-linted)) |
 | `selectors` | `[]` | Extra [better-tailwindcss selectors](https://github.com/schoero/eslint-plugin-better-tailwindcss/blob/main/docs/configuration/advanced.md), added to the built-in ones instead of replacing them |
+| `lineWrapping` | `{}` | Options for better-tailwindcss's [`enforce-consistent-line-wrapping`](https://github.com/schoero/eslint-plugin-better-tailwindcss/blob/main/docs/rules/enforce-consistent-line-wrapping.md), such as `{ preferSingleLine: true }` to keep a list on one line when it fits |
 
 An unknown option, or an option of the wrong type, throws when the config is built.
 
@@ -68,8 +69,12 @@ The config applies to `**/*.twig` and sets:
   when asked for;
 - better-tailwindcss's recommended rules, with `enforce-consistent-line-wrapping` limited to HTML
   attributes such as `class=""`. Wrapping a string inside a Twig array or call splits it over
-  lines within its quotes, which reads badly, so a long list of classes there is better split
-  into more array items by hand;
+  lines within its quotes, which reads badly and stops `removeClass()` matching, so a long list of
+  classes there is better split into more array items by hand. Set this rule's options with
+  `lineWrapping`: configuring the rule yourself replaces this limit;
+- `better-tailwindcss/enforce-canonical-classes` off. It can merge classes in a way that changes
+  the page, such as `text-sm leading-snug md:text-lg` into `text-sm/snug md:text-lg`, which loses
+  the line height from `md` up. To use it, turn it on as `['warn', { collapse: false }]`;
 - [`twig-tailwind/no-twig-interpolation`](docs/rules/no-twig-interpolation.md) as a warning;
 - every ESLint core rule to `'off'`, so put this config after any config that turns them on (see
   [`CORE_RULES_OFF`](https://github.com/alannapieralski/twig-lint/tree/main/packages/twig-eslint-parser#usage)).

@@ -14,7 +14,7 @@ export function createConfigFactory(plugin: ESLint.Plugin): (options?: ConfigOpt
   const classSelectors = [...defaultClassSelectors, ...TWIG_SELECTORS];
 
   return (options = {}) => {
-    const { drupal, selectors } = parseConfigOptions(options);
+    const { drupal, selectors, lineWrapping } = parseConfigOptions(options);
 
     return {
       name: drupal ? 'twig-tailwind/drupal' : 'twig-tailwind/recommended',
@@ -38,7 +38,9 @@ export function createConfigFactory(plugin: ESLint.Plugin): (options?: ConfigOpt
       rules: {
         ...CORE_RULES_OFF,
         ...betterTailwindcss.plugin.configs.recommended.rules,
+        'better-tailwindcss/enforce-canonical-classes': 'off',
         'better-tailwindcss/enforce-consistent-line-wrapping': ['warn', {
+          ...lineWrapping,
           selectors: attributeSelectors 
         }],
         'twig-tailwind/no-twig-interpolation': 'warn',
