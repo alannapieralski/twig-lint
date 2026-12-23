@@ -10,7 +10,8 @@ import type { ConfigOptions } from './config-options.js';
 export function createConfigFactory(plugin: ESLint.Plugin): (options?: ConfigOptions) => Linter.Config {
   const defaultSelectors = betterTailwindcss.getDefaultSelectors();
   const attributeSelectors = defaultSelectors.filter(isAttributeSelector);
-  const classSelectors = [...defaultSelectors.filter((selector) => !isStyleVariableSelector(selector)), ...TWIG_SELECTORS];
+  const defaultClassSelectors = defaultSelectors.filter((selector) => !isStyleVariableSelector(selector));
+  const classSelectors = [...defaultClassSelectors, ...TWIG_SELECTORS];
 
   return (options = {}) => {
     const { drupal, selectors } = parseConfigOptions(options);

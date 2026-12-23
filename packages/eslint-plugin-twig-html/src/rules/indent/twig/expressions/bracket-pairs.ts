@@ -40,7 +40,8 @@ function findPairAroundEachPair(pairs: readonly BracketPair[]): ReadonlyMap<Brac
  * to the pair around it until one is still open at the line's content.
  *
  * @param pairs - The bracket pairs of one block, sorted by opening bracket.
- * @returns `findClosedPair` for a line that starts by closing a pair, and `findEnclosingPair` for the innermost pair around a line.
+ * @returns `findClosedPair` for a line that starts by closing a pair, and `findEnclosingPair` for the innermost pair
+ * around a line.
  */
 export function createBracketLookup(pairs: readonly BracketPair[]): BracketLookup {
   const pairByClose = new Map(pairs.map((pair) => [pair[1], pair]));
@@ -52,7 +53,11 @@ export function createBracketLookup(pairs: readonly BracketPair[]): BracketLooku
       const pairClosedAtLineContent = pairByClose.get(contentStart);
       const isOpenedOnEarlierLine = pairClosedAtLineContent !== undefined && pairClosedAtLineContent[0] < lineStart;
 
-      return isOpenedOnEarlierLine ? pairClosedAtLineContent : undefined;
+      if (!isOpenedOnEarlierLine) {
+        return undefined;
+      }
+
+      return pairClosedAtLineContent;
     },
     findEnclosingPair: (lineStart, contentStart) => {
       let pair = findLastOpenedBefore(lineStart);

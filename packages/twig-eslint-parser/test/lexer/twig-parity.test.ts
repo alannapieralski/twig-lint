@@ -101,10 +101,16 @@ const expression = {
 function withTwigToken(golden: Golden, index: number, changes: Partial<Golden['tokens'][number]>): Golden {
   return {
     ...golden,
-    tokens: golden.tokens.map((token, tokenIndex) => (tokenIndex === index ? {
-      ...token,
-      ...changes 
-    } : token)) 
+    tokens: golden.tokens.map((token, tokenIndex) => {
+      if (tokenIndex === index) {
+        return {
+          ...token,
+          ...changes 
+        };
+      }
+
+      return token;
+    }) 
   };
 }
 

@@ -234,7 +234,8 @@ describe(`Twig ${inventory.twig} syntax coverage`, () => {
   });
 
   it('knows whether to convert or skip every Twig tag', () => {
-    const unclassified = inventory.tags.map((tag) => tag.name).filter((tag) => !CONVERTED_TAGS.has(tag) && !TAGS_LEFT_UNCONVERTED.has(tag));
+    const tagNames = inventory.tags.map((tag) => tag.name);
+    const unclassified = tagNames.filter((tag) => !CONVERTED_TAGS.has(tag) && !TAGS_LEFT_UNCONVERTED.has(tag));
 
     expect(unclassified, 'Add these to TAG_GRAMMARS in src/twig/tag-grammar.ts or TAGS_LEFT_UNCONVERTED in src/twig/syntax.ts').toEqual([]);
   });
@@ -250,7 +251,10 @@ describe(`Twig ${inventory.twig} syntax coverage`, () => {
   it('gives every operator the precedence and associativity Twig gives it', () => {
     const operators = inventory.expressions.filter((expression) => !['GroupingExpressionParser', 'LiteralExpressionParser'].includes(expression.parser));
     const namesOf = (expression: InventoryExpression) => [expression.name, ...expression.aliases];
-    const ours = operators.flatMap((expression) => namesOf(expression).map((name) => describeOurPrecedence(expression.type, name)));
+
+    const ours = operators.flatMap(
+      (expression) => namesOf(expression).map((name) => describeOurPrecedence(expression.type, name)),
+    );
 
     const twigs = operators.flatMap((expression) => namesOf(expression).map((name) => ({
       name,

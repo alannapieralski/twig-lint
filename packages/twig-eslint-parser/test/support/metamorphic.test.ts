@@ -6,7 +6,8 @@ import { REWRITES, checkRewritesKeepTheTree } from './metamorphic.js';
 import type { TreeParser } from './metamorphic.js';
 
 const parseWithoutTwigKinds: TreeParser = (source) => {
-  const templateInfos = groupTwigBlocks(tokenizeTwig(source)).map((block): [number, number] => [block.start, block.end]);
+  const twigBlocks = groupTwigBlocks(tokenizeTwig(source));
+  const templateInfos = twigBlocks.map((block): [number, number] => [block.start, block.end]);
 
   const program = parseHtmlDocument(source, {
     templateInfos 

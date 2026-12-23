@@ -14,5 +14,9 @@ export const chainRule: LineRule = (line) => {
 
   const headLineStart = line.chainHeads.get(bracketLevelOf(line));
 
-  return headLineStart === undefined ? undefined : `${line.indentationOfLineAt(headLineStart)}${line.unitText}`;
+  if (headLineStart === undefined) {
+    return undefined;
+  }
+
+  return `${line.indentationOfLineAt(headLineStart)}${line.unitText}`;
 };

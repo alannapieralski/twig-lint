@@ -57,11 +57,20 @@ export type HtmlParseOptions = {
   readonly voidElements?: readonly string[] 
 };
 
-const COMMENT_TOKEN_TYPES: ReadonlySet<string> = new Set([TokenTypes.CommentOpen, TokenTypes.CommentContent, TokenTypes.CommentClose]);
+const COMMENT_TOKEN_TYPES: ReadonlySet<string> = new Set([
+  TokenTypes.CommentOpen,
+  TokenTypes.CommentContent,
+  TokenTypes.CommentClose,
+]);
 
 function visit<Visited extends {
   type: string 
-}>(node: Visited, keysByType: Readonly<Record<string, readonly string[]>>, typeOf: (node: Visited) => string, visitor: (node: Visited) => void): void {
+}>(
+  node: Visited,
+  keysByType: Readonly<Record<string, readonly string[]>>,
+  typeOf: (node: Visited) => string,
+  visitor: (node: Visited) => void,
+): void {
   const childKeys = keysByType[typeOf(node)] ?? [];
 
   visitor(node);

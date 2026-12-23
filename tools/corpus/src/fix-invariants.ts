@@ -163,7 +163,9 @@ function isInsideAny(ranges: readonly Range[], offset: number): boolean {
 }
 
 function withoutIndentation(code: string, range: Range, twig: TwigRanges, isMarkupIncluded: boolean): string {
-  return code.slice(...range).replace(INDENTATION_AFTER_LINE_BREAK, (indented: string, lineBreak: string, offsetInRange: number) => {
+  const writtenRange = code.slice(...range);
+
+  const reindent = (indented: string, lineBreak: string, offsetInRange: number) => {
     const offset = range[0] + offsetInRange;
 
     if (isInsideAny(twig.keptAsWritten, offset)) {
@@ -175,7 +177,9 @@ function withoutIndentation(code: string, range: Range, twig: TwigRanges, isMark
     }
 
     return isMarkupIncluded ? lineBreak : indented;
-  });
+  };
+
+  return writtenRange.replace(INDENTATION_AFTER_LINE_BREAK, reindent);
 }
 
 function isLayoutText(leaf: Leaf): boolean {
@@ -238,7 +242,11 @@ function describeFirstDifference(before: readonly Token[], after: readonly Token
 function offsetOfAppliedFix(source: string, fix: AppliedFix): number | undefined {
   const offset = fix.replaced === '' ? -1 : source.indexOf(fix.replaced);
 
-  return offset === -1 ? undefined : offset;
+  if (offset === -1) {
+    return undefined;
+  }
+
+  return offset;
 }
 
 function withoutSurroundingQuotes(text: string): string {
@@ -298,7 +306,11 @@ function countEach(items: readonly string[]): Map<string, number> {
 function findAddedDuplicates(before: readonly string[], after: readonly string[]): string[] {
   const countsBefore = countEach(before);
 
-  return [...countEach(after)].filter(([className, count]) => count > 1 && count > (countsBefore.get(className) ?? 0)).map(([className]) => className);
+  const newlyDuplicated = [...countEach(after)].filter(
+    ([className, count]) => count > 1 && count > (countsBefore.get(className) ?? 0),
+  );
+
+  return newlyDuplicated.map(([className]) => className);
 }
 
 function occursMoreThanOnce(source: string, className: string): boolean {
@@ -356,7 +368,9 @@ function reviewClassListFix(fix: AppliedFix, source: string, roles: ClassRuleRol
   const lost = withoutItems(beforeClasses, new Set(afterClasses));
   const gained = withoutItems(afterClasses, new Set(beforeClasses));
 
-  if (roles.removesDuplicateClasses?.has(rule) && gained.length === 0 && lost.every((className) => occursMoreThanOnce(source, className))) {
+  const isOnlyRemoval = roles.removesDuplicateClasses?.has(rule) && gained.length === 0;
+
+  if (isOnlyRemoval && lost.every((className) => occursMoreThanOnce(source, className))) {
     return {
       problems: [],
       notes: [`${rule} removes duplicate classes`] 
@@ -461,14 +475,23 @@ function isBlankLineAt(code: string, lineStart: number): boolean {
 function countUnderIndentedTagLines(code: string, result: TwigParseResult): number {
   return collectOpenTags(result.ast.body).reduce((count, tag) => {
     const tagIndentation = indentationOfLineAt(code, tag.start);
-    const tagLines = lineStartsWithin(code, tag.attributesStart, tag.closeBracketStart).filter((lineStart) => !isBlankLineAt(code, lineStart));
-    const underIndentedLines = tagLines.filter((lineStart) => indentationOfLineAt(code, lineStart).length < tagIndentation.length);
+    const attributeLines = lineStartsWithin(code, tag.attributesStart, tag.closeBracketStart);
+    const tagLines = attributeLines.filter((lineStart) => !isBlankLineAt(code, lineStart));
+
+    const underIndentedLines = tagLines.filter(
+      (lineStart) => indentationOfLineAt(code, lineStart).length < tagIndentation.length,
+    );
 
     return count + underIndentedLines.length;
   }, 0);
 }
 
-function describeUnderIndentedTagLines(source: string, before: TwigParseResult, fixed: string, after: TwigParseResult): FixProblem[] {
+function describeUnderIndentedTagLines(
+  source: string,
+  before: TwigParseResult,
+  fixed: string,
+  after: TwigParseResult,
+): FixProblem[] {
   const added = countUnderIndentedTagLines(fixed, after) - countUnderIndentedTagLines(source, before);
 
   if (added <= 0) {
@@ -480,7 +503,13 @@ function describeUnderIndentedTagLines(source: string, before: TwigParseResult, 
   }];
 }
 
-export function reviewFix(source: string, fixed: string, fixKeeps: FixKeeps, applied: readonly AppliedFix[] = [], roles: ClassRuleRoles = {}): FixReview {
+export function reviewFix(
+  source: string,
+  fixed: string,
+  fixKeeps: FixKeeps,
+  applied: readonly AppliedFix[] = [],
+  roles: ClassRuleRoles = {},
+): FixReview {
   const before = parse(source);
   const after = parse(fixed);
 
@@ -500,7 +529,10 @@ export function reviewFix(source: string, fixed: string, fixKeeps: FixKeeps, app
     };
   }
 
-  const problems: FixProblem[] = [...describeAddedLineBreaks(source, fixed), ...describeUnderIndentedTagLines(source, before.result, fixed, after.result)];
+  const problems: FixProblem[] = [
+    ...describeAddedLineBreaks(source, fixed),
+    ...describeUnderIndentedTagLines(source, before.result, fixed, after.result),
+  ];
 
   if (after.result.services.twig.diagnostics.length !== before.result.services.twig.diagnostics.length) {
     problems.push({
@@ -518,7 +550,9 @@ export function reviewFix(source: string, fixed: string, fixKeeps: FixKeeps, app
   }
 
   if (fixKeeps === 'layout') {
-    const layoutChange = describeFirstDifference(layoutTokens(source, before.result), layoutTokens(fixed, after.result));
+    const layoutBefore = layoutTokens(source, before.result);
+    const layoutAfter = layoutTokens(fixed, after.result);
+    const layoutChange = describeFirstDifference(layoutBefore, layoutAfter);
 
     if (layoutChange) {
       problems.push({
@@ -546,7 +580,11 @@ export function reviewFix(source: string, fixed: string, fixKeeps: FixKeeps, app
     };
   };
 
-  const firstOfEachMessage = (found: readonly FixProblem[]) => [...new Map(found.map((problem) => [problem.message, problem])).values()];
+  const firstOfEachMessage = (found: readonly FixProblem[]) => {
+    const problemByMessage = new Map(found.map((problem) => [problem.message, problem]));
+
+    return [...problemByMessage.values()];
+  };
 
   const reviews = applied.map((fix) => ({
     fix,
@@ -554,7 +592,14 @@ export function reviewFix(source: string, fixed: string, fixKeeps: FixKeeps, app
   }));
 
   return {
-    problems: [...problems, ...firstOfEachMessage(reviews.flatMap(({ fix, review }) => review.problems.map((message) => located(fix, message))))],
-    notes: firstOfEachMessage(reviews.flatMap(({ fix, review }) => review.notes.map((message) => located(fix, message)))),
+    problems: [
+      ...problems,
+      ...firstOfEachMessage(
+        reviews.flatMap(({ fix, review }) => review.problems.map((message) => located(fix, message))),
+      ),
+    ],
+    notes: firstOfEachMessage(
+      reviews.flatMap(({ fix, review }) => review.notes.map((message) => located(fix, message))),
+    ),
   };
 }

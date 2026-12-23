@@ -1,7 +1,9 @@
 import type { Rule } from 'eslint';
 import type { Edit, Problem } from './problem.js';
 
-const fixFor = (edits: readonly Edit[]) => (fixer: Rule.RuleFixer) => edits.map((edit) => fixer.replaceTextRange([...edit.range], edit.text));
+const fixFor = (edits: readonly Edit[]) => (fixer: Rule.RuleFixer) => {
+  return edits.map((edit) => fixer.replaceTextRange([...edit.range], edit.text));
+};
 
 export function reportProblems(context: Rule.RuleContext, problems: readonly Problem[]): void {
   const { sourceCode } = context;

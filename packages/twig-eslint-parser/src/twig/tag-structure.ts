@@ -50,7 +50,8 @@ function describeUnclosedTag(opener: TwigBlockSummary): UnpairedTwigTag {
 }
 
 /**
- * Pairs the Twig tags with one stack of open tags, as Twig's parser does: each end tag with the tag it closes, and each middle tag with the tag it sits in.
+ * Pairs the Twig tags with one stack of open tags, as Twig's parser does: each end tag with the tag it closes, and
+ * each middle tag with the tag it sits in.
  *
  * @param blocks - The summary of every Twig block of the template, in source order.
  * @returns The first tag that does not pair up, or the index of the opening tag for every end and middle tag.
@@ -96,10 +97,14 @@ export function pairTwigTags(blocks: readonly TwigBlockSummary[]): TwigTagPairs 
 
   const [firstUnclosed] = openTags;
 
-  return firstUnclosed ? {
-    isPaired: false,
-    unpairedTag: describeUnclosedTag(firstUnclosed.block) 
-  } : {
+  if (firstUnclosed) {
+    return {
+      isPaired: false,
+      unpairedTag: describeUnclosedTag(firstUnclosed.block) 
+    };
+  }
+
+  return {
     isPaired: true,
     openerIndexByBlockIndex 
   };
@@ -126,7 +131,10 @@ function describeMisplacedTag(tagName: string, openerName: string, isAfterElse: 
  * @param openerIndexByBlockIndex - The index of the opening tag of every end and middle tag, from pairTwigTags().
  * @returns A diagnostic for every misplaced middle tag.
  */
-export function findMisplacedTagDiagnostics(blocks: readonly TwigBlockSummary[], openerIndexByBlockIndex: ReadonlyMap<number, number>): TwigDiagnostic[] {
+export function findMisplacedTagDiagnostics(
+  blocks: readonly TwigBlockSummary[],
+  openerIndexByBlockIndex: ReadonlyMap<number, number>,
+): TwigDiagnostic[] {
   const openersWithElse = new Set<number>();
   const diagnostics: TwigDiagnostic[] = [];
 

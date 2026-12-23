@@ -48,7 +48,13 @@ function createLinterPool(configs: readonly Linter.Config[]): (template: Templat
   };
 }
 
-function createRuleCheck(plugin: CorpusPlugin, prefix: string, ruleName: string, settings: RuleCorpusSettings, variant: RuleCheckVariant | undefined): Check {
+function createRuleCheck(
+  plugin: CorpusPlugin,
+  prefix: string,
+  ruleName: string,
+  settings: RuleCorpusSettings,
+  variant: RuleCheckVariant | undefined,
+): Check {
   const ruleId = `${prefix}/${ruleName}`;
   const checkId = variant ? `${ruleId} [${variant.name}]` : ruleId;
   const { recommended } = plugin.configs;
@@ -91,12 +97,18 @@ export function ruleChecks(definition: {
     throw new Error(`Corpus settings name rules that ${prefix} does not have: ${unknownRules.join(', ')}`);
   }
 
-  const fixableWithoutPromise = Object.entries(plugin.rules).filter(([ruleName, rule]) => rule.meta?.fixable !== undefined && rules[ruleName]?.fixKeeps === undefined)
+  const fixableRulesWithoutPromise = Object.entries(plugin.rules).filter(
+    ([ruleName, rule]) => rule.meta?.fixable !== undefined && rules[ruleName]?.fixKeeps === undefined,
+  );
+
+  const fixableWithoutPromise = fixableRulesWithoutPromise
     .map(([ruleName]) => ruleName);
 
   if (fixableWithoutPromise.length > 0) {
     throw new Error(`${prefix} rules ${fixableWithoutPromise.join(', ')} are fixable, so their corpus settings must say what a fix keeps: fixKeeps 'layout', 'class-tokens' or 'code'.`);
   }
 
-  return Object.keys(plugin.rules).map((ruleName) => createRuleCheck(plugin, prefix, ruleName, rules[ruleName] ?? {}, variant));
+  return Object.keys(plugin.rules).map(
+    (ruleName) => createRuleCheck(plugin, prefix, ruleName, rules[ruleName] ?? {}, variant),
+  );
 }

@@ -26,7 +26,11 @@ export function createOpenTagLookup(openTags: readonly OpenTag[]): (offset: numb
   return (offset) => {
     const lastTagStarted = findLastTagStartedAtOrBefore(offset);
 
-    return lastTagStarted && isInsideOpenTag(lastTagStarted, offset) ? lastTagStarted : undefined;
+    if (!lastTagStarted || !isInsideOpenTag(lastTagStarted, offset)) {
+      return undefined;
+    }
+
+    return lastTagStarted;
   };
 }
 
@@ -43,11 +47,20 @@ export function createCloseTagLookup(closeTags: readonly Range[]): (offset: numb
   return (offset) => {
     const lastTagStarted = findLastTagStartedBefore(offset);
 
-    return lastTagStarted && isInsideCloseTag(lastTagStarted, offset) ? lastTagStarted : undefined;
+    if (!lastTagStarted || !isInsideCloseTag(lastTagStarted, offset)) {
+      return undefined;
+    }
+
+    return lastTagStarted;
   };
 }
 
-export function expectedInOpenTag(tag: OpenTag, offset: number, nestings: RangeCoverage, options: ResolvedOptions): string {
+export function expectedInOpenTag(
+  tag: OpenTag,
+  offset: number,
+  nestings: RangeCoverage,
+  options: ResolvedOptions,
+): string {
   const { unit, closeBracket } = options;
   const tagDepth = nestings.countAt(tag.start);
   const tagIndentation = tag.lineIndentationAsWritten ?? repeatUnit(unit, tagDepth);

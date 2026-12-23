@@ -41,7 +41,11 @@ const TWIG_TYPE_BY_TOKEN_TYPE: Readonly<Partial<Record<string, string>>> = {
   INTERPOLATION_END: 'end of string interpolation',
 };
 
-export function createTokenStream(block: TwigBlock, locate: (offset: number) => SourcePosition, opener?: TwigBlock): TwigTokenStream {
+export function createTokenStream(
+  block: TwigBlock,
+  locate: (offset: number) => SourcePosition,
+  opener?: TwigBlock,
+): TwigTokenStream {
   return {
     block,
     opener,
@@ -66,7 +70,7 @@ export function tokenAfterCurrent(stream: TwigTokenStream): TwigToken | undefine
   return stream.tokens[stream.index + 1];
 }
 
-export function advance(stream: TwigTokenStream): TwigToken {
+export function consumeToken(stream: TwigTokenStream): TwigToken {
   const token = currentToken(stream);
 
   stream.index += 1;
@@ -144,7 +148,11 @@ export function isAt(stream: TwigTokenStream, type: string, value?: string): boo
 }
 
 export function nextIf(stream: TwigTokenStream, type: string, value?: string): TwigToken | undefined {
-  return isAt(stream, type, value) ? advance(stream) : undefined;
+  if (!isAt(stream, type, value)) {
+    return undefined;
+  }
+
+  return consumeToken(stream);
 }
 
 function isShownInTwigMessages(value: string): boolean {
@@ -158,7 +166,8 @@ export function describeUnexpectedToken(stream: TwigTokenStream): string {
 }
 
 /**
- * Consumes the current token if it has the type and value given, and otherwise fails with the message Twig's TokenStream::expect() gives.
+ * Consumes the current token if it has the type and value given, and otherwise fails with the message Twig's
+ * TokenStream::expect() gives.
  *
  * @param stream - The block being read.
  * @param type - Twig's token type in English, such as "punctuation".
@@ -168,13 +177,14 @@ export function describeUnexpectedToken(stream: TwigTokenStream): string {
  */
 export function expect(stream: TwigTokenStream, type: string, value?: string, message?: string): TwigToken {
   if (isAt(stream, type, value)) {
-    return advance(stream);
+    return consumeToken(stream);
   }
 
   const view = viewCurrentToken(stream);
   const prefix = message ? `${message}. ` : '';
   const actualValue = isShownInTwigMessages(view.value) ? ` of value "${view.value}"` : '';
   const expectedValue = value ? ` with value "${value}"` : '';
+
   throw new TwigGrammarError(`${prefix}Unexpected token "${view.type}"${actualValue} ("${type}" expected${expectedValue}).`);
 }
 
@@ -186,7 +196,13 @@ export function startsWithName(value: string): boolean {
   return STARTS_WITH_NAME.test(value);
 }
 
-export function createNode(stream: TwigTokenStream, type: string, start: number, end: number, fields: Record<string, unknown> = {}): EstreeNode {
+export function createNode(
+  stream: TwigTokenStream,
+  type: string,
+  start: number,
+  end: number,
+  fields: Record<string, unknown> = {},
+): EstreeNode {
   return {
     type,
     start,
@@ -222,7 +238,8 @@ export function createNumberLiteral(stream: TwigTokenStream, token: TwigToken): 
 }
 
 /**
- * Reads items separated by commas up to, but not including, a closing punctuation character, allowing one trailing comma.
+ * Reads items separated by commas up to, but not including, a closing punctuation character, allowing one trailing
+ * comma.
  *
  * @param stream - The block being read.
  * @param closing - The punctuation character that ends the list.
@@ -230,7 +247,12 @@ export function createNumberLiteral(stream: TwigTokenStream, token: TwigToken): 
  * @param parseItem - Reads one item.
  * @returns The items read.
  */
-export function parseDelimitedList<T>(stream: TwigTokenStream, closing: string, separatorMessage: string, parseItem: () => T): T[] {
+export function parseDelimitedList<T>(
+  stream: TwigTokenStream,
+  closing: string,
+  separatorMessage: string,
+  parseItem: () => T,
+): T[] {
   const items: T[] = [];
 
   while (!isAt(stream, 'punctuation', closing)) {

@@ -35,7 +35,11 @@ function describeError(error: unknown, template: Template): string {
     .split('\n')[0] ?? '';
 }
 
-async function lintMessages(linter: ESLint, template: Template, source: string): Promise<readonly Linter.LintMessage[]> {
+async function lintMessages(
+  linter: ESLint,
+  template: Template,
+  source: string,
+): Promise<readonly Linter.LintMessage[]> {
   const [result] = await linter.lintText(source, {
     filePath: template.path 
   });
@@ -77,7 +81,11 @@ function firstChangedLine(before: string, after: string): number | undefined {
     return index + 1;
   }
 
-  return beforeLines.length === afterLines.length ? undefined : beforeLines.length;
+  if (beforeLines.length === afterLines.length) {
+    return undefined;
+  }
+
+  return beforeLines.length;
 }
 
 async function inspectTemplate(template: Template, target: LintTarget, linter: ESLint): Promise<TemplateInspection> {
@@ -130,12 +138,23 @@ async function inspectTemplate(template: Template, target: LintTarget, linter: E
   ];
 
   const changedLine = firstChangedLine(template.source, fixed);
-  const lineOf = (problem: FixProblem) => (problem.offset === undefined ? changedLine : lineAtOffset(template.source, problem.offset));
+
+  const lineOf = (problem: FixProblem) => {
+    if (problem.offset === undefined) {
+      return changedLine;
+    }
+
+    return lineAtOffset(template.source, problem.offset);
+  };
 
   const located = (problem: FixProblem) => {
     const line = lineOf(problem);
 
-    return line === undefined ? {} : {
+    if (line === undefined) {
+      return {};
+    }
+
+    return {
       line 
     };
   };

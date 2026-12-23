@@ -13,7 +13,11 @@ type HtmlParseResult = {
   readonly errors: readonly ParseError[] 
 };
 
-export function parseMarkup(source: string, blocks: readonly TwigBlock[], rawContentTags: ReadonlySet<string>): HtmlParseResult {
+export function parseMarkup(
+  source: string,
+  blocks: readonly TwigBlock[],
+  rawContentTags: ReadonlySet<string>,
+): HtmlParseResult {
   const verbatim = maskVerbatimDelimiters(source, blocks);
 
   const parseOptions = {

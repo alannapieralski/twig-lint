@@ -27,7 +27,14 @@ function describeTagInMessage(edge: ContentEdge, tag: TagNode, source: TagSource
   return `${abbreviateTwigInTag(tag.openStart.range, source.text, source.blocks)}>`;
 }
 
-function describeEdgeProblem(edge: ContentEdge, tag: TagNode, tagIndentation: string, source: TagSource, options: Required<Options>, isFixable: boolean): Problem | undefined {
+function describeEdgeProblem(
+  edge: ContentEdge,
+  tag: TagNode,
+  tagIndentation: string,
+  source: TagSource,
+  options: Required<Options>,
+  isFixable: boolean,
+): Problem | undefined {
   const whitespace = source.text.slice(...edge.range);
   const lineBreaks = countLineBreaks(whitespace);
 
@@ -75,7 +82,9 @@ export function findContentProblems(tag: TagNode, source: TagSource, options: Re
     return [];
   }
 
-  const isUnsafeToCheck = isOpenTagUnreadable(tag, unreadableTagStarts) || !isTwigBalancedWithin(contentRange, blocks) || isIgnored(tag);
+  const isTagUnreadable = isOpenTagUnreadable(tag, unreadableTagStarts);
+  const isContentUnbalanced = !isTwigBalancedWithin(contentRange, blocks);
+  const isUnsafeToCheck = isTagUnreadable || isContentUnbalanced || isIgnored(tag);
   const isDepthUnknown = isInsideUnclosedElement(tag);
 
   if (isUnsafeToCheck || isDepthUnknown) {

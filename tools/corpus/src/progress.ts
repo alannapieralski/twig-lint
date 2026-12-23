@@ -34,7 +34,10 @@ function describeCounts(counts: Readonly<Record<string, number>>): string {
     .join(', ');
 }
 
-export function createProgressReporter(output: ProgressOutput, now: () => number = () => performance.now()): ProgressReporter {
+export function createProgressReporter(
+  output: ProgressOutput,
+  now: () => number = () => performance.now(),
+): ProgressReporter {
   const phase = (message: string): void => {
     output.write(`${output.isTerminal ? CLEAR_LINE : ''}[corpus] ${message}\n`);
   };

@@ -35,5 +35,8 @@ export function findIndentProblems(program: MarkupProgram, source: IndentSource,
     unreadableTagStarts 
   });
 
-  return [...findNestingProblems(layout, text, options), ...findExpressionProblems(blocks, layout, text, options, strings)];
+  const nestingProblems = findNestingProblems(layout, text, options);
+  const expressionProblems = findExpressionProblems(blocks, layout, text, options, strings);
+
+  return [...nestingProblems, ...expressionProblems];
 }

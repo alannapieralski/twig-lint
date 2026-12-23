@@ -8,7 +8,11 @@ type LintSettings = {
   extraConfig?: Linter.Config[] 
 };
 
-async function lint(code: string, ruleOptions?: Record<string, unknown>, { fix = true, extraConfig = [] }: LintSettings = {}) {
+async function lint(
+  code: string,
+  ruleOptions?: Record<string, unknown>,
+  { fix = true, extraConfig = [] }: LintSettings = {},
+) {
   const rules: Linter.RulesRecord = {
     'twig-html/attrs-newline': 'off',
     'twig-html/multiline-html-element-content-newline': 'off',

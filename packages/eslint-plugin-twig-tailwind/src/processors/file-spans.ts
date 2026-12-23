@@ -36,5 +36,9 @@ export function readFileSpans(text: string): FileSpans {
 export function offsetOf(spans: FileSpans, line: number, column: number): number | undefined {
   const lineStart = spans.lineStarts[line - 1];
 
-  return lineStart === undefined ? undefined : lineStart + column - 1;
+  if (lineStart === undefined) {
+    return undefined;
+  }
+
+  return lineStart + column - 1;
 }

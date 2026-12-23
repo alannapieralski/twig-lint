@@ -8,7 +8,13 @@ import type { Problem } from '../../../../shared/problem.js';
 import type { ResolvedOptions } from '../../options.js';
 import type { IndentLayout } from '../../types.js';
 
-function findBlockProblems(block: TwigBlockSummary, layout: IndentLayout, text: string, options: ResolvedOptions, isInsideString: (offset: number) => boolean): Problem[] {
+function findBlockProblems(
+  block: TwigBlockSummary,
+  layout: IndentLayout,
+  text: string,
+  options: ResolvedOptions,
+  isInsideString: (offset: number) => boolean,
+): Problem[] {
   const startLineContent = contentStartOf(text, lineStartOf(text, block.range[0]));
   const isLaidOut = isChecked(block.range[0], layout) && isChecked(startLineContent, layout);
 
@@ -29,7 +35,13 @@ function findBlockProblems(block: TwigBlockSummary, layout: IndentLayout, text: 
   return lines.flatMap((line) => indentationProblem(line, line.indentation, text, options));
 }
 
-export function findExpressionProblems(blocks: readonly TwigBlockSummary[], layout: IndentLayout, text: string, options: ResolvedOptions, strings: readonly TwigStringSummary[]): Problem[] {
+export function findExpressionProblems(
+  blocks: readonly TwigBlockSummary[],
+  layout: IndentLayout,
+  text: string,
+  options: ResolvedOptions,
+  strings: readonly TwigStringSummary[],
+): Problem[] {
   const stringInteriors = createRangeCoverage(strings.map((string) => interiorOf(string.range)));
   const multiLineBlocks = blocks.filter((block) => block.kind !== 'comment' && text.slice(...block.range).includes('\n'));
 

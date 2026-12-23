@@ -1,6 +1,6 @@
 import { parseExpression } from './expression-grammar.js';
 import { decodeTwigString } from './string-value.js';
-import { advance, createIdentifier, createNode, createNumberLiteral, currentToken, expect, isAt, nextIf, outerEndOf, outerStartOf, parseDelimitedList, tokenAfterCurrent, TwigGrammarError, viewCurrentToken } from './token-stream.js';
+import { consumeToken, createIdentifier, createNode, createNumberLiteral, currentToken, expect, isAt, nextIf, outerEndOf, outerStartOf, parseDelimitedList, tokenAfterCurrent, TwigGrammarError, viewCurrentToken } from './token-stream.js';
 import type { EstreeNode } from '../estree.js';
 import type { TwigTokenStream } from './token-stream.js';
 
@@ -14,12 +14,19 @@ type StringPart = {
   readonly end: number 
 };
 
-function createStringNode(stream: TwigTokenStream, parts: readonly StringPart[], expressions: readonly EstreeNode[], options: {
+type StringOptions = {
   readonly start: number;
   readonly end: number;
   readonly isKey: boolean;
-  readonly source: string 
-}): EstreeNode {
+  readonly source: string;
+};
+
+function createStringNode(
+  stream: TwigTokenStream,
+  parts: readonly StringPart[],
+  expressions: readonly EstreeNode[],
+  options: StringOptions,
+): EstreeNode {
   const hasJavaScriptSyntax = parts.some((part) => part.raw.includes('`') || part.raw.includes('${'));
   const isPlainValue = expressions.length === 0 && (options.isKey || hasJavaScriptSyntax);
 
@@ -48,7 +55,7 @@ function createStringNode(stream: TwigTokenStream, parts: readonly StringPart[],
 
 function parseQuotedString(stream: TwigTokenStream, isKey: boolean): QuotedString {
   const openingIndex = stream.index;
-  const opening = advance(stream);
+  const opening = consumeToken(stream);
   const parts: StringPart[] = [];
   const expressions: EstreeNode[] = [];
   let raw = '';
@@ -78,7 +85,7 @@ function parseQuotedString(stream: TwigTokenStream, isKey: boolean): QuotedStrin
     endsWithText = false;
   }
 
-  const closing = advance(stream);
+  const closing = consumeToken(stream);
 
   parts.push({
     raw,
@@ -127,7 +134,7 @@ export function parseStringExpression(stream: TwigTokenStream): EstreeNode {
 }
 
 export function parseSequence(stream: TwigTokenStream): EstreeNode {
-  const opening = advance(stream);
+  const opening = consumeToken(stream);
   const elements = parseDelimitedList<EstreeNode | null>(stream, ']', 'A sequence element must be followed by a comma', () => (isAt(stream, 'punctuation', ',') ? null : parseExpression(stream)));
   const closing = expect(stream, 'punctuation', ']', 'An opened sequence is not properly closed');
 
@@ -171,7 +178,7 @@ function parseMappingKey(stream: TwigTokenStream): {
 
   if (view.type === 'number') {
     return {
-      key: createNumberLiteral(stream, advance(stream)),
+      key: createNumberLiteral(stream, consumeToken(stream)),
       isComputed: false 
     };
   }
@@ -220,7 +227,7 @@ function parseProperty(stream: TwigTokenStream): EstreeNode {
 }
 
 export function parseMapping(stream: TwigTokenStream): EstreeNode {
-  const opening = advance(stream);
+  const opening = consumeToken(stream);
   const properties = parseDelimitedList(stream, '}', 'A mapping value must be followed by a comma', () => (isAt(stream, 'operator', '...') ? parseExpression(stream) : parseProperty(stream)));
   const closing = expect(stream, 'punctuation', '}', 'An opened mapping is not properly closed');
 

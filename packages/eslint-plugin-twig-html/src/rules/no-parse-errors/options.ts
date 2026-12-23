@@ -3,7 +3,9 @@ import type { DiagnosticCode } from 'twig-eslint-parser';
 
 export type Options = { [Code in DiagnosticCode]?: boolean };
 
-export const defaultOptions: Required<Options> = Object.fromEntries(DIAGNOSTIC_CODES.map((code) => [code, true])) as Required<Options>;
+const EVERY_CODE_ENABLED = DIAGNOSTIC_CODES.map((code) => [code, true]);
+
+export const defaultOptions = Object.fromEntries(EVERY_CODE_ENABLED) as Required<Options>;
 
 export const optionsSchema = {
   type: 'object',

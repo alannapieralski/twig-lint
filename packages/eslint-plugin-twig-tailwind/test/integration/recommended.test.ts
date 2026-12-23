@@ -18,7 +18,14 @@ type LintSetup = {
   withDrupal?: boolean 
 };
 
-function linterOptions({ parserOptions, selectors, extraSelectors = [], rules = {}, fix = false, withDrupal = true }: LintSetup): ESLint.Options {
+function linterOptions({
+  parserOptions,
+  selectors,
+  extraSelectors = [],
+  rules = {},
+  fix = false,
+  withDrupal = true,
+}: LintSetup): ESLint.Options {
   return {
     cwd: fixturesDirectory,
     fix,

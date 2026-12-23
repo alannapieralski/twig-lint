@@ -62,7 +62,11 @@ function describeUnparsedBlock(block: TwigBlock, reason: string): TwigDiagnostic
   };
 }
 
-function convertTwigBlocks(blocks: readonly TwigBlock[], openerIndexByBlockIndex: ReadonlyMap<number, number>, locate: (offset: number) => SourcePosition): TwigExpressions {
+function convertTwigBlocks(
+  blocks: readonly TwigBlock[],
+  openerIndexByBlockIndex: ReadonlyMap<number, number>,
+  locate: (offset: number) => SourcePosition,
+): TwigExpressions {
   const statements: EstreeNode[] = [];
   const unparsedBlockDiagnostics: TwigDiagnostic[] = [];
   let convertedBlockCount = 0;
@@ -97,13 +101,21 @@ function convertTwigBlocks(blocks: readonly TwigBlock[], openerIndexByBlockIndex
 
 function addTwigComments(program: HtmlProgram, code: string, blocks: readonly TwigBlock[]) {
   const locate = createOffsetLocator(code);
-  const isInHtmlComment = ({ range }: TwigComment) => program.comments.some((comment) => comment.range[0] <= range[0] && range[1] <= comment.range[1]);
+
+  const isInHtmlComment = ({ range }: TwigComment) => {
+    return program.comments.some((comment) => comment.range[0] <= range[0] && range[1] <= comment.range[1]);
+  };
+
   const twigComments = findTwigComments(code, blocks, locate).filter((comment) => !isInHtmlComment(comment));
   const comments = [...program.comments, ...twigComments].sort((first, second) => first.range[0] - second.range[0]);
 
   return {
     comments,
-    tokens: cutCommentsOutOfTokens(program.tokens as Parameters<typeof cutCommentsOutOfTokens>[0], twigComments, locate) 
+    tokens: cutCommentsOutOfTokens(
+      program.tokens as Parameters<typeof cutCommentsOutOfTokens>[0],
+      twigComments,
+      locate,
+    ),
   };
 }
 
@@ -145,8 +157,11 @@ export function parseForESLint(code: string, options: ParserOptions = {}): TwigP
   });
 
   const omittedAttributes = omitInterpolatedAttributes(markup.ast, ignoreInterpolatedAttributes);
-  const { statements, unparsedBlockDiagnostics, ...blockCounts } = convertTwigBlocks(blocks, tagPairs.openerIndexByBlockIndex, createOffsetLocator(code));
-  const diagnostics = [...markupDiagnostics, ...misplacedTagDiagnostics, ...unparsedBlockDiagnostics].sort(compareDiagnostics);
+  const locate = createOffsetLocator(code);
+  const convertedBlocks = convertTwigBlocks(blocks, tagPairs.openerIndexByBlockIndex, locate);
+  const { statements, unparsedBlockDiagnostics, ...blockCounts } = convertedBlocks;
+  const allDiagnostics = [...markupDiagnostics, ...misplacedTagDiagnostics, ...unparsedBlockDiagnostics];
+  const diagnostics = allDiagnostics.sort(compareDiagnostics);
   const visitorKeys = unionWith(markup.visitorKeys);
 
   const ast = {

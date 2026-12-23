@@ -11,7 +11,11 @@ describe('branchSegmentsOf', () => {
   it('keeps a nested {% if %} inside a {% for %} its own group', () => {
     const code = '{% for x in xs %}{% if x %}<a>{% elseif y %}<b>{% endif %}{% endfor %}';
 
-    expect(branchSegmentsOf(code).map(({ groupId, branchIndex, start, end }) => [groupId, branchIndex, code.slice(start, end)])).toEqual([
+    const writtenSegments = branchSegmentsOf(code).map(
+      ({ groupId, branchIndex, start, end }) => [groupId, branchIndex, code.slice(start, end)],
+    );
+
+    expect(writtenSegments).toEqual([
       [0, 0, '<a>'],
       [0, 1, '<b>'],
     ]);

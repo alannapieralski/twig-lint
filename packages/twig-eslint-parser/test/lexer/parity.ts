@@ -305,7 +305,11 @@ function typeMismatch(twigToken: GoldenToken, span: PositionedToken[]): string |
   const expectedType = expectedTypeOf(twigToken);
   const main = END_DELIMITER_TWIG_TYPES.has(twigToken.type) ? span.at(-1) : span[0];
 
-  return main?.type === expectedType ? undefined : `our token is ${describeSpan(span)}, expected ${expectedType}`;
+  if (main?.type === expectedType) {
+    return undefined;
+  }
+
+  return `our token is ${describeSpan(span)}, expected ${expectedType}`;
 }
 
 function ourValueAsTwigSees(twigToken: GoldenToken, span: PositionedToken[]): unknown {
@@ -333,7 +337,11 @@ function ourValueAsTwigSees(twigToken: GoldenToken, span: PositionedToken[]): un
 function valueMismatch(twigToken: GoldenToken, span: PositionedToken[]): string | undefined {
   const ourValue = ourValueAsTwigSees(twigToken, span);
 
-  return ourValue === twigToken.value ? undefined : `our value is ${JSON.stringify(ourValue)}`;
+  if (ourValue === twigToken.value) {
+    return undefined;
+  }
+
+  return `our value is ${JSON.stringify(ourValue)}`;
 }
 
 function extentMismatch(twigToken: GoldenToken, span: PositionedToken[], template: Template): string | undefined {
@@ -344,7 +352,11 @@ function extentMismatch(twigToken: GoldenToken, span: PositionedToken[], templat
   const twigEnd = toUtf16Index(template, twigToken.end);
   const ourEnd = span.at(-1)?.end;
 
-  return ourEnd === twigEnd ? undefined : `our token ends at ${ourEnd}, Twig's at ${twigEnd}`;
+  if (ourEnd === twigEnd) {
+    return undefined;
+  }
+
+  return `our token ends at ${ourEnd}, Twig's at ${twigEnd}`;
 }
 
 function positionMismatches(twigToken: GoldenToken, first: PositionedToken, template: Template): string[] {
@@ -354,7 +366,10 @@ function positionMismatches(twigToken: GoldenToken, first: PositionedToken, temp
     mismatches.push(`our line is ${first.line}`);
   }
 
-  const columnIsReset = template.columnsResetByLineTag.some((range) => range.start <= first.start && first.start < range.end);
+  const columnIsReset = template.columnsResetByLineTag.some(
+    (range) => range.start <= first.start && first.start < range.end,
+  );
+
   const physicalColumn = physicalColumnOf(template, first.start);
 
   if (!columnIsReset && first.column !== physicalColumn) {
@@ -471,7 +486,11 @@ function compareTwigToken(twigToken: GoldenToken, template: Template): Compariso
     };
   }
 
-  const reasons = [valueMismatch(twigToken, span), extentMismatch(twigToken, span, template), ...positionMismatches(twigToken, first, template)];
+  const reasons = [
+    valueMismatch(twigToken, span),
+    extentMismatch(twigToken, span, template),
+    ...positionMismatches(twigToken, first, template),
+  ];
 
   return {
     mismatches: reasons.filter((reason) => reason !== undefined).map((reason) => describeMismatch(twigToken, reason)),
@@ -572,7 +591,10 @@ function isWhitespaceTwigTrims(template: Template, text: PositionedToken, run: R
     return false;
   }
 
-  return (run.start === text.start && isTrimmedFromLeft(template.ours, text)) || (run.end === text.end && isTrimmedFromRight(template.ours, text));
+  const isLeftTrim = run.start === text.start && isTrimmedFromLeft(template.ours, text);
+  const isRightTrim = run.end === text.end && isTrimmedFromRight(template.ours, text);
+
+  return isLeftTrim || isRightTrim;
 }
 
 function findTextTwigDoesNotHave(template: Template, twigTexts: Range[]): string[] {

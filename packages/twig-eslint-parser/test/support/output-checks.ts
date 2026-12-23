@@ -46,7 +46,12 @@ function isNode(value: unknown): value is Node {
   }).type === 'string';
 }
 
-function walk(value: unknown, visit: (node: Node, parent: Node | undefined) => void, parent?: Node, seen = new Set<object>()): void {
+function walk(
+  value: unknown,
+  visit: (node: Node, parent: Node | undefined) => void,
+  parent?: Node,
+  seen = new Set<object>(),
+): void {
   if (typeof value !== 'object' || value === null || seen.has(value)) {
     return;
   }
@@ -195,7 +200,11 @@ function comparableTagName(name: string): string {
 }
 
 function hasUnclosedElementNamed(name: string, openedBefore: number, tags: readonly TagNode[]): boolean {
-  return tags.some((tag) => !tag.close && !tag.selfClosing && tag.range[0] < openedBefore && comparableTagName(tag.name) === comparableTagName(name));
+  return tags.some((tag) => {
+    const isUnclosedBefore = !tag.close && !tag.selfClosing && tag.range[0] < openedBefore;
+
+    return isUnclosedBefore && comparableTagName(tag.name) === comparableTagName(name);
+  });
 }
 
 function isLeftOpen(tag: TagNode): boolean {
@@ -261,12 +270,19 @@ function checkLeavesDoNotOverlap(leaves: readonly Node[], code: string, report: 
 }
 
 function isIgnoredSolidusInOpenTag(text: string, [start, end]: Range, tags: readonly TagNode[]): boolean {
-  const isInsideOpenTag = (tag: TagNode) => tag.openEnd !== undefined && tag.openStart.range[1] <= start && end <= tag.openEnd.range[0];
+  const isInsideOpenTag = (tag: TagNode) => {
+    return tag.openEnd !== undefined && tag.openStart.range[1] <= start && end <= tag.openEnd.range[0];
+  };
 
   return text.trim() === '/' && tags.some(isInsideOpenTag);
 }
 
-function describeUncoveredSource(code: string, [start, end]: Range, tags: readonly TagNode[], branchSegments: readonly BranchSegment[]): OutputIssue[] {
+function describeUncoveredSource(
+  code: string,
+  [start, end]: Range,
+  tags: readonly TagNode[],
+  branchSegments: readonly BranchSegment[],
+): OutputIssue[] {
   const text = code.slice(start, end);
 
   if (isIgnoredSolidusInOpenTag(text, [start, end], tags)) {
@@ -460,10 +476,21 @@ export function checkParserOutput(code: string, parse: ParseForOutputChecks = pa
     const start = locate(node.range[0]);
     const end = locate(node.range[1]);
 
-    return node.loc.start.line === start.line && node.loc.start.column === start.column && node.loc.end.line === end.line && node.loc.end.column === end.column;
+    const isStartMatching = node.loc.start.line === start.line && node.loc.start.column === start.column;
+    const isEndMatching = node.loc.end.line === end.line && node.loc.end.column === end.column;
+
+    return isStartMatching && isEndMatching;
   };
 
-  const isRangeInSource = (node: Node) => Array.isArray(node.range) && node.range[0] >= 0 && node.range[1] <= code.length && node.range[0] <= node.range[1];
+  const isRangeInSource = (node: Node) => {
+    if (!Array.isArray(node.range)) {
+      return false;
+    }
+
+    const [start, end] = node.range;
+
+    return start >= 0 && end <= code.length && start <= end;
+  };
 
   const allBlocks = groupTwigBlocks(tokenizeTwig(code));
   const expressionBlocks = allBlocks.filter((block) => block.kind !== 'comment');
@@ -475,7 +502,9 @@ export function checkParserOutput(code: string, parse: ParseForOutputChecks = pa
   }
 
   const convertedRanges: Range[] = expressionBlocks
-    .filter((block) => isConvertedTwigBlock(block) && !unparsedBlocks.some((unparsed) => unparsed.range[0] === block.start))
+    .filter(
+      (block) => isConvertedTwigBlock(block) && !unparsedBlocks.some((unparsed) => unparsed.range[0] === block.start),
+    )
     .map((block) => [block.start, block.end]);
 
   const stringCountByStart = new Map<number, number>();
@@ -621,7 +650,9 @@ export function checkParserOutput(code: string, parse: ParseForOutputChecks = pa
   const classAttributesInMarkup = findClassAttributesInMarkup(code, allBlocks);
 
   if (classAttributesRead.length !== classAttributesInMarkup.length) {
-    const firstMissed = classAttributesInMarkup.find((offset) => !classAttributesRead.includes(offset)) ?? classAttributesRead.find((offset) => !classAttributesInMarkup.includes(offset));
+    const firstUnread = classAttributesInMarkup.find((offset) => !classAttributesRead.includes(offset));
+    const firstUnexpected = classAttributesRead.find((offset) => !classAttributesInMarkup.includes(offset));
+    const firstMissed = firstUnread ?? firstUnexpected;
     const where = firstMissed === undefined ? undefined : ([firstMissed, firstMissed + 'class'.length] as const);
 
     report('html: every class attribute is read', `found ${classAttributesRead.length}, markup has ${classAttributesInMarkup.length}`, where);
@@ -633,7 +664,13 @@ export function checkParserOutput(code: string, parse: ParseForOutputChecks = pa
 
   checkLeavesDoNotOverlap(leaves, code, report);
 
-  const coveredRanges = [...leaves.map((leaf) => leaf.range), ...equalsSignRanges(tags), ...services.omittedAttributes.map((attribute) => attribute.range), ...commentRanges, ...verbatimDelimiterRanges(code, allBlocks)];
+  const coveredRanges = [
+    ...leaves.map((leaf) => leaf.range),
+    ...equalsSignRanges(tags),
+    ...services.omittedAttributes.map((attribute) => attribute.range),
+    ...commentRanges,
+    ...verbatimDelimiterRanges(code, allBlocks),
+  ];
 
   for (const range of findUncoveredSource(code, coveredRanges)) {
     for (const issue of describeUncoveredSource(code, range, tags, branchSegments)) {

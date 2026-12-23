@@ -16,7 +16,7 @@ const withoutHtmlWhitespace = (text: string) => text.replace(/[ \t\n\r\f]+/g, ''
 
 const rulesWithOnly = (ruleId: string, options?: Record<string, unknown>): Linter.RulesRecord => Object.fromEntries(RULE_IDS.map((id) => [id, id === ruleId ? ['warn', ...(options ? [options] : [])] : 'off']));
 
-// Returns the code with HTML quotes dropped, Twig string delimiters marked and quote escapes inside Twig strings removed.
+// Returns the code with HTML quotes dropped, Twig string delimiters marked and Twig quote escapes removed.
 function withoutQuoting(code: string): string {
   const { strings } = parseForESLint(code).services.twig;
   const delimiters = new Set(strings.flatMap(({ range }) => [range[0], range[1] - 1]));
@@ -86,7 +86,11 @@ describe.each(LAYOUT_RULE_IDS)('%s --fix', (ruleId) => {
 
     expect(withoutHtmlWhitespace(output)).toBe(withoutHtmlWhitespace(code));
     expect(() => parseForESLint(output)).not.toThrow();
-    expect(parseForESLint(output).services.twig.diagnostics.length).toBe(parseForESLint(code).services.twig.diagnostics.length);
+
+    const fixedDiagnostics = parseForESLint(output).services.twig.diagnostics;
+    const originalDiagnostics = parseForESLint(code).services.twig.diagnostics;
+
+    expect(fixedDiagnostics.length).toBe(originalDiagnostics.length);
   });
 });
 
@@ -99,7 +103,11 @@ describe.each([{}, {
 
     expect(withoutQuoting(output)).toBe(withoutQuoting(code));
     expect(() => parseForESLint(output)).not.toThrow();
-    expect(parseForESLint(output).services.twig.diagnostics.length).toBe(parseForESLint(code).services.twig.diagnostics.length);
+
+    const fixedDiagnostics = parseForESLint(output).services.twig.diagnostics;
+    const originalDiagnostics = parseForESLint(code).services.twig.diagnostics;
+
+    expect(fixedDiagnostics.length).toBe(originalDiagnostics.length);
     expect(describeStrings(output)).toEqual(describeStrings(code));
   });
 });

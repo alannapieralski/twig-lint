@@ -141,7 +141,17 @@ function comparableName(name: string): string {
   return name.replace(/\s+/g, '').toLowerCase();
 }
 
-// Tells whether a close tag the tree does not use can be explained by an element of that name left open inside a Twig branch.
-export function isClosedInAnotherBranch(segments: readonly BranchSegment[], closeStart: number, closeName: string, tags: readonly MaybeClosedTag[]): boolean {
-  return tags.some((tag) => !tag.isClosed && tag.openStart < closeStart && comparableName(tag.name) === comparableName(closeName) && isInsideABranch(tag.openStart, segments));
+// Tells whether an unused close tag can be explained by an element of that name left open inside a Twig branch.
+export function isClosedInAnotherBranch(
+  segments: readonly BranchSegment[],
+  closeStart: number,
+  closeName: string,
+  tags: readonly MaybeClosedTag[],
+): boolean {
+  return tags.some((tag) => {
+    const isLeftOpenBefore = !tag.isClosed && tag.openStart < closeStart;
+    const isSameName = comparableName(tag.name) === comparableName(closeName);
+
+    return isLeftOpenBefore && isSameName && isInsideABranch(tag.openStart, segments);
+  });
 }

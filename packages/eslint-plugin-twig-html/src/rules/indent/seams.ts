@@ -21,7 +21,8 @@ function isCrossing(first: Range, second: Range): boolean {
 }
 
 function frameExtentOf(segment: TwigSegment, segments: readonly TwigSegment[]): Range {
-  const frameEnds = segments.filter((candidate) => candidate.frameStart === segment.frameStart).map((candidate) => candidate.extent[1]);
+  const segmentsInSameFrame = segments.filter((candidate) => candidate.frameStart === segment.frameStart);
+  const frameEnds = segmentsInSameFrame.map((candidate) => candidate.extent[1]);
 
   return [segment.frameStart, Math.max(...frameEnds)];
 }

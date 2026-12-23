@@ -8,7 +8,7 @@ import { createProgressReporter, stderrOutput } from './src/progress.js';
 import { buildCheckReport, buildCheckReports, renderCanaries, writeReport } from './src/report.js';
 import { selectChecks } from './src/select.js';
 import type { CheckResult } from './src/report.js';
-import type { CorpusOptions, CorpusRoot, PackageCorpus, Template } from './src/types.js';
+import type { CorpusOptions, CorpusRoot, Finding, PackageCorpus, Template } from './src/types.js';
 
 const repositoryRoot = resolve(import.meta.dirname, '../..');
 const reportDirectory = resolve(repositoryRoot, 'corpus-report');
@@ -100,7 +100,8 @@ describe.skipIf(options.list)('corpus', () => {
 
     results.push(result);
 
-    const report = buildCheckReport(result, baseline, (finding) => isExpectedCanaryFailure(canaryExpectations, finding));
+    const isExpectedFailure = (finding: Finding) => isExpectedCanaryFailure(canaryExpectations, finding);
+    const report = buildCheckReport(result, baseline, isExpectedFailure);
     const canaries = evaluateCanaries(canaryExpectations, check.id, outcome);
 
     canaryNotes.push(...canaries.missed.map((note) => `- missed: ${note}`), ...canaries.nowPassing.map((note) => `- now passing, remove "pending": ${note}`), ...canaries.stillPending.map((note) => `- pending: ${note}`));
@@ -121,7 +122,8 @@ describe.skipIf(options.list)('corpus', () => {
 
   afterAll(() => {
     const rootCount = new Set(templates.map((template) => template.root)).size;
-    const reports = buildCheckReports(results, baseline, (finding) => isExpectedCanaryFailure(canaryExpectations, finding));
+    const isExpectedFailure = (finding: Finding) => isExpectedCanaryFailure(canaryExpectations, finding);
+    const reports = buildCheckReports(results, baseline, isExpectedFailure);
 
     const checkRuns = results.map(({ check, outcome }) => ({
       id: check.id,
@@ -130,7 +132,10 @@ describe.skipIf(options.list)('corpus', () => {
 
     const baselineCoverage = baselineCoverageOf(checkRuns, templates, isFullRun);
     const recordedKeys = new Set(results.flatMap(({ outcome }) => outcome.findings.filter((finding) => finding.severity === 'failure').map(findingKey)));
-    const staleBaselineKeys = options.updateBaseline ? [] : findStaleBaselineKeys(baseline, recordedKeys, baselineCoverage);
+
+    const staleBaselineKeys = options.updateBaseline
+      ? []
+      : findStaleBaselineKeys(baseline, recordedKeys, baselineCoverage);
 
     const currentRun = recordRun(templates, checkRuns);
     const comparisons = compareRuns(previousRun, currentRun);

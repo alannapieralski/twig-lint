@@ -9,7 +9,10 @@ function matchesRule(check: Check, rule: string): boolean {
   return check.rule === rule || check.rule?.endsWith(`/${rule}`) === true;
 }
 
-export function selectChecks(packages: readonly PackageCorpus[], options: Pick<CorpusOptions, 'package' | 'rule' | 'check' | 'slow'>): SelectedCheck[] {
+export function selectChecks(
+  packages: readonly PackageCorpus[],
+  options: Pick<CorpusOptions, 'package' | 'rule' | 'check' | 'slow'>,
+): SelectedCheck[] {
   const everyCheck = packages.flatMap((corpus) => corpus.checks.map((check) => ({
     package: corpus.package,
     check 

@@ -35,7 +35,11 @@ const MAX_LISTED_FAILURES_PER_CHECK = 10;
 const VENDOR_PATH = /(^|\/)(core|contrib|dist)\//;
 const EXCERPT_CONTEXT_LINES = 2;
 
-export function buildCheckReport({ package: packageName, check, outcome, seconds }: CheckResult, baseline: ReadonlySet<string>, isExpectedFailure: (finding: Finding) => boolean = () => false): CheckReport {
+export function buildCheckReport(
+  { package: packageName, check, outcome, seconds }: CheckResult,
+  baseline: ReadonlySet<string>,
+  isExpectedFailure: (finding: Finding) => boolean = () => false,
+): CheckReport {
   const failures = outcome.findings.filter((finding) => finding.severity === 'failure');
   const newFailures = failures.filter((finding) => !baseline.has(findingKey(finding)) && !isExpectedFailure(finding));
 
@@ -58,7 +62,11 @@ export function buildCheckReport({ package: packageName, check, outcome, seconds
   };
 }
 
-export function buildCheckReports(results: readonly CheckResult[], baseline: ReadonlySet<string>, isExpectedFailure?: (finding: Finding) => boolean): CheckReport[] {
+export function buildCheckReports(
+  results: readonly CheckResult[],
+  baseline: ReadonlySet<string>,
+  isExpectedFailure?: (finding: Finding) => boolean,
+): CheckReport[] {
   return results.map((result) => buildCheckReport(result, baseline, isExpectedFailure));
 }
 
@@ -118,7 +126,9 @@ function renderCoverageSections(results: readonly CheckResult[]): string {
 }
 
 function writeCoverage(directory: string, results: readonly CheckResult[]): void {
-  const lines = results.flatMap(({ check, outcome }) => (outcome.lineCoverage ? coverageNdjson(check.id, outcome.lineCoverage) : []));
+  const lines = results.flatMap(
+    ({ check, outcome }) => (outcome.lineCoverage ? coverageNdjson(check.id, outcome.lineCoverage) : []),
+  );
 
   if (lines.length > 0) {
     writeFileSync(join(directory, 'coverage.ndjson'), `${lines.join('\n')}\n`);
@@ -136,7 +146,11 @@ function renderStaleBaseline(staleKeys: readonly string[]): string {
   return `${['', `## Stale baseline entries: ${staleKeys.length}`, '', 'These known failures no longer happen. Run with --update-baseline to drop them.', '', ...listed, ...unlisted].join('\n')}\n`;
 }
 
-function statusOf(finding: Finding, baseline: ReadonlySet<string>, isExpectedFailure: (finding: Finding) => boolean): 'report' | 'skipped' | 'expected' | 'known' | 'new' {
+function statusOf(
+  finding: Finding,
+  baseline: ReadonlySet<string>,
+  isExpectedFailure: (finding: Finding) => boolean,
+): 'report' | 'skipped' | 'expected' | 'known' | 'new' {
   if (finding.severity !== 'failure') {
     return finding.severity;
   }
@@ -156,7 +170,12 @@ function excerptOf(finding: Finding): string | undefined {
   return finding.template.source.split(/\r?\n/)[finding.line - 1]?.trim().slice(0, 160);
 }
 
-function writeFindings(directory: string, results: readonly CheckResult[], baseline: ReadonlySet<string>, isExpectedFailure: (finding: Finding) => boolean): void {
+function writeFindings(
+  directory: string,
+  results: readonly CheckResult[],
+  baseline: ReadonlySet<string>,
+  isExpectedFailure: (finding: Finding) => boolean,
+): void {
   const lines = results.flatMap(({ outcome }) => outcome.findings.map((finding) => JSON.stringify({
     check: finding.check,
     status: statusOf(finding, baseline, isExpectedFailure),
@@ -274,7 +293,10 @@ export function writeReport(directory: string, input: {
     recursive: true 
   });
 
-  const summary = renderSummary(input.reports, input.templateCount, input.rootCount) + renderCoverageSections(input.results) + renderStaleBaseline(input.staleBaselineKeys) + input.comparison;
+  const summary = renderSummary(input.reports, input.templateCount, input.rootCount)
+    + renderCoverageSections(input.results)
+    + renderStaleBaseline(input.staleBaselineKeys)
+    + input.comparison;
 
   writeFileSync(join(directory, 'summary.md'), summary);
 

@@ -9,5 +9,9 @@ export function findNestingProblems(layout: IndentLayout, text: string, options:
   const [, ...linesAfterFirstContent] = findLineStarts(text);
   const checkedLines = linesAfterFirstContent.filter((line) => isChecked(line.contentStart, layout));
 
-  return checkedLines.flatMap((line) => indentationProblem(line, expectedIndentAt(line.contentStart, layout, options), text, options));
+  return checkedLines.flatMap((line) => {
+    const expectedIndent = expectedIndentAt(line.contentStart, layout, options);
+
+    return indentationProblem(line, expectedIndent, text, options);
+  });
 }

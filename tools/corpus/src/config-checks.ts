@@ -50,7 +50,9 @@ function findTailwindPackage(cwd: string): TailwindPackage | undefined {
 function isSupportedTailwind(version: string): boolean {
   const [major = 0, minor = 0] = version.split('.').map(Number);
 
-  return major > OLDEST_SUPPORTED_TAILWIND[0] || (major === OLDEST_SUPPORTED_TAILWIND[0] && minor >= OLDEST_SUPPORTED_TAILWIND[1]);
+  const [oldestMajor, oldestMinor] = OLDEST_SUPPORTED_TAILWIND;
+
+  return major > oldestMajor || (major === oldestMajor && minor >= oldestMinor);
 }
 
 function resolveTailwind(rootPath: string, root: CorpusRoot | undefined, fallbackCwd: string): TailwindResolution {
@@ -172,7 +174,13 @@ function countReportsByRule(outcome: CheckOutcome): Record<string, number> {
   return counts;
 }
 
-async function runConfigCheck(target: LintTarget, configs: readonly Linter.Config[], fallbackCwd: string, templates: readonly Template[], context: CheckContext): Promise<CheckOutcome> {
+async function runConfigCheck(
+  target: LintTarget,
+  configs: readonly Linter.Config[],
+  fallbackCwd: string,
+  templates: readonly Template[],
+  context: CheckContext,
+): Promise<CheckOutcome> {
   const { linterFor, fallbackRoots } = createTailwindLinterPool(configs, context, fallbackCwd);
   const outcome = await runLintCheck(target, linterFor, templates, context);
   const misconfigured = outcome.findings.filter((finding) => finding.severity === 'report' && CONFIGURATION_WARNINGS.test(finding.message) && !fallbackRoots.has(finding.template.root));

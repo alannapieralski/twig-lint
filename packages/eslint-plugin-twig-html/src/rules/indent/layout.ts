@@ -14,7 +14,11 @@ export type LayoutSource = HtmlSource & {
   readonly blocks: readonly TwigBlockSummary[] 
 };
 
-export function buildIndentLayout(document: MarkupNode, segments: readonly TwigSegment[], source: LayoutSource): IndentLayout {
+export function buildIndentLayout(
+  document: MarkupNode,
+  segments: readonly TwigSegment[],
+  source: LayoutSource,
+): IndentLayout {
   const html = findHtmlRegions(document, source);
   const twig = findTwigRegions(source.text, segments, source.blocks);
   const seams = findSeams(html.elements, segments);
@@ -23,7 +27,12 @@ export function buildIndentLayout(document: MarkupNode, segments: readonly TwigS
 
   return {
     nestings: createRangeCoverage([...html.nestings, ...twig.nestings]),
-    skipped: createRangeCoverage([...findYamlFrontMatter(source.text), ...seams.splitOpenTags, ...html.skipped, ...twig.skipped]),
+    skipped: createRangeCoverage([
+      ...findYamlFrontMatter(source.text),
+      ...seams.splitOpenTags,
+      ...html.skipped,
+      ...twig.skipped,
+    ]),
     depthUnknown,
     findOpenTagAt: createOpenTagLookup(openTags),
     findCloseTagAt: createCloseTagLookup(html.closeTags),

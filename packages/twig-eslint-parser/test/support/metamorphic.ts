@@ -295,7 +295,11 @@ function describeEntry(entry: Entry | undefined): string {
   return entry ? `${'  '.repeat(Math.min(entry.depth, 3))}${entry.description}`.slice(0, 80) : '(nothing)';
 }
 
-export function checkRewritesKeepTheTree(source: string, selected: readonly Rewrite[] = REWRITES, parse: TreeParser = parseForESLint): OutputIssue[] {
+export function checkRewritesKeepTheTree(
+  source: string,
+  selected: readonly Rewrite[] = REWRITES,
+  parse: TreeParser = parseForESLint,
+): OutputIssue[] {
   let blocks: TwigBlock[];
 
   try {

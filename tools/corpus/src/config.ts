@@ -17,7 +17,8 @@ function parseTailwindSettings(rootPath: string, value: unknown): TailwindSettin
     throw new Error(`"tailwind" for ${rootPath} must be an object with ${TAILWIND_SETTING_NAMES.join(', ')}.`);
   }
 
-  const unknownNames = Object.keys(value).filter((name) => !(TAILWIND_SETTING_NAMES as readonly string[]).includes(name));
+  const knownNames: readonly string[] = TAILWIND_SETTING_NAMES;
+  const unknownNames = Object.keys(value).filter((name) => !knownNames.includes(name));
 
   if (unknownNames.length > 0) {
     throw new Error(`"tailwind" for ${rootPath} has unknown settings: ${unknownNames.join(', ')}.`);

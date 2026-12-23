@@ -50,7 +50,11 @@ function findAttributeRange(element: MarkupElement | undefined, keyRange: Range)
   return attribute?.range ?? keyRange;
 }
 
-function findDisplayRange(error: ParseError, text: string, elementsByTagStart: ReadonlyMap<number, MarkupElement>): Range {
+function findDisplayRange(
+  error: ParseError,
+  text: string,
+  elementsByTagStart: ReadonlyMap<number, MarkupElement>,
+): Range {
   if (error.code === 'eof-in-tag') {
     return [error.tagStart, text.trimEnd().length];
   }
@@ -68,7 +72,11 @@ function findDisplayRange(error: ParseError, text: string, elementsByTagStart: R
   return error.range;
 }
 
-function describeError(error: ParseError, text: string, elementsByTagStart: ReadonlyMap<number, MarkupElement>): TwigDiagnostic {
+function describeError(
+  error: ParseError,
+  text: string,
+  elementsByTagStart: ReadonlyMap<number, MarkupElement>,
+): TwigDiagnostic {
   const describe = MARKUP_ERROR_MESSAGES[error.code] as (error: ParseError, text: string) => string;
 
   return {
@@ -79,7 +87,8 @@ function describeError(error: ParseError, text: string, elementsByTagStart: Read
 }
 
 /**
- * Turns the HTML parser's errors into diagnostics: one reading error per open tag, duplicates only on tags read cleanly,
+ * Turns the HTML parser's errors into diagnostics: one reading error per open tag, duplicates only on tags read
+ * cleanly,
  * and only the errors the Twig policy keeps.
  *
  * @param source - The parser's errors, the markup tree, the template text and its Twig blocks.

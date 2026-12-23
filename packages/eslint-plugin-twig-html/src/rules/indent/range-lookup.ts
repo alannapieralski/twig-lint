@@ -76,7 +76,10 @@ export function createRangeCoverage(ranges: readonly Range[]): RangeCoverage {
  * @param startOf - Reads the offset an item starts at.
  * @returns A function from an offset to the last item started at or before it, or `undefined` when none has.
  */
-export function createLastStartingLookup<Item>(items: readonly Item[], startOf: (item: Item) => number): (offset: number) => Item | undefined {
+export function createLastStartingLookup<Item>(
+  items: readonly Item[],
+  startOf: (item: Item) => number,
+): (offset: number) => Item | undefined {
   const sortedItems = items.toSorted((first, second) => startOf(first) - startOf(second));
   const sortedStarts = sortedItems.map(startOf);
 

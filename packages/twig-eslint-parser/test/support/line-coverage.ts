@@ -163,15 +163,25 @@ function lineSpanOf(issue: LocatedIssue, lineOf: (offset: number) => number): re
     return [lineOf(start), lineOf(Math.max(start, end - 1))];
   }
 
-  return issue.line === undefined ? undefined : [issue.line, issue.line];
+  if (issue.line === undefined) {
+    return undefined;
+  }
+
+  return [issue.line, issue.line];
 }
 
 function mergeSpans(spans: readonly DamageSpan[]): DamageSpan[] {
   const merged: DamageSpan[] = [];
-  const sorted = [...spans].sort((first, second) => first.startLine - second.startLine || DAMAGE_CAUSES_BY_PRECEDENCE.indexOf(first.cause) - DAMAGE_CAUSES_BY_PRECEDENCE.indexOf(second.cause));
+  const precedenceOf = (span: DamageSpan) => DAMAGE_CAUSES_BY_PRECEDENCE.indexOf(span.cause);
+
+  const sorted = [...spans].sort(
+    (first, second) => first.startLine - second.startLine || precedenceOf(first) - precedenceOf(second),
+  );
 
   for (const span of sorted) {
-    const previous = merged.find((candidate) => candidate.cause === span.cause && span.startLine <= candidate.endLine + 1);
+    const previous = merged.find(
+      (candidate) => candidate.cause === span.cause && span.startLine <= candidate.endLine + 1,
+    );
 
     if (!previous) {
       merged.push(span);

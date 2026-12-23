@@ -152,15 +152,19 @@ export const MUTATORS: readonly Mutator[] = [
   },
 ];
 
-// Blanks everything a close or open tag pattern must not match: Twig, HTML comments, and script, style, textarea and title content.
+// Blanks what a tag pattern must not match: Twig, HTML comments, and script, style, textarea and title content.
 export function markupForMutation(source: string, blocks: readonly TwigBlock[]): string {
   let markup = source;
 
   for (const block of blocks) {
-    markup = markup.slice(0, block.start) + blankPreservingLineBreaks(markup.slice(block.start, block.end)) + markup.slice(block.end);
+    const blanked = blankPreservingLineBreaks(markup.slice(block.start, block.end));
+
+    markup = markup.slice(0, block.start) + blanked + markup.slice(block.end);
   }
 
-  return markup.replace(HTML_COMMENT, blankPreservingLineBreaks).replace(ELEMENTS_WITH_OWN_CONTENT_MODEL, blankPreservingLineBreaks);
+  return markup
+    .replace(HTML_COMMENT, blankPreservingLineBreaks)
+    .replace(ELEMENTS_WITH_OWN_CONTENT_MODEL, blankPreservingLineBreaks);
 }
 
 function applyEdit(source: string, edit: Edit): string {

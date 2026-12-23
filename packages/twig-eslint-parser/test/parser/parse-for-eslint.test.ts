@@ -103,7 +103,10 @@ describe('fixtures', () => {
   it.each(fixtureNames)('%s produces output that matches the source node by node', (fixtureName) => {
     const code = readFileSync(new URL(fixtureName, fixturesDirectory), 'utf8');
     const unconvertedBlocks = unparsedTwig(parse(code).services).map((block) => code.slice(...block.range));
-    const issues = checkParserOutput(code).filter((issue) => !unconvertedBlocks.some((source) => issue.detail.startsWith(source)));
+
+    const issues = checkParserOutput(code).filter(
+      (issue) => !unconvertedBlocks.some((source) => issue.detail.startsWith(source)),
+    );
 
     expect(issues).toEqual([]);
   });
@@ -233,7 +236,13 @@ describe('strings and numbers', () => {
     const code = '{% extends "base.twig" %}<p title="{{ \'x\' }}">{{ "a #{ \'b\' }" ~ "c" }}</p>{# "d" #}{% verbatim %}{{ "e" }}{% endverbatim %}';
     const { services } = parse(code);
 
-    expect(services.strings.map((string) => [code.slice(...string.range), string.quote, string.isInterpolated])).toEqual([
+    const writtenStrings = services.strings.map((string) => [
+      code.slice(...string.range),
+      string.quote,
+      string.isInterpolated,
+    ]);
+
+    expect(writtenStrings).toEqual([
       ['"base.twig"', '"', false],
       ["'x'", "'", false],
       ["'b'", "'", false],
@@ -680,7 +689,12 @@ describe('markup and options', () => {
     const ownerTags = [...collectNodes(result.ast.body, (node) => node.type === 'Tag' && node['name'] === 'li'), ...collectNodes(result.ast.body, (node) => node.type === 'ScriptTag')];
 
     expect(services.omittedAttributes.map((attribute) => attribute.owner)).toEqual(ownerTags);
-    expect(services.omittedAttributes.every((attribute, index) => (attribute.owner as object) === ownerTags[index])).toBe(true);
+
+    const isEveryOwnerTheTag = services.omittedAttributes.every(
+      (attribute, index) => (attribute.owner as object) === ownerTags[index],
+    );
+
+    expect(isEveryOwnerTheTag).toBe(true);
   });
 
   it('keeps interpolated attributes unless asked to leave them out', () => {
@@ -729,7 +743,14 @@ describe('block structure services', () => {
     const code = '{% if a %}{{ b }}{# c #}{% else %}{% endif %}';
     const { services } = parse(code);
 
-    expect(services.blocks.map((block) => [block.kind, block.tagName, code.slice(...block.range), block.depthChange])).toEqual([
+    const writtenBlocks = services.blocks.map((block) => [
+      block.kind,
+      block.tagName,
+      code.slice(...block.range),
+      block.depthChange,
+    ]);
+
+    expect(writtenBlocks).toEqual([
       ['tag', 'if', '{% if a %}', 1],
       ['print', undefined, '{{ b }}', 0],
       ['comment', undefined, '{# c #}', 0],

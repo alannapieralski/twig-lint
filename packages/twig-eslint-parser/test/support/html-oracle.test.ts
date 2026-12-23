@@ -33,7 +33,10 @@ function plainHtml(source: string): CompactToken[] {
 }
 
 function oracleIssues(source: string, tokens: readonly CompactToken[]) {
-  return compareWithHtmlOracle(source, twigRangesFromOracle(source, golden(tokens)), parseForESLint(source).ast).map(({ check, detail }) => ({
+  const twigRanges = twigRangesFromOracle(source, golden(tokens));
+  const issues = compareWithHtmlOracle(source, twigRanges, parseForESLint(source).ast);
+
+  return issues.map(({ check, detail }) => ({
     check,
     detail 
   }));
@@ -371,7 +374,11 @@ describe('compareWithHtmlOracle', () => {
     }).program;
 
     expect(compareWithHtmlOracle(source, ranges, ast).every((issue) => issue.range !== undefined)).toBe(true);
-    expect(compareWithHtmlOracle(source, ranges, ast, Infinity).length).toBeGreaterThan(compareWithHtmlOracle(source, ranges, ast).length);
+
+    const unlimitedIssues = compareWithHtmlOracle(source, ranges, ast, Infinity);
+    const limitedIssues = compareWithHtmlOracle(source, ranges, ast);
+
+    expect(unlimitedIssues.length).toBeGreaterThan(limitedIssues.length);
   });
 
   it('de-duplicates identical issues', () => {

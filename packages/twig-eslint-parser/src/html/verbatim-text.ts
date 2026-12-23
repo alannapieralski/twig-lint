@@ -33,7 +33,7 @@ function findVerbatimBodies(blocks: readonly TwigBlock[]): Range[] {
   return bodies;
 }
 
-// Blanks the Twig delimiters that {% verbatim %} prints as text, so the HTML reader does not take them for part of a tag or attribute name.
+// Blanks the Twig delimiters that {% verbatim %} prints as text, so the HTML reader does not read them as markup.
 export function maskVerbatimDelimiters(source: string, blocks: readonly TwigBlock[]): VerbatimMaskedText {
   let text = source;
   const maskedRanges: Range[] = [];

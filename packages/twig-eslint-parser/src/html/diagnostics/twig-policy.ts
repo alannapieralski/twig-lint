@@ -24,10 +24,16 @@ type StrayEndTag = Extract<ParseError, {
   code: 'x-invalid-end-tag' 
 }>;
 
-function findFirstCloseAcrossBranchesByName(elements: readonly MarkupElement[], blocks: readonly TwigBlockSummary[]): Map<string, number> {
+function findFirstCloseAcrossBranchesByName(
+  elements: readonly MarkupElement[],
+  blocks: readonly TwigBlockSummary[],
+): Map<string, number> {
   const firstCloseByName = new Map<string, number>();
   const unclosedElements = elements.filter((element) => !element.close && !element.selfClosing);
-  const pairedAcrossBranches = elements.filter((element) => element.close && !isSameOnEveryTwigBranch(element.range, blocks));
+
+  const pairedAcrossBranches = elements.filter(
+    (element) => element.close && !isSameOnEveryTwigBranch(element.range, blocks),
+  );
 
   for (const element of pairedAcrossBranches) {
     const closeStart = element.close?.range[0] ?? element.range[1];
@@ -67,8 +73,14 @@ function isKeptByPolicy(error: ParseError, policy: TwigPolicy): boolean {
   switch (error.code) {
     case 'eof-in-comment':
       return true;
-    case 'duplicate-attribute':
-      return !isInsideTwigBranch(error.range[0], policy.branchSpans) && !isInsideTwigBranch(error.firstRange[0], policy.branchSpans);
+
+    case 'duplicate-attribute': {
+      const isDuplicateInBranch = isInsideTwigBranch(error.range[0], policy.branchSpans);
+      const isFirstInBranch = isInsideTwigBranch(error.firstRange[0], policy.branchSpans);
+
+      return !isDuplicateInBranch && !isFirstInBranch;
+    }
+
     case 'eof-in-tag':
     case 'unexpected-character-in-attribute-name':
     case 'unexpected-character-in-unquoted-attribute-value':

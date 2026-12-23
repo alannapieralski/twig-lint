@@ -809,7 +809,11 @@ describe('run history', () => {
 
     expect(describeStrictViolations(compareRuns(before, run(templates, [])))).toEqual(['c reports went from 30 to 0']);
     expect(describeStrictViolations(compareRuns(before, run(templates, templates.slice(0, 20).map((each) => report(each)))))).toEqual(['c reports went from 30 to 20']);
-    expect(describeStrictViolations(compareRuns(before, run(templates, templates.slice(0, 27).map((each) => report(each)))))).toEqual([]);
+
+    const reports = templates.slice(0, 27).map((each) => report(each));
+    const comparison = compareRuns(before, run(templates, reports));
+
+    expect(describeStrictViolations(comparison)).toEqual([]);
 
     const skipped = recordRun(templates, [{
       id: 'c',
@@ -905,7 +909,10 @@ describe('line coverage', () => {
     const a = template('a.twig');
 
     expect(describeStrictViolations(compareRuns(record([coverage(a, 10, 1)]), record([coverage(a, 10, 2)])))).toEqual(['c lines not read rose from 1 to 2']);
-    expect(describeStrictViolations(compareRuns(record([coverage(a, 10, 2)]), record([coverage(a, 10, 1)])))).toEqual([]);
+
+    const comparison = compareRuns(record([coverage(a, 10, 2)]), record([coverage(a, 10, 1)]));
+
+    expect(describeStrictViolations(comparison)).toEqual([]);
   });
 
   it('compares against a history written before line coverage existed', () => {

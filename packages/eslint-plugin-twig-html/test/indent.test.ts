@@ -3,7 +3,12 @@ import { describe, expect, it } from 'vitest';
 import twigHtml from '../src/index.js';
 import type { Linter } from 'eslint';
 
-async function lint(code: string, ruleOptions: unknown[] = [], fix = true, parserOptions: Record<string, unknown> = {}) {
+async function lint(
+  code: string,
+  ruleOptions: unknown[] = [],
+  fix = true,
+  parserOptions: Record<string, unknown> = {},
+) {
   const rules: Linter.RulesRecord = {
     'twig-html/attrs-newline': 'off',
     'twig-html/multiline-html-element-content-newline': 'off',

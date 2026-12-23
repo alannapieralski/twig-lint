@@ -140,7 +140,9 @@ function describeExpectation(expectation: Expectation, line: number | 'all'): st
 }
 
 function fixedOutputOf(file: string, outcome: CheckOutcome): string {
-  const change = (outcome.changes ?? []).find((candidate) => isCanary(candidate.template) && candidate.template.relativePath === file);
+  const change = (outcome.changes ?? []).find(
+    (candidate) => isCanary(candidate.template) && candidate.template.relativePath === file,
+  );
 
   return change?.after ?? readFileSync(join(canaryRoot, file), 'utf8');
 }
@@ -169,7 +171,11 @@ function provesTheCheckWorks(expectation: Expectation): boolean {
   return expectation.pending === undefined && (expectation.kind === 'reports' || expectation.kind === 'failures' || expectation.kind === 'output');
 }
 
-export function evaluateCanaries(expectations: readonly Expectation[], check: string, outcome: CheckOutcome): CanaryResult {
+export function evaluateCanaries(
+  expectations: readonly Expectation[],
+  check: string,
+  outcome: CheckOutcome,
+): CanaryResult {
   if (outcome.skipped !== undefined) {
     return {
       missed: [],

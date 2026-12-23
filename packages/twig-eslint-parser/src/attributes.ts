@@ -61,7 +61,16 @@ export function omitInterpolatedAttributes(root: unknown, attributeNames: Readon
 
   const omitted: OmittedAttribute[] = [];
   const visited = new WeakSet<object>();
-  const shouldOmit = (attribute: AttributeNode): attribute is NamedAttributeNode => isNamedAttribute(attribute) && attributeNames.has(attribute.key.value.toLowerCase()) && containsTwig(attribute);
+
+  const shouldOmit = (attribute: AttributeNode): attribute is NamedAttributeNode => {
+    if (!isNamedAttribute(attribute)) {
+      return false;
+    }
+
+    const isListedName = attributeNames.has(attribute.key.value.toLowerCase());
+
+    return isListedName && containsTwig(attribute);
+  };
 
   const visit = (value: unknown): void => {
     if (typeof value !== 'object' || value === null || visited.has(value)) {

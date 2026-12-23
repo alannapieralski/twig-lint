@@ -385,11 +385,15 @@ function nextState(state: ScanState, character: string): ScanState {
 
   switch (state.mode) {
     case 'data':
-      return character === '<' ? {
-        ...state,
-        mode: 'tag-open',
-        isEndTag: false 
-      } : state;
+      if (character === '<') {
+        return {
+          ...state,
+          mode: 'tag-open',
+          isEndTag: false 
+        };
+      }
+
+      return state;
     case 'tag-open':
       if (character === '/') {
         return {
@@ -408,7 +412,11 @@ function nextState(state: ScanState, character: string): ScanState {
         mode: 'data' 
       }, character);
     case 'end-tag-open':
-      return isLetter ? startTagState(state, character) : {
+      if (isLetter) {
+        return startTagState(state, character);
+      }
+
+      return {
         ...state,
         mode: 'data' 
       };
@@ -488,10 +496,14 @@ function nextState(state: ScanState, character: string): ScanState {
         };
       }
 
-      return character === '=' ? {
-        ...state,
-        mode: 'before-attribute-value' 
-      } : state;
+      if (character === '=') {
+        return {
+          ...state,
+          mode: 'before-attribute-value' 
+        };
+      }
+
+      return state;
     case 'after-attribute-name':
       if (isWhitespace) {
         return state;
@@ -511,10 +523,14 @@ function nextState(state: ScanState, character: string): ScanState {
         };
       }
 
-      return character === '=' ? {
-        ...state,
-        mode: 'before-attribute-value' 
-      } : {
+      if (character === '=') {
+        return {
+          ...state,
+          mode: 'before-attribute-value' 
+        };
+      }
+
+      return {
         ...state,
         mode: 'attribute-name' 
       };
@@ -549,15 +565,23 @@ function nextState(state: ScanState, character: string): ScanState {
         mode: 'attribute-value-unquoted' 
       };
     case 'attribute-value-double':
-      return character === '"' ? {
-        ...state,
-        mode: 'after-attribute-value' 
-      } : state;
+      if (character === '"') {
+        return {
+          ...state,
+          mode: 'after-attribute-value' 
+        };
+      }
+
+      return state;
     case 'attribute-value-single':
-      return character === "'" ? {
-        ...state,
-        mode: 'after-attribute-value' 
-      } : state;
+      if (character === "'") {
+        return {
+          ...state,
+          mode: 'after-attribute-value' 
+        };
+      }
+
+      return state;
     case 'attribute-value-unquoted':
       if (isWhitespace) {
         return {
@@ -566,10 +590,14 @@ function nextState(state: ScanState, character: string): ScanState {
         };
       }
 
-      return character === '>' ? {
-        ...state,
-        mode: 'data' 
-      } : state;
+      if (character === '>') {
+        return {
+          ...state,
+          mode: 'data' 
+        };
+      }
+
+      return state;
   }
 }
 
@@ -621,7 +649,11 @@ function stateAfterTagEnds(previous: ScanState, emitted: ScanState): ScanState {
     };
   }
 
-  return previous.mode === 'self-closing' ? emitted : {
+  if (previous.mode === 'self-closing') {
+    return emitted;
+  }
+
+  return {
     ...emitted,
     foreignDepth: emitted.foreignDepth + 1 
   };
@@ -926,7 +958,11 @@ function readRange(value: unknown, description: string): Range {
 }
 
 function readOptionalRange(value: unknown, description: string): Range | undefined {
-  return value === undefined || value === null ? undefined : readRange(value, description);
+  if (value === undefined || value === null) {
+    return undefined;
+  }
+
+  return readRange(value, description);
 }
 
 function readOurTag(node: Record<string, unknown>, parentStart: number | undefined): OurTag {
@@ -1001,7 +1037,11 @@ function twigRangesInside(range: Range, twigRanges: readonly TwigRange[]): TwigR
 
 function isTwigOnly(source: string, range: Range, twigRanges: readonly TwigRange[]): boolean {
   const inside = twigRangesInside(range, twigRanges);
-  const remainder = inside.reduceRight((text, twigRange) => text.slice(0, twigRange.start - range[0]) + text.slice(twigRange.end - range[0]), source.slice(...range));
+
+  const remainder = inside.reduceRight(
+    (text, twigRange) => text.slice(0, twigRange.start - range[0]) + text.slice(twigRange.end - range[0]),
+    source.slice(...range),
+  );
 
   return inside.length > 0 && remainder.trim() === '';
 }
@@ -1065,7 +1105,9 @@ function compareAttributes(
     }
 
     if (!exact) {
-      const keysRange: Range = [Math.min(...candidates.map((candidate) => candidate.key[0])), Math.max(...candidates.map((candidate) => candidate.key[1]))];
+      const keyStarts = candidates.map((candidate) => candidate.key[0]);
+      const keyEnds = candidates.map((candidate) => candidate.key[1]);
+      const keysRange: Range = [Math.min(...keyStarts), Math.max(...keyEnds)];
 
       report('attribute names', keysRange, `oracle reads the name ${JSON.stringify(source.slice(...oracleAttribute.nameRange))} in`);
       continue;
@@ -1088,7 +1130,9 @@ function compareAttributes(
       continue;
     }
 
-    if (isTwigOnly(source, attribute.key, twigRanges) || oracleNames.has(masked.slice(...attribute.key).toLowerCase())) {
+    const attributeName = masked.slice(...attribute.key).toLowerCase();
+
+    if (isTwigOnly(source, attribute.key, twigRanges) || oracleNames.has(attributeName)) {
       continue;
     }
 
@@ -1096,7 +1140,12 @@ function compareAttributes(
   }
 }
 
-export function compareWithHtmlOracle(source: string, twigRanges: readonly TwigRange[], ast: unknown, issueLimit: number = MAX_ISSUES_PER_TEMPLATE): OutputIssue[] {
+export function compareWithHtmlOracle(
+  source: string,
+  twigRanges: readonly TwigRange[],
+  ast: unknown,
+  issueLimit: number = MAX_ISSUES_PER_TEMPLATE,
+): OutputIssue[] {
   assertSortedAndDisjoint(source, twigRanges);
 
   const masked = maskTwig(source, twigRanges);

@@ -3,7 +3,11 @@ import type { TwigBlockSummary } from 'twig-eslint-parser';
 import type { Range } from '../../shared/range.js';
 import type { TagNode } from '../../shared/tag-node.js';
 
-export function groupAttributes(tag: TagNode, attributes: TagNode['attributes'], blocks: readonly TwigBlockSummary[]): Range[] {
+export function groupAttributes(
+  tag: TagNode,
+  attributes: TagNode['attributes'],
+  blocks: readonly TwigBlockSummary[],
+): Range[] {
   const groups: Range[] = [];
   let groupStart: number | undefined;
   const tagStartBeforeAttributes: Range = [tag.openStart.range[0], attributes[0]?.range[0] ?? tag.openStart.range[1]];

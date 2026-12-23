@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { formatScore, scoreOf, templatesToScore } from './coverage.js';
 import { writeFileAtomically } from './files.js';
 import { hashText } from './hash.js';
-import type { CheckOutcome, Finding, FixChange, Template } from './types.js';
+import type { CheckOutcome, Finding, FixChange, Template, TemplateCoverage } from './types.js';
 
 type Severity = Finding['severity'] | 'fix';
 type LineCounts = readonly [lines: number, uncovered: number, excused: number];
@@ -90,11 +90,16 @@ function severityOf(fingerprint: string): Severity {
 }
 
 export function recordRun(templates: readonly Template[], runs: readonly CheckRun[]): RunHistory {
-  const templateHashes = Object.fromEntries(templates.map((template) => [templateKey(template), hashText(template.source)]));
+  const templateHashes = Object.fromEntries(
+    templates.map((template) => [templateKey(template), hashText(template.source)]),
+  );
 
   const checks = Object.fromEntries(runs.map(({ id, outcome }): [string, CheckHistory] => {
     const fingerprints: Record<string, string[]> = {};
-    const add = (template: Template, fingerprint: string) => (fingerprints[templateKey(template)] ??= []).push(fingerprint);
+
+    const add = (template: Template, fingerprint: string) => {
+      return (fingerprints[templateKey(template)] ??= []).push(fingerprint);
+    };
 
     for (const finding of outcome.findings) {
       add(finding.template, fingerprintOf(finding));
@@ -108,7 +113,12 @@ export function recordRun(templates: readonly Template[], runs: readonly CheckRu
       list.sort();
     }
 
-    const coverage = outcome.lineCoverage && Object.fromEntries(templatesToScore(outcome.lineCoverage).map((entry): [string, LineCounts] => [templateKey(entry.template), [entry.lines, entry.uncovered, entry.excused]]));
+    const countsOf = (entry: TemplateCoverage): [string, LineCounts] => [
+      templateKey(entry.template),
+      [entry.lines, entry.uncovered, entry.excused],
+    ];
+
+    const coverage = outcome.lineCoverage && Object.fromEntries(templatesToScore(outcome.lineCoverage).map(countsOf));
 
     return [id, {
       ...(outcome.skipped !== undefined && {
@@ -146,8 +156,14 @@ export function mergeHistory(previous: RunHistory, current: RunHistory): RunHist
     }
 
     const rerun = new Set(check.templates);
-    const keptFingerprints = Object.fromEntries(Object.entries(earlier.fingerprints).filter(([template]) => !rerun.has(template)));
-    const keptCoverage = Object.fromEntries(Object.entries(earlier.coverage ?? {}).filter(([template]) => !rerun.has(template)));
+
+    const keptFingerprints = Object.fromEntries(
+      Object.entries(earlier.fingerprints).filter(([template]) => !rerun.has(template)),
+    );
+
+    const keptCoverage = Object.fromEntries(
+      Object.entries(earlier.coverage ?? {}).filter(([template]) => !rerun.has(template)),
+    );
 
     const coverage = check.coverage && {
       ...keptCoverage,
@@ -219,7 +235,13 @@ export function compareRuns(previous: RunHistory, current: RunHistory): CheckCom
     }
 
     const earlierTemplates = new Set(earlier.templates);
-    const comparable = check.templates.filter((template) => earlierTemplates.has(template) && previous.templates[template] === current.templates[template]);
+
+    const comparable = check.templates.filter((template) => {
+      const isUnchanged = previous.templates[template] === current.templates[template];
+
+      return earlierTemplates.has(template) && isUnchanged;
+    });
+
     const added: Example[] = [];
     const removed: Example[] = [];
     const beforeAll: string[] = [];
@@ -319,7 +341,10 @@ function describeExample({ template, fingerprint }: Example): string {
   return severity === 'fix' ? `${location}: fix output changed` : `${location}: ${severity} ${message.join('|')}`;
 }
 
-export function renderComparison(comparisons: readonly CheckComparison[], strictViolations: readonly string[] | undefined): string {
+export function renderComparison(
+  comparisons: readonly CheckComparison[],
+  strictViolations: readonly string[] | undefined,
+): string {
   const lines = ['', '## Changes since the last run', ''];
 
   if (comparisons.length === 0) {
@@ -346,13 +371,19 @@ export function renderComparison(comparisons: readonly CheckComparison[], strict
 
       const [beforeLines, beforeUncovered, beforeExcused] = coverage.before;
       const [afterLines, afterUncovered, afterExcused] = coverage.after;
-      const scores = [scoreOf(beforeLines, beforeUncovered, beforeExcused), scoreOf(afterLines, afterUncovered, afterExcused)].map(formatScore);
+      const scoreBefore = scoreOf(beforeLines, beforeUncovered, beforeExcused);
+      const scoreAfter = scoreOf(afterLines, afterUncovered, afterExcused);
+      const scores = [scoreBefore, scoreAfter].map(formatScore);
 
       lines.push(`| ${id} | ${scores[0] === scores[1] ? scores[0] : `${scores[0]} → ${scores[1]}`} | ${beforeUncovered === afterUncovered ? afterUncovered : `${beforeUncovered} → ${afterUncovered}`} | ${beforeExcused === afterExcused ? afterExcused : `${beforeExcused} → ${afterExcused}`} |`);
     }
   }
 
-  for (const { id, added, removed } of comparisons.filter((comparison) => comparison.added.length + comparison.removed.length > 0)) {
+  const changedComparisons = comparisons.filter(
+    (comparison) => comparison.added.length + comparison.removed.length > 0,
+  );
+
+  for (const { id, added, removed } of changedComparisons) {
     lines.push('', `### ${id}`, '');
 
     for (const example of added.slice(0, MAX_EXAMPLES)) {

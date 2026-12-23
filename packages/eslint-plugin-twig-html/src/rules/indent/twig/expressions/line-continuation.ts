@@ -4,7 +4,10 @@ const WHITESPACE = /\s/;
 const WHITESPACE_CONTROL = /[-~]/;
 const CHARACTERS_BEFORE_NEW_ELEMENT: ReadonlySet<string> = new Set([',', '(', '[', '{']);
 
-function inlineCommentAt(block: TwigBlockSummary, offset: number): TwigBlockSummary['inlineComments'][number] | undefined {
+function inlineCommentAt(
+  block: TwigBlockSummary,
+  offset: number,
+): TwigBlockSummary['inlineComments'][number] | undefined {
   return block.inlineComments.find(([start, end]) => start <= offset && offset < end);
 }
 

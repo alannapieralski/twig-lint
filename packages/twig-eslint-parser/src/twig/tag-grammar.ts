@@ -1,7 +1,7 @@
 import { isShortFormTag } from './blocks.js';
 import { parseExpression } from './expression-grammar.js';
 import { BLOCK_TAGS, TAGS_NAMED_AGAIN_AT_THEIR_END } from './syntax.js';
-import { advance, createIdentifier, createNode, createTokenStream, expect, isAt, nextIf, outerEndOf, parseDelimitedList, outerStartOf, startsWithName, TwigGrammarError, viewCurrentToken } from './token-stream.js';
+import { consumeToken, createIdentifier, createNode, createTokenStream, expect, isAt, nextIf, outerEndOf, parseDelimitedList, outerStartOf, startsWithName, TwigGrammarError, viewCurrentToken } from './token-stream.js';
 import type { EstreeNode } from '../estree.js';
 import type { SourcePosition } from '../source-text.js';
 import type { TwigBlock } from './blocks.js';
@@ -65,7 +65,7 @@ function parseAssignmentTargets(stream: TwigTokenStream): EstreeNode[] {
   do {
     const view = viewCurrentToken(stream);
     const isOperatorSpelledLikeAName = view.type === 'operator' && startsWithName(view.value);
-    const target = isOperatorSpelledLikeAName ? advance(stream) : expect(stream, 'name', undefined, 'Only variables can be assigned to');
+    const target = isOperatorSpelledLikeAName ? consumeToken(stream) : expect(stream, 'name', undefined, 'Only variables can be assigned to');
 
     targets.push(createAssignmentTarget(stream, target));
   } while (nextIf(stream, 'punctuation', ','));
@@ -83,7 +83,11 @@ function parseExpressionList(stream: TwigTokenStream): EstreeNode[] {
   return expressions;
 }
 
-function combineList(stream: TwigTokenStream, items: readonly EstreeNode[], type: 'ArrayPattern' | 'ArrayExpression'): EstreeNode {
+function combineList(
+  stream: TwigTokenStream,
+  items: readonly EstreeNode[],
+  type: 'ArrayPattern' | 'ArrayExpression',
+): EstreeNode {
   const [first] = items as [EstreeNode, ...EstreeNode[]];
 
   if (items.length === 1) {
@@ -117,10 +121,18 @@ function parseSetValues(stream: TwigTokenStream, targetCount: number): EstreeNod
   return combineList(stream, values, 'ArrayExpression');
 }
 
-function createDeclaration(stream: TwigTokenStream, tagName: TwigToken, id: EstreeNode, init: EstreeNode | null, range: {
+type DeclarationRange = {
   readonly start: number;
-  readonly end: number 
-}): EstreeNode {
+  readonly end: number;
+};
+
+function createDeclaration(
+  stream: TwigTokenStream,
+  tagName: TwigToken,
+  id: EstreeNode,
+  init: EstreeNode | null,
+  range: DeclarationRange,
+): EstreeNode {
   const declarator = createNode(stream, 'VariableDeclarator', range.start, range.end, {
     id,
     init 
@@ -418,7 +430,7 @@ function readOpenerName(stream: TwigTokenStream): string | undefined {
 
   const openerStream = createTokenStream(stream.opener, stream.locate);
 
-  advance(openerStream);
+  consumeToken(openerStream);
 
   return nextIf(openerStream, 'name')?.value;
 }
@@ -440,7 +452,10 @@ const END_TAG_AND_ELSE_GRAMMARS: ReadonlyMap<string, TagGrammar> = new Map([
   ...[...BLOCK_TAGS].map((name): [string, TagGrammar] => [`end${name}`, TAGS_NAMED_AGAIN_AT_THEIR_END.has(name) ? parseEndOfNamedTag : parseTagWithoutArguments]),
 ]);
 
-export const CONVERTED_TAGS: ReadonlySet<string> = new Set([...TAG_GRAMMARS.keys(), ...END_TAG_AND_ELSE_GRAMMARS.keys()]);
+export const CONVERTED_TAGS: ReadonlySet<string> = new Set([
+  ...TAG_GRAMMARS.keys(),
+  ...END_TAG_AND_ELSE_GRAMMARS.keys(),
+]);
 
 export function isConvertedTwigBlock(block: TwigBlock): boolean {
   if (block.kind === 'print') {
@@ -475,9 +490,11 @@ function parseBlockStatement(stream: TwigTokenStream): EstreeNode | undefined {
     throw new TwigGrammarError('A block must start with a tag name.');
   }
 
-  const tagName = advance(stream);
+  const tagName = consumeToken(stream);
 
-  return (TAG_GRAMMARS.get(tagName.value) ?? END_TAG_AND_ELSE_GRAMMARS.get(tagName.value))?.(stream, tagName);
+  const parseTag = TAG_GRAMMARS.get(tagName.value) ?? END_TAG_AND_ELSE_GRAMMARS.get(tagName.value);
+
+  return parseTag?.(stream, tagName);
 }
 
 function isCallStackOverflow(error: unknown): boolean {
@@ -492,7 +509,11 @@ function isCallStackOverflow(error: unknown): boolean {
  * @param opener - The opening tag of an end or middle tag, which an end tag such as `endblock` may name again.
  * @returns The statement, the reason Twig would reject the block, or `undefined` when the block is not converted.
  */
-export function parseTwigBlock(block: TwigBlock, locate: (offset: number) => SourcePosition, opener?: TwigBlock): ParsedTwigBlock | undefined {
+export function parseTwigBlock(
+  block: TwigBlock,
+  locate: (offset: number) => SourcePosition,
+  opener?: TwigBlock,
+): ParsedTwigBlock | undefined {
   if (!isConvertedTwigBlock(block)) {
     return undefined;
   }
@@ -500,10 +521,14 @@ export function parseTwigBlock(block: TwigBlock, locate: (offset: number) => Sou
   try {
     const statement = parseBlockStatement(createTokenStream(block, locate, opener));
 
-    return statement ? {
+    if (!statement) {
+      return undefined;
+    }
+
+    return {
       isParsed: true,
       statements: [statement] 
-    } : undefined;
+    };
   } catch (error) {
     if (error instanceof TwigGrammarError) {
       return {

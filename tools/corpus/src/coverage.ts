@@ -69,7 +69,10 @@ export function renderCoverage(id: string, coverage: readonly TemplateCoverage[]
     lines.push(`| ${root} | ${rootTotals.templates} | ${rootTotals.lines} | ${rootTotals.uncovered} | ${rootTotals.excused} | ${formatScore(rootTotals.score)} |`);
   }
 
-  const worst = scored.filter((entry) => entry.uncovered > 0).sort((first, second) => second.uncovered - first.uncovered)
+  const templatesWithGaps = scored.filter((entry) => entry.uncovered > 0);
+
+  const worst = templatesWithGaps
+    .sort((first, second) => second.uncovered - first.uncovered)
     .slice(0, MAX_LISTED_TEMPLATES);
 
   if (worst.length > 0) {

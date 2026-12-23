@@ -3,7 +3,12 @@ import type { Problem } from '../../shared/problem.js';
 import type { ResolvedOptions } from './options.js';
 import type { LineStart } from './types.js';
 
-export function indentationProblem(line: LineStart, expected: string, text: string, options: ResolvedOptions): Problem[] {
+export function indentationProblem(
+  line: LineStart,
+  expected: string,
+  text: string,
+  options: ResolvedOptions,
+): Problem[] {
   const actual = text.slice(line.lineStart, line.contentStart);
 
   if (actual === expected) {

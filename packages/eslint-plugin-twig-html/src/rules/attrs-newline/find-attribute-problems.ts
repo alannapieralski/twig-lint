@@ -47,14 +47,25 @@ export function findAttributeProblems(tag: TagNode, source: TagSource, options: 
   }
 
   const separators = describeSeparators(tag, groups, text, lineBreak, options.closeStyle);
-  const wrongSeparators = separators.filter((separator) => !isSeparatorCorrect(text.slice(...separator.range), separator, lineBreak));
+
+  const wrongSeparators = separators.filter((separator) => {
+    const writtenSeparator = text.slice(...separator.range);
+
+    return !isSeparatorCorrect(writtenSeparator, separator, lineBreak);
+  });
+
   const firstWrongSeparator = wrongSeparators[0];
 
   if (!firstWrongSeparator) {
     return [];
   }
 
-  const areAllSeparatorsWhitespace = separators.every((separator) => WHITESPACE_ONLY.test(text.slice(...separator.range)));
+  const areAllSeparatorsWhitespace = separators.every((separator) => {
+    const writtenSeparator = text.slice(...separator.range);
+
+    return WHITESPACE_ONLY.test(writtenSeparator);
+  });
+
   const isFixable = areAllSeparatorsWhitespace && !isOpenTagUnreadable(tag, unreadableTagStarts);
 
   return [{

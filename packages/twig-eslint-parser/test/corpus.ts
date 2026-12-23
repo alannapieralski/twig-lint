@@ -71,7 +71,9 @@ function* oracleResultsFor(templates: readonly Template[]): Generator<OracleResu
   const uncached = templates.filter((template) => !oracleResultsByPath.has(template.path));
 
   for (let start = 0; start < uncached.length; start += ORACLE_CHUNK_SIZE) {
-    for (const result of runTwigOracle<OracleResult>(tokenizeScript, uncached.slice(start, start + ORACLE_CHUNK_SIZE))) {
+    const chunk = uncached.slice(start, start + ORACLE_CHUNK_SIZE);
+
+    for (const result of runTwigOracle<OracleResult>(tokenizeScript, chunk)) {
       oracleResultsByPath.set(result.path, result);
       yield result;
     }
@@ -84,7 +86,10 @@ function* parseOracleResultsFor(templates: readonly Template[]): Generator<Parse
   }
 }
 
-function compareBlockVerdictsOf(template: Template, verdicts: readonly TwigBlockVerdict[]): ReturnType<typeof compareBlockVerdictsWithTwig> | undefined {
+function compareBlockVerdictsOf(
+  template: Template,
+  verdicts: readonly TwigBlockVerdict[],
+): ReturnType<typeof compareBlockVerdictsWithTwig> | undefined {
   try {
     return compareBlockVerdictsWithTwig(template.source, verdicts);
   } catch {
@@ -173,7 +178,11 @@ const lexerParity: Check = {
   },
 };
 
-function findUnparsedBlocksWithoutTwig(templates: readonly Template[], context: Parameters<Check['run']>[1], oracleMissingReason: string): CheckOutcome {
+function findUnparsedBlocksWithoutTwig(
+  templates: readonly Template[],
+  context: Parameters<Check['run']>[1],
+  oracleMissingReason: string,
+): CheckOutcome {
   const findings: Finding[] = [];
   let notParsed = 0;
 
@@ -474,10 +483,14 @@ function twigReadingFor(result: OracleResult | undefined): TwigReading {
     };
   }
 
-  return result.error === undefined ? {
-    kind: 'oracle',
-    golden: result as Golden 
-  } : {
+  if (result.error === undefined) {
+    return {
+      kind: 'oracle',
+      golden: result as Golden 
+    };
+  }
+
+  return {
     kind: 'rejected-by-twig' 
   };
 }
@@ -501,7 +514,9 @@ function toTemplateCoverage(template: Template, coverage: LineCoverage): Templat
 const lineCoverage: Check = {
   id: 'parser/line-coverage',
   run(templates, context): CheckOutcome {
-    const oracleResults = oracleUnavailableReason() === undefined ? new Map([...oracleResultsFor(templates)].map((result) => [result.path, result])) : new Map<string, OracleResult>();
+    const isOracleAvailable = oracleUnavailableReason() === undefined;
+    const foundResults = isOracleAvailable ? [...oracleResultsFor(templates)] : [];
+    const oracleResults = new Map<string, OracleResult>(foundResults.map((result) => [result.path, result]));
     const findings: Finding[] = [];
     const coverage: TemplateCoverage[] = [];
 

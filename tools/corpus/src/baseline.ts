@@ -39,7 +39,11 @@ function checkAndTemplateOfFinding(finding: Finding): string {
   return `${finding.check}|${hashOfTemplate(finding.template)}`;
 }
 
-export function baselineCoverageOf(runs: readonly RunOfCheck[], templates: readonly Template[], isFullRun: boolean): BaselineCoverage {
+export function baselineCoverageOf(
+  runs: readonly RunOfCheck[],
+  templates: readonly Template[],
+  isFullRun: boolean,
+): BaselineCoverage {
   const completedRuns = runs.filter(({ outcome }) => outcome.skipped === undefined);
   const skippedFindings = completedRuns.flatMap(({ outcome }) => outcome.findings.filter((finding) => finding.severity === 'skipped'));
 
@@ -63,11 +67,19 @@ function isKeyCoveredByTheRun(key: string, coverage: BaselineCoverage): boolean 
   return coverage.isFullRun || coverage.templateHashesRun.has(templateHashOfKey(key));
 }
 
-export function findStaleBaselineKeys(baseline: ReadonlySet<string>, recordedKeys: ReadonlySet<string>, coverage: BaselineCoverage): string[] {
+export function findStaleBaselineKeys(
+  baseline: ReadonlySet<string>,
+  recordedKeys: ReadonlySet<string>,
+  coverage: BaselineCoverage,
+): string[] {
   return [...baseline].filter((key) => !recordedKeys.has(key) && isKeyCoveredByTheRun(key, coverage));
 }
 
-export function updateBaselineKeys(baseline: ReadonlySet<string>, recordedKeys: ReadonlySet<string>, coverage: BaselineCoverage): string[] {
+export function updateBaselineKeys(
+  baseline: ReadonlySet<string>,
+  recordedKeys: ReadonlySet<string>,
+  coverage: BaselineCoverage,
+): string[] {
   const stale = new Set(findStaleBaselineKeys(baseline, recordedKeys, coverage));
 
   return [...new Set([...[...baseline].filter((key) => !stale.has(key)), ...recordedKeys])];

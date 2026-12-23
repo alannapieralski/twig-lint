@@ -18,7 +18,11 @@ type SourceToken = {
   readonly value: string 
 };
 
-export function findTwigComments(text: string, blocks: readonly TwigBlock[], locate: (offset: number) => SourcePosition): TwigComment[] {
+export function findTwigComments(
+  text: string,
+  blocks: readonly TwigBlock[],
+  locate: (offset: number) => SourcePosition,
+): TwigComment[] {
   return blocks.filter((block) => block.kind === 'comment').map((block) => {
     const range = blockRangeOf(block);
     const value = text.slice(...range).replace(DELIMITERS_AND_TRIM_MARKS, '');
@@ -50,14 +54,19 @@ function sliceToken(token: SourceToken, range: Range, locate: (offset: number) =
 }
 
 /**
- * Splits the tokens that hold a comment, because ESLint never ends on a comment and a token that start at the same offset.
+ * Splits the tokens that hold a comment, because ESLint never ends on a comment and a token that start at the same
+ * offset.
  *
  * @param tokens - The markup tokens, in source order.
  * @param comments - The Twig comments, in source order.
  * @param locate - Turns a source offset into a line and column.
  * @returns The tokens without the text of the comments.
  */
-export function cutCommentsOutOfTokens(tokens: readonly SourceToken[], comments: readonly TwigComment[], locate: (offset: number) => SourcePosition): SourceToken[] {
+export function cutCommentsOutOfTokens(
+  tokens: readonly SourceToken[],
+  comments: readonly TwigComment[],
+  locate: (offset: number) => SourcePosition,
+): SourceToken[] {
   let firstAhead = 0;
 
   return tokens.flatMap((token) => {

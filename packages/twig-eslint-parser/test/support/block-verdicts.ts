@@ -33,7 +33,10 @@ function isJudgedByTheParser(block: TwigBlockSummary): boolean {
  * @param twigVerdicts - Twig's verdict per block source, from tools/twig-oracle/parse.php.
  * @returns The blocks whose verdicts differ, and the blocks both reject.
  */
-export function compareBlockVerdictsWithTwig(code: string, twigVerdicts: readonly TwigBlockVerdict[]): BlockVerdictComparison {
+export function compareBlockVerdictsWithTwig(
+  code: string,
+  twigVerdicts: readonly TwigBlockVerdict[],
+): BlockVerdictComparison {
   const { services } = parseForESLint(code);
   const twigErrorBySource = new Map(twigVerdicts.map((verdict) => [verdict.source, verdict.error]));
 
