@@ -39,6 +39,7 @@ Keep these when changing the parser or copying a fix from upstream. Each one is 
 | Token types are looked up in a `Map` | `<constructor>` finds a property of `Object` and crashes the parser |
 | Only whitespace and `>` end an unquoted value | `href=/home` loses its value and `href=a/b` is read as `href=a` |
 | A quote or `<` in an attribute name or unquoted value is read as part of it and reported | A `<` in an open tag throws, so no rule runs on the file |
+| A `=` with no attribute name before it starts a name, as in a browser, and is reported | It gives a value with no name, which `quotes` rewrites |
 | A `/` that `>` does not follow is ignored and not reported, as in a browser | The attributes after it go into the end of the open tag |
 
 ### Content and the end of the file
@@ -47,6 +48,7 @@ Keep these when changing the parser or copying a fix from upstream. Each one is 
 |---|---|
 | One raw-text handler ends script, style and raw-text elements, at `</name` followed by whitespace, `/` or `>` | `"</"` in a script goes into its closing tag, `</b ` leaves a textarea open, and `</script x>` does not end a script |
 | Comments end at `-->` with any extra dashes and at `--!>`, and `<!-->` and `<!--->` are empty comments | Each leaves the comment open to the end of the file |
+| `<![CDATA[ ]]>`, `<? ?>` and other `<!...>` are comments. Unlike in a browser, the first two end at `]]>` and `?>`, and `<?php` and `<?=` may run to the end of the file | Their content is read as markup, so fixes change it |
 | A closing tag closes back to the matching open element. Unlike a browser, it does not stop at block elements | One element that is never closed takes in every later closing tag |
 | An element that is never closed ends where its last child ends | Its range stops at its open tag while its children run past it |
 | At the end of the file every state emits what it has read | The rest of a file after an unterminated `<!--` or `<script>` is in no node |

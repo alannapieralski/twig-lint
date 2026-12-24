@@ -64,7 +64,7 @@ at the tag's own indentation.
 - **A tag with anything other than whitespace between two attributes**, such as a Twig comment or
   a stray `/`. A fix would have to move or drop it.
 - **An open tag the parser could not read cleanly**: a quote or `<` left in an attribute name or an
-  unquoted value (`<li class="a" id=b<span>`). The parser misreads where the tag ends, and splitting
+  unquoted value (`<li class="a" id=b<span>`), or a `=` with no name before it. The parser misreads where the tag ends, and splitting
   what it read onto separate lines could break the next tag.
   [`no-parse-errors`](no-parse-errors.md) reports the tag itself.
 

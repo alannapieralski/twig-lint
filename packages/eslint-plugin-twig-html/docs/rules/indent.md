@@ -123,8 +123,8 @@ These lines keep whatever indentation the author wrote:
 - **A tag whose own markup a Twig branch splits**, such as one ending in `>` in one branch and `/>` in
   another. The whole tag is left alone, its first line included.
 - **An open tag the parser could not read cleanly**: no `>` at the end of the file, a quote or `<`
-  left in an attribute name, or markup taken in by an unquoted attribute value that runs into the
-  next tag (`<li id=b<span>`).
+  left in an attribute name, a `=` with no name before it, or markup taken in by an unquoted attribute
+  value that runs into the next tag (`<li id=b<span>`).
   [`no-parse-errors`](no-parse-errors.md) reports the tag itself.
 - **A comment or raw-text element that runs to the end of the file**, such as `<!-- note` with no
   `-->` or `<script>` with a misspelt `</scirpt>`. The rest of the file is its text, as in a browser,
