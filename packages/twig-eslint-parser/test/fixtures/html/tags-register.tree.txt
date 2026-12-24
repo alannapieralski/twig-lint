@@ -1,0 +1,66 @@
+Document 0-198
+  Tag 0-12 <div>
+    openStart: OpenTagStart 0-4 "<div"
+    openEnd: OpenTagEnd 4-5 ">"
+    Text 5-6 "\n"
+    close: CloseTag 6-12 "</DIV>"
+  Text 12-14 "\n\n"
+  Tag 14-25 <div>
+    openStart: OpenTagStart 14-18 "<DIV"
+    openEnd: OpenTagEnd 18-19 ">"
+    close: CloseTag 19-25 "</div>"
+  Text 25-27 "\n\n"
+  Tag 27-41 <span>
+    openStart: OpenTagStart 27-32 "<span"
+    openEnd: OpenTagEnd 32-33 ">"
+    Text 33-34 "\n"
+    close: CloseTag 34-41 "</span>"
+  Text 41-43 "\n\n"
+  Tag 43-56 <span>
+    openStart: OpenTagStart 43-48 "<SPAN"
+    openEnd: OpenTagEnd 48-49 ">"
+    close: CloseTag 49-56 "</SPAN>"
+  Text 56-58 "\n\n"
+  ScriptTag 58-75
+    openStart: OpenScriptTagStart 58-65 "<script"
+    openEnd: OpenScriptTagEnd 65-66 ">"
+    close: CloseScriptTag 66-75 "</script>"
+  Text 75-76 "\n"
+  ScriptTag 76-94
+    openStart: OpenScriptTagStart 76-83 "<SCRIPT"
+    value: ScriptTagContent 84-85 "\n"
+    openEnd: OpenScriptTagEnd 83-84 ">"
+    close: CloseScriptTag 85-94 "</SCRIPT>"
+  Text 94-95 "\n"
+  ScriptTag 95-112
+    openStart: OpenScriptTagStart 95-102 "<SCRIPT"
+    openEnd: OpenScriptTagEnd 102-103 ">"
+    close: CloseScriptTag 103-112 "</script>"
+  Text 112-113 "\n"
+  ScriptTag 113-131
+    openStart: OpenScriptTagStart 113-120 "<script"
+    value: ScriptTagContent 121-122 "\n"
+    openEnd: OpenScriptTagEnd 120-121 ">"
+    close: CloseScriptTag 122-131 "</SCRIPT>"
+  Text 131-133 "\n\n"
+  StyleTag 133-148
+    openStart: OpenStyleTagStart 133-139 "<style"
+    openEnd: OpenStyleTagEnd 139-140 ">"
+    close: CloseStyleTag 140-148 "</style>"
+  Text 148-149 "\n"
+  StyleTag 149-165
+    openStart: OpenStyleTagStart 149-155 "<STYLE"
+    value: StyleTagContent 156-157 "\n"
+    openEnd: OpenStyleTagEnd 155-156 ">"
+    close: CloseStyleTag 157-165 "</STYLE>"
+  Text 165-166 "\n"
+  StyleTag 166-181
+    openStart: OpenStyleTagStart 166-172 "<STYLE"
+    openEnd: OpenStyleTagEnd 172-173 ">"
+    close: CloseStyleTag 173-181 "</style>"
+  Text 181-182 "\n"
+  StyleTag 182-197
+    openStart: OpenStyleTagStart 182-188 "<style"
+    openEnd: OpenStyleTagEnd 188-189 ">"
+    close: CloseStyleTag 189-197 "</STYLE>"
+  Text 197-198 "\n"

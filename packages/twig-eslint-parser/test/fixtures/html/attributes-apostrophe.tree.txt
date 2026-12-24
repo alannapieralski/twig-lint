@@ -1,0 +1,21 @@
+Document 0-74
+  Tag 0-73 <div>
+    openStart: OpenTagStart 0-4 "<div"
+    Attribute 5-17
+      key: AttributeKey 5-10 "class"
+      startWrapper: AttributeValueWrapperStart 11-12 "'"
+      value: AttributeValue 12-16 "test"
+      endWrapper: AttributeValueWrapperEnd 16-17 "'"
+    Attribute 18-40
+      key: AttributeKey 18-27 "data-test"
+      startWrapper: AttributeValueWrapperStart 28-29 "'"
+      value: AttributeValue 29-39 "data<test>"
+      endWrapper: AttributeValueWrapperEnd 39-40 "'"
+    Attribute 41-66
+      key: AttributeKey 41-52 "with-spaces"
+      startWrapper: AttributeValueWrapperStart 53-54 "'"
+      value: AttributeValue 54-65 "spaces test"
+      endWrapper: AttributeValueWrapperEnd 65-66 "'"
+    openEnd: OpenTagEnd 66-67 ">"
+    close: CloseTag 67-73 "</div>"
+  Text 73-74 "\n"

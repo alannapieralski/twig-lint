@@ -27,17 +27,26 @@ async function lint(code: string, rules: Linter.RulesRecord = {}) {
   return result;
 }
 
-describe('twig-eslint-parser inside ESLint', () => {
-  it('does not crash on Drupal docblock comments that contain {{ }}', async () => {
-    const result = await lint('{# Use {{ content }} to print everything. #}<p class="flex">x</p>');
+async function rulesReportedBy(code: string) {
+  const { messages } = await lint(code, {
+    'no-restricted-syntax': ['error', 'Program'] 
+  });
 
-    expect(result.messages).toEqual([]);
+  return messages.map((message) => message.ruleId);
+}
+
+describe('twig-eslint-parser inside ESLint', () => {
+  it('runs rules on a template whose Drupal docblock contains {{ }}', async () => {
+    const code = '{# Use {{ content }} to print everything. #}<p class="flex">x</p>';
+
+    expect(await rulesReportedBy(code)).toEqual(['no-restricted-syntax']);
   });
 
   it.each([
     '{# eslint-disable no-restricted-syntax #}\n<p></p>',
     '{#- eslint-disable-next-line no-restricted-syntax -#}\n<p></p>',
     '<p></p> {# eslint-disable-line no-restricted-syntax -- a reason #}',
+    '<!-- eslint-disable no-restricted-syntax -->\n<p></p>',
   ])('obeys the directive in %j', async (code) => {
     const result = await lint(code, {
       'no-restricted-syntax': ['error', 'Tag'] 
@@ -46,8 +55,8 @@ describe('twig-eslint-parser inside ESLint', () => {
     expect(result.messages).toEqual([]);
   });
 
-  it.each(['a {# b #} c', '<a title="{# b #}">x</a>', '<script>{# b #}</script>', '<!-- {# b #} -->', '{# a #}{# b #}', '<div {# b #}></div>'])('lints %j with a Twig comment in it', async (code) => {
-    expect((await lint(code)).messages).toEqual([]);
+  it.each(['a {# b #} c', '<a title="{# b #}">x</a>', '<script>{# b #}</script>', '<!-- {# b #} -->', '{# a #}{# b #}', '<div {# b #}></div>'])('runs rules on %j, which has a Twig comment in it', async (code) => {
+    expect(await rulesReportedBy(code)).toEqual(['no-restricted-syntax']);
   });
 
   it.each(['{# global styles: see x #}', '{# eslint is run from the theme folder #}', '{# exported from the theme #}'])('does not read the wording of %j as configuration', async (code) => {
@@ -82,9 +91,7 @@ describe('twig-eslint-parser inside ESLint', () => {
     expect(result.messages.map((message) => [message.fatal, message.message])).toEqual([[true, 'Parsing error: Unclosed variable opened at {1:4}.']]);
   });
 
-  it.each(['<div class="a"\n  <p>x</p>\n</div>', '<div{{ attributes }} <p>x</p></div>'])('reads past broken markup in %j instead of failing the file', async (code) => {
-    const result = await lint(code);
-
-    expect(result.messages).toEqual([]);
+  it.each(['<div class="a"\n  <p>x</p>\n</div>', '<div{{ attributes }} <p>x</p></div>'])('runs rules on %j instead of failing the file over its broken markup', async (code) => {
+    expect(await rulesReportedBy(code)).toEqual(['no-restricted-syntax']);
   });
 });

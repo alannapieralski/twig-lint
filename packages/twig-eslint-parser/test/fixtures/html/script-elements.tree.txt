@@ -1,0 +1,14 @@
+Document 0-84
+  Text 0-14 "opening text\n\n"
+  Tag 14-69 <div>
+    openStart: OpenTagStart 14-18 "<div"
+    openEnd: OpenTagEnd 18-19 ">"
+    Text 19-22 "\n  "
+    ScriptTag 22-62
+      openStart: OpenScriptTagStart 22-29 "<script"
+      value: ScriptTagContent 30-53 "\n    console.log('')\n  "
+      openEnd: OpenScriptTagEnd 29-30 ">"
+      close: CloseScriptTag 53-62 "</script>"
+    Text 62-63 "\n"
+    close: CloseTag 63-69 "</div>"
+  Text 69-84 "\n\nclosing text\n"

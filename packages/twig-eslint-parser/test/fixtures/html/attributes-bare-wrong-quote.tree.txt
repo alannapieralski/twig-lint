@@ -1,0 +1,8 @@
+Document 0-23
+  Tag 0-23 <a>
+    openStart: OpenTagStart 0-2 "<a"
+    Attribute 3-18
+      key: AttributeKey 3-9 "target"
+      value: AttributeValue 10-18 "”_blank”"
+    openEnd: OpenTagEnd 18-19 ">"
+    close: CloseTag 19-23 "</a>"

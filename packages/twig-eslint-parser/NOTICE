@@ -12,6 +12,7 @@ This product includes software derived from es-html-parser 0.3.2
 Copyright (c) 2022 YeonJuan, licensed under the MIT License.
 The licence text is in third_party/es-html-parser/LICENSE.md and every change
 made to it is recorded in third_party/es-html-parser/UPSTREAM.md.
+The examples in test/fixtures/html come from its test suite.
 
 The Twig grammar in src/twig (expression-grammar.ts, literal-grammar.ts, tag-grammar.ts,
 token-stream.ts, operators.ts and tag-structure.ts) is a TypeScript port of the parser in Twig 3.30

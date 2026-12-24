@@ -1,0 +1,5 @@
+Document 0-11
+  Text 0-11 "{{content}}"
+    Template 0-11 "{{content}}"
+      open: OpenTemplate 0-2 "{{"
+      close: CloseTemplate 9-11 "}}"

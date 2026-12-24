@@ -1,0 +1,20 @@
+Document 0-168
+  Text 0-14 "opening text\n\n"
+  StyleTag 14-72
+    openStart: OpenStyleTagStart 14-20 "<style"
+    value: StyleTagContent 21-64 "\n  body {\n    background-color: white;\n  }\n"
+    openEnd: OpenStyleTagEnd 20-21 ">"
+    close: CloseStyleTag 64-72 "</style>"
+  Text 72-74 "\n\n"
+  Tag 74-153 <div>
+    openStart: OpenTagStart 74-78 "<div"
+    openEnd: OpenTagEnd 78-79 ">"
+    Text 79-82 "\n  "
+    StyleTag 82-146
+      openStart: OpenStyleTagStart 82-88 "<style"
+      value: StyleTagContent 89-138 "\n    body {\n      background-color: red;\n    }\n  "
+      openEnd: OpenStyleTagEnd 88-89 ">"
+      close: CloseStyleTag 138-146 "</style>"
+    Text 146-147 "\n"
+    close: CloseTag 147-153 "</div>"
+  Text 153-168 "\n\nclosing text\n"

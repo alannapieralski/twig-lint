@@ -1,0 +1,8 @@
+Document 0-16
+  Tag 0-7 <img> self-closing
+    openStart: OpenTagStart 0-4 "<img"
+    openEnd: OpenTagEnd 5-7 "/>"
+  Text 7-9 "\n\n"
+  Tag 9-16 <img> self-closing
+    openStart: OpenTagStart 9-13 "<img"
+    openEnd: OpenTagEnd 14-16 "/>"

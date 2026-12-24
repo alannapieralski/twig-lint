@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { VOID_ELEMENT_NAMES } from '../../src/html/syntax.js';
 import { parseForESLint } from '../../src/index.js';
 import type { DiagnosticCode } from '../../src/index.js';
 
@@ -44,6 +43,14 @@ describe('eof-in-tag', () => {
     ['<div{{ attributes }}', [0, 20]],
     ['<div>a</div><!-- ok --></div', [23, 28]],
     ['<!DOCTYPE html', [0, 14]],
+    ['<p>a</p><!DOCTYPE html', [8, 22]],
+    ['<p>a</p><!DOCTYPE', [8, 17]],
+    ['<p>a</p><!DOCTYPE ', [8, 17]],
+    ['<p>a</p><!DOCTYPE "a', [8, 20]],
+    ['<p>a</p><', [8, 9]],
+    ['<p>a</p><a href', [8, 15]],
+    ['<p>a</p><a href=', [8, 16]],
+    ['<p>a</p><a href=x', [8, 17]],
   ])('reports a tag cut off by the end of the file: %j', (code, range) => {
     expect(diagnosticsOf(code)).toEqual([expect.objectContaining({
       code: 'eof-in-tag',
@@ -186,13 +193,17 @@ describe('unexpected-character-in-unquoted-attribute-value', () => {
     expect(codesOf('<div class={% if a %}"x"{% else %}"y"{% endif %}>z</div>')).toEqual([]);
   });
 
+  it('reports a quote in an unquoted value although an earlier value on the tag holds a Twig tag', () => {
+    expect(codesOf('<i a={% if b %}"c"{% endif %} d=e"f>x</i>')).toEqual(['unexpected-character-in-unquoted-attribute-value']);
+  });
+
   it.each(['<a title="a<b">x</a>', '<a {{ x < y }}>x</a>', '<a {% if x < y %}b{% endif %}>x</a>'])('stays quiet for a < inside quotes or Twig: %s', (code) => {
     expect(codesOf(code)).toEqual([]);
   });
 });
 
 describe('x-invalid-end-tag', () => {
-  it.each(['<p>x</p></div>', '<div></span></div>'])('reports a closing tag with no open element: %s', (code) => {
+  it.each(['<p>x</p></div>', '<div></span></div>', '</{{ tag }}>'])('reports a closing tag with no open element: %s', (code) => {
     expect(codesOf(code)).toEqual(['x-invalid-end-tag']);
   });
 
@@ -287,8 +298,11 @@ describe('x-unclosed-element', () => {
     expect(diagnosticsOf('<div><span>x</div>').map((diagnostic) => diagnostic.range)).toEqual([[5, 11]]);
   });
 
-  it('reports an unclosed script', () => {
-    expect(codesOf('<div><script src="a">')).toEqual(expect.arrayContaining(['x-unclosed-element']));
+  it('reports an unclosed script and the element it leaves open', () => {
+    expect(diagnosticsOf('<div><script src="a">').map(({ code, range }) => [code, range])).toEqual([
+      ['x-unclosed-element', [0, 5]],
+      ['x-unclosed-element', [5, 21]],
+    ]);
   });
 
   it('reports a raw-text element that takes in the rest of the file, and the elements it leaves open', () => {
@@ -474,7 +488,9 @@ describe('diagnostics', () => {
 });
 
 describe('void elements', () => {
-  it.each(VOID_ELEMENT_NAMES)('matches the elements the markup parser closes at their open tag: %s', (name) => {
+  it.each([
+    'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'keygen', 'link', 'meta', 'param', 'source', 'track', 'wbr',
+  ])('closes <%s> at its open tag, as the HTML standard does', (name) => {
     const document = parseForESLint(`<${name}><p>x</p>`).ast.body[0] as unknown as {
       children: {
         name: string;

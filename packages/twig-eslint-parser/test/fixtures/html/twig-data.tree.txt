@@ -1,0 +1,9 @@
+Document 0-23
+  Tag 0-23 <div>
+    openStart: OpenTagStart 0-4 "<div"
+    openEnd: OpenTagEnd 4-5 ">"
+    Text 5-17 "{{children}}"
+      Template 5-17 "{{children}}"
+        open: OpenTemplate 5-7 "{{"
+        close: CloseTemplate 15-17 "}}"
+    close: CloseTag 17-23 "</div>"

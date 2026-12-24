@@ -1,0 +1,45 @@
+Document 0-294
+  Tag 0-293 <div>
+    openStart: OpenTagStart 0-4 "<div"
+    openEnd: OpenTagEnd 4-5 ">"
+    Text 5-8 "\n  "
+    Tag 8-286 <span>
+      openStart: OpenTagStart 8-13 "<span"
+      Attribute 14-32
+        key: AttributeKey 14-19 "class"
+        startWrapper: AttributeValueWrapperStart 20-21 "\""
+        value: AttributeValue 21-31 "test class"
+        endWrapper: AttributeValueWrapperEnd 31-32 "\""
+      Attribute 33-55
+        key: AttributeKey 33-42 "data-test"
+        startWrapper: AttributeValueWrapperStart 43-44 "\""
+        value: AttributeValue 44-54 "data<test>"
+        endWrapper: AttributeValueWrapperEnd 54-55 "\""
+      openEnd: OpenTagEnd 55-56 ">"
+      Text 56-76 "\n    some text\n\n    "
+      Tag 76-276 <div>
+        openStart: OpenTagStart 76-80 "<div"
+        openEnd: OpenTagEnd 80-81 ">"
+        Text 81-108 "\n      another text\n\n      "
+        Tag 108-265 <custom-element>
+          openStart: OpenTagStart 108-123 "<custom-element"
+          Attribute 132-158
+            key: AttributeKey 132-143 "custom-attr"
+            startWrapper: AttributeValueWrapperStart 144-145 "\""
+            value: AttributeValue 145-157 "custom >test"
+            endWrapper: AttributeValueWrapperEnd 157-158 "\""
+          Attribute 167-197
+            key: AttributeKey 167-178 "with-spaces"
+            startWrapper: AttributeValueWrapperStart 184-185 "\""
+            value: AttributeValue 185-196 "spaces test"
+            endWrapper: AttributeValueWrapperEnd 196-197 "\""
+          openEnd: OpenTagEnd 204-205 ">"
+          Text 205-248 "\n        custom element\n        text\n      "
+          close: CloseTag 248-265 "</custom-element>"
+        Text 265-270 "\n    "
+        close: CloseTag 270-276 "</div>"
+      Text 276-279 "\n  "
+      close: CloseTag 279-286 "</span>"
+    Text 286-287 "\n"
+    close: CloseTag 287-293 "</div>"
+  Text 293-294 "\n"
