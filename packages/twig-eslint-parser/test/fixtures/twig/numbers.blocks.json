@@ -75,6 +75,61 @@
             "source": "{{ items[0] }}",
             "error": null,
             "tree": "items[0]"
+        },
+        {
+            "source": "{{ 0.0001 }}",
+            "error": null,
+            "tree": "0.0001"
+        },
+        {
+            "source": "{{ 0.00001 }}",
+            "error": null,
+            "tree": "1e-5"
+        },
+        {
+            "source": "{{ 0.0000001 }}",
+            "error": null,
+            "tree": "1e-7"
+        },
+        {
+            "source": "{{ 1.25e-7 }}",
+            "error": null,
+            "tree": "1.25e-7"
+        },
+        {
+            "source": "{{ 9007199254740993 }}",
+            "error": null,
+            "tree": "9007199254740992"
+        },
+        {
+            "source": "{{ 99999999999999999 }}",
+            "error": null,
+            "tree": "1e+17"
+        },
+        {
+            "source": "{{ 100000000000000000 }}",
+            "error": null,
+            "tree": "1e+17"
+        },
+        {
+            "source": "{{ 123456789012345678901 }}",
+            "error": null,
+            "tree": "1.2345678901234568e+20"
+        },
+        {
+            "source": "{{ 1e16 }}",
+            "error": null,
+            "tree": "10000000000000000"
+        },
+        {
+            "source": "{{ 1e17 }}",
+            "error": null,
+            "tree": "1e+17"
+        },
+        {
+            "source": "{{ 1.5e25 }}",
+            "error": null,
+            "tree": "1.5e+25"
         }
     ]
 }

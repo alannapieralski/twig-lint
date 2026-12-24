@@ -249,8 +249,7 @@ How this is checked:
   `tools/twig-oracle/describe-tree.php` and `test/support/describe-tree.ts` write as text, so
   `a - b - c` reads `((a - b) - c)`. This covers `{{ }}`, `if`, `elseif`, `for`, `set`, `do`,
   `with`, `include`, `embed` and the short form of `block`. It does not compare source ranges, and
-  it cannot tell `a|b` from `a.b`, which have the same shape in our tree. Numbers PHP writes with
-  an exponent (`0.00001`), a loop key the template itself names `_key` and a named argument given
+  it cannot tell `a|b` from `a.b`, which have the same shape in our tree. Named arguments given
   twice are also not compared faithfully.
 - The markup in `test/fixtures/html` is es-html-parser's own examples, some with Twig in place of
   its template syntax. `test/parser/markup-tree.test.ts` compares each tree with the one
