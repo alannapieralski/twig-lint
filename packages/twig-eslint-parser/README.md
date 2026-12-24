@@ -43,7 +43,7 @@ There is no scope analysis, so `no-undef` and `no-unused-vars` report nothing.
 npm install --save-dev twig-eslint-parser eslint @eslint/js
 ```
 
-Requires Node.js 20.19, 22.13 or 24 and later, and ESLint 8.57 or later, using flat config. The package is ESM only.
+Requires Node.js 20.19, 22.13 or 24 and later, and ESLint 8.57, 9 or 10, using flat config. The package is ESM only.
 
 ## Usage
 
