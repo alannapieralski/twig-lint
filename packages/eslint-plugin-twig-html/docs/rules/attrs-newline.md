@@ -57,16 +57,15 @@ at the tag's own indentation.
 | Elements in `ignores`, and every tag inside them | Inline SVG puts many short tags on one line, and one attribute per line would make it much longer for no gain | `ignores`, default `['svg']` |
 | `<script>` and `<style>` elements | The whole element is left as written | Built in |
 | `textarea` and `title` content | It is text, so the rule never reads markup there | Built in |
-| The body of a Drupal `{% trans %}`, and of its `{% plural %}` section | Drupal builds the translation key from the text between the tags, so any change to its whitespace or quotes loses the stored translations. Only the whitespace at its two edges, which Drupal trims, is changed | Built in |
+| The body of a Drupal `{% trans %}`, and of its `{% plural %}` section | Drupal builds the translation key from the text between the tags, so any change to its whitespace or quotes loses the stored translations | Built in |
 
 ### Reported but not fixed
 
-- **A tag with anything other than whitespace between two attributes**, such as a Twig comment. A fix
-  would have to move or drop it.
+- **A tag with anything other than whitespace between two attributes**, such as a Twig comment or
+  a stray `/`. A fix would have to move or drop it.
 - **An open tag the parser could not read cleanly**: a quote or `<` left in an attribute name or an
-  unquoted value (`<li id=b<span>`), or a `/` that does not end the tag (`<img src="a" / >`). The
-  parser misreads where the tag ends, and splitting what it read onto separate lines could break the
-  next tag.
+  unquoted value (`<li class="a" id=b<span>`). The parser misreads where the tag ends, and splitting
+  what it read onto separate lines could break the next tag.
   [`no-parse-errors`](no-parse-errors.md) reports the tag itself.
 
 ### Not checked at all

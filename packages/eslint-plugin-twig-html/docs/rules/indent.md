@@ -123,8 +123,8 @@ These lines keep whatever indentation the author wrote:
 - **A tag whose own markup a Twig branch splits**, such as one ending in `>` in one branch and `/>` in
   another. The whole tag is left alone, its first line included.
 - **An open tag the parser could not read cleanly**: no `>` at the end of the file, a quote or `<`
-  left in an attribute name, markup taken in by an unquoted attribute value that runs into the
-  next tag (`<li id=b<span>`), or a `/` that does not end the tag.
+  left in an attribute name, or markup taken in by an unquoted attribute value that runs into the
+  next tag (`<li id=b<span>`).
   [`no-parse-errors`](no-parse-errors.md) reports the tag itself.
 - **A comment or raw-text element that runs to the end of the file**, such as `<!-- note` with no
   `-->` or `<script>` with a misspelt `</scirpt>`. The rest of the file is its text, as in a browser,
@@ -198,5 +198,5 @@ Checked against `@html-eslint/eslint-plugin` 0.67 running on Twig through `twig-
 | Twig blocks | Not known: the lines inside `{% if %}` and `{% for %}` stay at the level of the Twig tag | The body of every Twig block is one step in |
 | Attribute option | `Attribute` (at least 1, default 1) | `attribute` (at least 0, default 1) |
 | Other options | `tagChildrenIndent`, `ignoreComment`, `templateIndentBase` | `closeBracket`, `alignAttributesVertically`, `ignores` |
-| Elements left alone | `pre` and `xmp`, including their own tag lines | The content of `pre`, `textarea`, `script` and `style`, plus `ignores`; their tags are still indented |
+| Elements left alone | `pre` and `xmp`, including their own tag lines, and the content of `textarea`, `script` and `style` | The content of `pre`, `textarea`, `script` and `style`, plus `ignores`. Their tags are still indented, except the closing tags of `pre` and `textarea`. `xmp` is indented like any element |
 | Multi-line `include` parameters | Inner lines left alone | Indented one step from the line that opened the bracket |
