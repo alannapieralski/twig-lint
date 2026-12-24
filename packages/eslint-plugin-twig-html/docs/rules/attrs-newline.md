@@ -36,35 +36,11 @@ Examples of **correct** code:
 
 ### What counts as one attribute
 
-The rule counts the attributes the parser gives it:
-
-- **HTML attributes:** every one, including those whose value contains Twig (`id="item-{{ id }}"`).
-- **A print separated from the previous token by whitespace**, such as `<div {{ attributes }} class="a">`.
-  It counts as one attribute and moves to its own line. This renders the same HTML.
-- **Twig touching the end of the tag name**, such as `<div{{ attributes }}` or `<h{{ level }}`, is part
-  of the tag, not an attribute, so it is not counted and stays on the tag's line. Twig output cannot be
-  known in advance, and a line break there could split a name the Twig builds. Put a space before it to
-  have it counted and moved.
-- **A print straight after `<`**, such as `<{{ html_element }}>`, is always the name.
-- **Conditional attributes:** `<div {% if id %}id="{{ id }}"{% endif %}>` counts as one.
-- **Twig blocks spanning attributes:** `{% if checked %}checked disabled{% endif %}` counts as one and
-  stays together on one line, so the block is never split.
-
-Parts of the tag name are never counted and stay on the tag's line.
-
-### Which tags are checked
-
-- **Multi-line attribute values:** kept as they are. Only the whitespace between attributes changes.
-
-### What the fix changes
-
-- **Only whitespace between attributes.** The rule accepts any indentation on the attribute lines.
-- **Indentation:** each line the fix creates starts at the indentation of the tag's line, and the fix
-  never adds an indent step. `indent` then moves the new lines one step in, with `>` in line with the
-  tag.
-- **Close bracket:** with `closeStyle: 'sameline'` the `>` stays after the last attribute, and `/>` gets
-  one space before it.
-- **Line endings:** the line breaks it inserts match the file, so `\r\n` stays `\r\n`.
+- **Twig touching the end of the tag name**, such as `<div{{ attributes }}`, is part of the tag. It is not
+  counted and stays on the tag's line, because a line break could split a name the Twig builds. Put a
+  space before it to have it counted and moved.
+- **A Twig block around attributes**, such as `{% if checked %}checked disabled{% endif %}`, counts as one
+  and stays on one line.
 
 ### Working with other rules
 
@@ -105,7 +81,7 @@ at the tag's own indentation.
 | Option | Default | Description |
 |---|---|---|
 | `ifAttrsMoreThan` | `1` | Lay out a tag once it has more attributes than this. `0` lays out every tag that has an attribute. |
-| `closeStyle` | `'newline'` | `'newline'` puts `>` or `/>` on its own line; `'sameline'` keeps it after the last attribute. |
+| `closeStyle` | `'newline'` | `'newline'` puts `>` or `/>` on its own line; `'sameline'` keeps it after the last attribute, with one space before `/>`. |
 | `ignores` | `['svg']` | Leave tags inside these elements, and the elements themselves, alone. Setting it replaces the list; `[]` lays SVG out too. |
 
 ```js
@@ -139,13 +115,9 @@ The rule follows the layout `vue/max-attributes-per-line`, `vue/first-attribute-
 
 | | `vue` | `twig-html/attrs-newline` |
 |---|---|---|
-| Tag with more attributes than the threshold | One attribute per line, `>` on its own line | Same layout |
-| Indent of attributes | One step from the tag (`vue/html-indent`) | One step from the tag (`twig-html/indent`) |
-| Threshold | More than 1 attribute on one line | More than 1 (`ifAttrsMoreThan`) |
 | Tag at or under the threshold | Still checked: a multi-line tag is normalised | Left alone, however it is written |
 | Attribute order | `vue/attributes-order` reorders them | Never reorders |
 | Self-closing void tag (`<img />`) | `vue/html-self-closing` removes the `/` | Keeps `/>` and puts it on its own line |
-| Scope of the fix | Line breaks only; `vue/html-indent` indents | Line breaks only; `twig-html/indent` indents |
 
 ## Compared with `@html-eslint/attrs-newline`
 
@@ -155,17 +127,6 @@ Checked against `@html-eslint/eslint-plugin` 0.67 running on Twig through `twig-
 |---|---|---|
 | Threshold | More than 2 attributes | More than 1 |
 | Options | `ifAttrsMoreThan`, `closeStyle`, `maxLen`, `skip`, `inline` | `ifAttrsMoreThan`, `closeStyle`, `ignores` |
-| Indentation | None; left to `@html-eslint/indent` | None; left to `twig-html/indent` |
 | Twig block around attributes | Each Twig tag is an attribute of its own, so `{% if %}` and `{% endif %}` get their own lines and the block is split | The block stays together on one line |
 | Twig comment between attributes | Dropped by the fix, which rebuilds the tag from the attributes it parsed | Reported, not fixed |
 | Inline SVG | Laid out unless `skip` lists `svg` | Skipped by default |
-
-## Testing
-
-- `test/attrs-newline.test.ts` covers the layout, the options, Twig touching the tag name, Twig blocks that span
-  attributes, Twig in tag names, multi-line values, inline SVG, Windows line endings, text in
-  `textarea`, the unfixable Twig-comment case and open tags missing their `>`.
-- `test/fix-safety.test.ts` fixes every parser fixture and checks the result changes only whitespace
-  and still parses.
-- `npm run corpus -- --rule twig-html/attrs-newline` does the same for real templates, and also checks
-  a second pass changes nothing (see the repository README).

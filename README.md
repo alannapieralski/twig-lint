@@ -31,8 +31,8 @@ and run with `-w <package>`.
 
 ## Testing on real templates
 
-Fixtures prove the cases someone thought of. The corpus run proves the parser and every rule on
-the templates you actually have: Drupal core, contributed modules and your themes.
+The corpus run checks the parser and every rule on the templates you have, such as Drupal core,
+contributed modules and your themes.
 
 1. Copy `corpus.config.example.json` to `corpus.config.json` and list the project folders to
    check. Every `*.twig` file under a root is used, except in `node_modules`, `vendor` and `.git`.
@@ -58,48 +58,33 @@ the templates you actually have: Drupal core, contributed modules and your theme
 
 ### The checks
 
-- **Parser** (`packages/twig-eslint-parser/test/corpus.ts`), each independent of the others:
-  - `lexer-parity`: our lexer produces exactly the tokens real Twig does: types, values, extents,
-    lines and columns (needs PHP and `composer install` in `tools/twig-oracle`).
-  - `html-oracle`: the HTML tree matches what a browser's tokenizer (parse5) reads once the Twig is
-    masked out, using Twig's own token positions rather than ours. It catches dropped, merged and
-    misnamed attributes, dropped close tags and tags read inside raw text.
-  - `output-matches-source`: every character of the template belongs to exactly one node, attribute
-    text is exact, children sit inside their parents, and no close tag is lost.
-  - `metamorphic`: rewrites that cannot change the meaning (spaces inside Twig delimiters, a space
-    between a Twig tag and an attribute name, Windows line endings) must not change the tree.
-  - `block-verdicts`: the parser reads every Twig block real Twig accepts, into the same tree
-    (needs PHP, as above). A block Twig accepts and the parser cannot read, or reads differently, is
-    a failure; a block both reject is a report. Without PHP, every block the parser rejects is a
-    report, not compared with Twig.
-  - `line-coverage`: a per-line report of which lines the parser read, and what damaged the ones it
-    did not.
-  - `mutation-recall`: applies small defects and harmless rewrites to a sample of templates and
-    checks the parser flags the defects.
-- **Rules** (`packages/*/test/corpus.ts`): every rule of a plugin gets a check automatically. It
-  runs the rule alone and counts its reports. For a fixable rule it applies the fixes one pass at a
-  time and fails if a fix does not resolve its own report, oscillates, or has not settled after 10
-  passes. A fixable rule must say what its fix keeps: `'layout'` (only the whitespace between
-  tokens changes; every attribute, text and Twig block stays byte for byte), `'class-tokens'` (class
-  lists are reordered or rewrapped, never lose or duplicate a class or move a `[ ]` or `|` group delimiter) or
-  `'code'` (it must still parse with the same Twig blocks). Every fix must also keep the template's
-  line endings: it may not add a kind of line break (`\n`, `\r\n` or `\r`) the template does not
-  already use, and may not leave more lines of an opening tag (attribute lines and a `>` on its own
-  line) less indented than the tag's own line. A rule that throws is a failure.
-- **Whole configs** (slow): the tailwind plugin's `recommended` and `recommended + drupal` configs
-  run as a user gets them, `better-tailwindcss` autofixes included, under the `'class-tokens'` rule.
-  Tailwind is found per root; a root without one falls back to the plugin's own Tailwind 4, and a
-  Tailwind older than 3.3 is skipped with the reason.
-- **Canaries** (`tools/corpus/canaries`): synthetic templates that every run includes. Each lists
-  what each check must find, so a rule that stops reporting fails the run even when the real
-  templates have nothing for it. See the folder's README.
+**Parser** (`packages/twig-eslint-parser/test/corpus.ts`):
 
-### Progress
+| Check | What it compares |
+|---|---|
+| `lexer-parity` | Our tokens with real Twig's. Needs PHP and `composer install` in `tools/twig-oracle`. |
+| `html-oracle` | The HTML tree with parse5's, which reads HTML as a browser does. Needs PHP. |
+| `output-matches-source` | Every node with the text it covers. |
+| `metamorphic` | The tree before and after a rewrite that cannot change the meaning, such as Windows line endings. |
+| `block-verdicts` | How the parser and real Twig read each block. Without PHP, blocks the parser rejects are only reported. |
+| `line-coverage` | Which lines the parser read, per template. |
+| `mutation-recall` | The diagnostics before and after a small defect is added to a template. |
 
-The run prints what it is doing to the terminal as it goes: the roots found and how many
-templates each holds, then for each check a `starting` line, a progress line, and a `done` line with
-its reports and failures. On a terminal the progress line rewrites in place a few times a second;
-piped or in a log it prints a line every 10% (or every 5 seconds).
+**Rules** (`packages/*/test/corpus.ts`): every rule is checked automatically. A fix fails the run when it
+does not resolve its own report, has not settled after 10 passes, or changes more than the rule says it
+may:
+
+- `'layout'`: only the whitespace between tokens.
+- `'class-tokens'`: the order and wrapping of class lists.
+- `'code'`: anything that still parses with the same Twig blocks.
+
+No fix may add a new kind of line break, or leave the lines of an opening tag less indented than the tag.
+
+**Whole configs** (slow): the tailwind plugin's configs as a user gets them. A root without Tailwind uses
+the plugin's own Tailwind 4, and a Tailwind older than 3.3 is skipped.
+
+**Canaries** (`tools/corpus/canaries`): synthetic templates in every run, each listing what a check must
+find in it. See the folder's README.
 
 ### The report
 

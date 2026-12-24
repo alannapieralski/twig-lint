@@ -52,71 +52,32 @@ Examples of **correct** code:
 </div>
 ```
 
-### HTML elements
-
-- **Children:** one step in from their element. The closing tag is in line with the opening tag.
-- **Text:** every line of multi-line text is at the child indent.
-- **`title`:** its text is indented like other content, because browsers trim it. Listing `title` in
-  the parser's `rawContentTags` leaves it alone instead.
-
 ### Twig blocks
 
-- **Body of a block:** one step in from the opening tag, for `if`, `for`, `block`, `embed`, `macro`,
-  `apply`, block-form `set` and any other tag closed by `end<name>`, except Drupal's `trans` (see What it skips).
-- **Branches and the end tag:** `else`, `elseif`, `plural` (in a Drupal `trans`) and the `end` tag are
-  in line with the opening tag.
-- **Short forms:** an inline `set` and the short `{% block title page_title %}` have no body, so they
-  add no level.
-- **Inside `{ }`, `[ ]` and `( )` in multi-line `{{ }}` and `{% %}`:** this covers the parameters of
-  `{% include 'x' with { ... } %}`, hashes and arrays.
-  - **A line that starts an element** is one step in from the line that opened the innermost bracket.
-    A line starts an element when the line above it ends with `,` or an opening bracket, or when it is
-    the first line after the opening delimiter or the tag name. An inline `# comment` at the end of the
-    line above does not count.
-  - **A line that continues the one above** (a `?`, `:`, `~` or `|filter` line) keeps the author's
-    indentation.
-  - **A closing bracket** lines up with the line that opened it, and is left alone when it ends one
-    argument of a call that has more arguments after it.
-  - **The opening line** keeps whatever indentation it has, so `.addClass([` on a continuation line
-    works.
+- **Every tag closed by `end<name>`** adds a level, except Drupal's `trans` (see What it skips). `else`,
+  `elseif`, `plural` and the `end` tag are in line with the opening tag.
+- **Inside `{ }`, `[ ]` and `( )` in multi-line `{{ }}` and `{% %}`,** a line that starts an element is one
+  step in from the line that opened the innermost bracket, and a closing bracket lines up with that line.
+  The closing bracket is left alone when it ends one argument of a call that has more after it.
+- **Method chains:** a line starting with `.name` is one step in from the line that starts its element.
 
-  ```twig
-  {% include 'card.twig' with {
-    title: title,
-    items: [
-      first,
-      second,
-    ],
-  } only %}
-
-  {% set attributes = attributes
+```twig
+{% include 'icon.twig' with {
+  attributes: create_attribute()
     .addClass([
-      'card',
-      'card--wide',
+      'icon',
+      'icon--wide',
     ])
-  %}
-  ```
-- **Method chains in `{{ }}` and `{% %}`:** a line starting with `.name` is one step in from the line
-  that starts its element, inside brackets or not. A closing bracket or a continuation line such as
-  `|filter` does not start a new chain, so `.setAttribute()` after `])` stays level with
-  `.addClass([`:
-
-  ```twig
-  {% include 'icon.twig' with {
-    attributes: create_attribute()
-      .addClass(['icon'])
-      .setAttribute('aria-hidden', 'true'),
-    size: 'md',
-  } only %}
-  ```
+    .setAttribute('aria-hidden', 'true'),
+  size: 'md',
+} only %}
+```
 
 ### Attributes and close brackets
 
-- **Attributes on their own line:** one step in from the tag (the `attribute` option).
-- **First attribute on the tag's line:** the other attributes line up with it. With
-  `alignAttributesVertically: false` they are indented `attribute` steps from the tag instead. Twig
-  touching the tag name, as in `<div{{ attributes }}`, is part of the tag, not a first attribute.
-- **A `>` or `/>` on its own line:** in line with the tag (the `closeBracket` option).
+- **First attribute on the tag's line:** the other attributes line up with it, unless
+  `alignAttributesVertically` is `false`. Twig touching the tag name, as in `<div{{ attributes }}`, is part of
+  the tag, not a first attribute.
 
 ### Working with other rules
 
@@ -134,7 +95,7 @@ These lines keep whatever indentation the author wrote:
 | Skipped | Why | Setting |
 |---|---|---|
 | Content of `pre` and `textarea`, including the line of their closing tag | Whitespace there is content | Built in |
-| Content of any element named in the parser's `rawContentTags` option, including the line of its closing tag | Whitespace there is content | `rawContentTags`, a parser option |
+| Content of any element named in the parser's `rawContentTags` option, including the line of its closing tag. List `title` there to leave its text alone | Whitespace there is content | `rawContentTags`, a parser option |
 | Content of `script` and `style`. Their closing tags are still indented | The content is code | Built in |
 | Content of any element named in `ignores`. Their closing tags are still indented | Elements you choose to leave alone | `ignores`, default `[]` |
 | Inner lines of a multi-line attribute value | `eslint-plugin-twig-tailwind` wraps `class` values and owns their layout | Built in |
@@ -163,8 +124,8 @@ These lines keep whatever indentation the author wrote:
   another. The whole tag is left alone, its first line included.
 - **An open tag the parser could not read cleanly**: no `>` at the end of the file, a quote or `<`
   left in an attribute name, markup taken in by an unquoted attribute value that runs into the
-  next tag (`<li id=b<span>`), or a `/` that does not end the tag. Anywhere else a missing `>` is a
-  parsing error and no rule runs. [`no-parse-errors`](no-parse-errors.md) reports the tag itself.
+  next tag (`<li id=b<span>`), or a `/` that does not end the tag.
+  [`no-parse-errors`](no-parse-errors.md) reports the tag itself.
 - **A comment or raw-text element that runs to the end of the file**, such as `<!-- note` with no
   `-->` or `<script>` with a misspelt `</scirpt>`. The rest of the file is its text, as in a browser,
   so it is left alone like any comment or script. A tag cut off by the end of the file is left alone
@@ -221,14 +182,11 @@ preset of eslint-plugin-vue 10:
 
 | | `vue/html-indent` | `twig-html/indent` |
 |---|---|---|
-| Indent size | `2` | `2` |
-| `attribute`, `closeBracket`, `alignAttributesVertically` | `1`, `0`, `true` | Same |
 | Ignoring elements | `ignores`: AST selectors, so an element can be ignored by attribute or position | `ignores`: element names only |
 | `baseIndent` | `1`: children of `<template>` are indented | Not needed: Twig templates have no root wrapper, so top-level content is at column 0 |
 | Twig and Vue blocks | `v-if` lives on the element, so blocks add no level | Every Twig block body adds a level |
 | Expressions inside `{{ }}` | Indented like JavaScript | Lines that start an element inside `{ }`, `[ ]` and `( )` are indented one step from the line that opened them, and `.method()` chains one step from the line that starts their element; other lines are left alone (see Known gaps) |
 | Comments before a closing tag | May line up with the line above or the closing tag | Indented like the content around them |
-| Message | `Expected indentation of 2 spaces but found 0 spaces.` | Same |
 
 ## Compared with `@html-eslint/indent`
 
@@ -241,19 +199,4 @@ Checked against `@html-eslint/eslint-plugin` 0.67 running on Twig through `twig-
 | Attribute option | `Attribute` (at least 1, default 1) | `attribute` (at least 0, default 1) |
 | Other options | `tagChildrenIndent`, `ignoreComment`, `templateIndentBase` | `closeBracket`, `alignAttributesVertically`, `ignores` |
 | Elements left alone | `pre` and `xmp`, including their own tag lines | The content of `pre`, `textarea`, `script` and `style`, plus `ignores`; their tags are still indented |
-| `script` and `style` content | Left alone | Left alone |
 | Multi-line `include` parameters | Inner lines left alone | Indented one step from the line that opened the bracket |
-
-## Testing
-
-- `test/indent.test.ts` covers nested HTML, Twig blocks with `else` and `elseif`, block, embed and
-  block-form set, inline set and the short block form, whitespace control, multi-line Twig
-  brackets, method chains and include parameters, verbatim,
-  unpaired Twig, conditional wrappers and elements split across branches, each attribute and close
-  bracket option, Twig between attributes, multi-line attribute values, `pre`, `textarea`, `title`,
-  `rawContentTags`, `script`, `style`, `ignores`, open tags missing their `>`, tabs, other sizes,
-  Windows line endings, front matter and fixing a deep tree in one pass.
-- `test/fix-safety.test.ts` fixes every parser fixture and checks the result changes only whitespace
-  and still parses.
-- `npm run corpus -- --rule twig-html/indent` does the same for real templates. The canary
-  `tools/corpus/canaries/indent.html.twig` must report and fix to `indent.expected`.

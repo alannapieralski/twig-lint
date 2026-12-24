@@ -6,6 +6,16 @@ paths:
 
 # Docs structure
 
+## What to write
+
+- Explain briefly what it does in general, then the edge cases and limitations. The reader already
+  expects it to work as described, so do not list what it handles well.
+- Do not add an example, bullet or table row for each case a change starts to handle. Remove the
+  limitation it fixes instead.
+- Keep what a reader cannot guess: options, setup, exported names, and behaviour that differs from
+  a browser, Twig or a similar rule.
+- Do not describe how something is tested.
+
 ## Rule pages (`packages/eslint-plugin-twig-html/docs/rules/<rule>.md`)
 
 Use these headings, in this order. Drop Options when the rule has none. Never add "When not to use
@@ -29,17 +39,16 @@ Status line: severity in configs.recommended, fixable or not.
 
 ## Options
 ## Compared with <model rule>
-## Testing
 ```
 
 ### Rule details
 
 - **Overview:** two to four sentences saying what the rule does in plain terms, then the examples
   in `twig` fences: "Examples of **incorrect** code" and "Examples of **correct** code".
-- **Categories:** when a rule has HTML and Twig cases (see `rule-folders.md`), name each category after the case it describes. Order them from the most general behaviour to the most specific. Name each after
-  the question a reader would ask ("What counts as one attribute", "Which elements are fixed").
-- **Bullets:** one behaviour per bullet, starting with a bold lead-in, saying what the rule does
-  and why in one or two sentences. About six to eight bullets per category: split a longer one.
+- **Categories:** only for behaviour a reader would not expect from the overview and examples. Drop a
+  category with nothing left in it. When a rule has HTML and Twig cases (see `rule-folders.md`), name
+  each category after the case it describes, from the most general behaviour to the most specific.
+- **Bullets:** one behaviour per bullet, in one or two sentences.
 - Edge cases that leave something unchecked go under What it skips, not inside Rule details.
 
 ### What it skips
@@ -60,22 +69,18 @@ Status line: severity in configs.recommended, fixable or not.
 ### Options
 
 A table of option, default and effect, then one config snippet. Every option in the schema is in
-the table.
+the table. When each option is a kind of problem, the table also says when it is reported and gives
+one example.
 
 ### Compared with
 
 One table per model rule (for example `vue/html-indent` or `@html-eslint/quotes`), with the model on
-the left and the rule under comparison on the right, one row per difference or similarity that
-matters. Check each row by running the model rule, not from memory. Omit the heading only when no
+the left and the rule under comparison on the right, one row per difference that matters. Leave out
+what is the same. Check each row by running the model rule, not from memory. Omit the heading only when no
 similar rule exists.
-
-### Testing
-
-Three to five short bullets: the test file and what it covers, the fix-safety test, the corpus
-command, and the canary when there is one. No counts, dates or results of runs.
 
 ## Package READMEs
 
 Installation, Usage, Rules (a table with one-line descriptions that link to the rule pages),
-What each rule skips (a table of where the rules differ, twig-html only), Known limitations (only gaps that cut across rules, one line each with a link), Licence. Rule
+Known limitations (only gaps that cut across rules, one line each with a link), Licence. Rule
 detail stays on the rule page.

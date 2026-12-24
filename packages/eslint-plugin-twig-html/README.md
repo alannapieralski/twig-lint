@@ -1,8 +1,7 @@
 # eslint-plugin-twig-html
 
-ESLint rules for the HTML layout and quoting in Twig templates. The rules read the markup through
-[`twig-eslint-parser`](https://github.com/alannapieralski/twig-lint/tree/main/packages/twig-eslint-parser)
-and understand Twig blocks, so their fixes keep Twig nesting and Twig inside tags intact.
+ESLint rules for the HTML layout and quoting in Twig templates, read through
+[`twig-eslint-parser`](https://github.com/alannapieralski/twig-lint/tree/main/packages/twig-eslint-parser).
 
 ```twig
 <button
@@ -30,10 +29,8 @@ import twigHtml from 'eslint-plugin-twig-html';
 export default [twigHtml.configs.recommended];
 ```
 
-`configs.recommended` applies to `**/*.twig` except `**/*.svg.twig`, sets `twig-eslint-parser` as the parser and turns on
-`twig-html/attrs-newline`, `twig-html/indent`, `twig-html/multiline-html-element-content-newline`, `twig-html/no-parse-errors` and `twig-html/quotes` as warnings. It works next to `eslint-plugin-twig-tailwind`'s recommended
-config, which uses the same parser. That config leaves `class` attributes containing Twig out of the tree; every `twig-html` rule
-still counts them, checks their quotes and leaves their values alone.
+`configs.recommended` applies to `**/*.twig` except `**/*.svg.twig`, sets `twig-eslint-parser` as the parser
+and turns on every rule as a warning.
 
 It also turns off every ESLint core rule for these files, so put it after any config that turns them on (see [`CORE_RULES_OFF`](https://github.com/alannapieralski/twig-lint/tree/main/packages/twig-eslint-parser#usage)).
 
@@ -48,7 +45,6 @@ Rules can be switched off from a template with [ESLint directives in Twig commen
 | [`multiline-html-element-content-newline`](docs/rules/multiline-html-element-content-newline.md) | Require a line break before and after the content of a multi-line element | warn | yes |
 | [`no-parse-errors`](docs/rules/no-parse-errors.md) | Report markup and Twig the parser read past but that a browser or Twig would treat as an error | warn | no |
 | [`quotes`](docs/rules/quotes.md) | Use double quotes around HTML attribute values and single quotes around Twig strings, each configurable | warn | yes |
-
 
 ## Known limitations
 
