@@ -135,6 +135,9 @@ Installs only accept package versions published at least 7 days ago (`min-releas
 instead of silently ignoring it. Every dependency is pinned to an exact version and upgraded by
 hand.
 
+Weekly workflows test the packages with the latest Node, ESLint and better-tailwindcss, and open an
+issue when one fails. Widen a peer range only once that version passes.
+
 ## Releasing
 
 Releases use [release-it](https://github.com/release-it/release-it) from the repository root. One
