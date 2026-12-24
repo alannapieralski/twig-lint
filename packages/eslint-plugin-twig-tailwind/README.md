@@ -63,7 +63,8 @@ with `createConfig()` and `createConfig({ drupal: true })`.
 The config applies to `**/*.twig` and sets:
 
 - `twig-eslint-parser` as the parser, with `ignoreInterpolatedAttributes: ['class']`;
-- the `twig-tailwind/twig` processor, which drops better-tailwindcss reports whose fix would break Twig
+- the `twig-tailwind/twig` processor, which drops better-tailwindcss reports whose fix would break Twig, and
+  every fix in a template with a parse error
   (see [Known limitations](#known-limitations));
 - better-tailwindcss's selectors plus `TWIG_SELECTORS`, then `DRUPAL_SELECTORS` and your `selectors`
   when asked for;

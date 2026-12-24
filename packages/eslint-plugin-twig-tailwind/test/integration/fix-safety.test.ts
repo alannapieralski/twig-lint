@@ -70,6 +70,20 @@ describe.each([
   });
 
   it.each([
+    ['a quote missing after a value', '<p class="flex  p-2 id="b">x</p>'],
+    ['an open tag with no >', '<div class="flex  p-2"\n<p>x</p>\n</div>'],
+    ['a stray =', '<p ="a" class="flex  p-2">x</p>'],
+    ['a comma missing between strings', "{% set classes = ['a' 'b'] %}<p class=\"flex  p-2\">x</p>"],
+  ])('changes nothing in a template with %s', async (__, code) => {
+    const [result] = await fixWith(rules).lintText(code, {
+      filePath: `${fixturesDirectory}/template.html.twig` 
+    });
+
+    expect(result?.output ?? code).toBe(code);
+    expect(result?.messages.some((message) => message.ruleId?.startsWith('better-tailwindcss/'))).toBe(true);
+  });
+
+  it.each([
     "{% set classes = ['card card-' ~ variant ~ ' card-' ~ size] %}",
     "<div{{ attributes.addClass('flex ' ~ modifier) }}></div>",
     "{% set classes = [prefix ~ ' flex'] %}",
