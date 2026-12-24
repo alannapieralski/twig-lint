@@ -11,25 +11,15 @@ import type { CommentEnd, Range, TokenizerState } from '../../types/index.js';
 
 type DeclarationEnd = Exclude<CommentEnd, '-->'>;
 
-const PENDING_COMMENT_END = /^(?:-+|--+!)$/;
-const COMMENT_END = /^--+!?>$/;
-const PHP_START = /^<\?(?:php|=)/i;
+const PHP_START = /^<\?(?:php(?:\s|$)|=)/i;
 
-const DECLARATION_END_PATTERNS: Record<DeclarationEnd, {
-  readonly pending?: RegExp;
-  readonly complete: RegExp 
-}> = {
-  ']]>': {
-    pending: /^\]+$/,
-    complete: /^\]\]+>$/ 
-  },
-  '?>': {
-    pending: /^\?+$/,
-    complete: /^\?+>$/ 
-  },
-  '>': {
-    complete: /^>$/ 
-  },
+const COMMENT_ENDS: ReadonlySet<string> = new Set(['-->', '--!>']);
+const PENDING_BANG_END = '--!';
+const PENDING_DASHES = /^-+$/;
+
+const PENDING_DECLARATION_ENDS: Partial<Record<DeclarationEnd, RegExp>> = {
+  ']]>': /^\]+$/,
+  '?>': /^\?+$/,
 };
 
 const ABRUPT_EMPTY_COMMENT_END: ReadonlySet<string> = new Set(['>', '->']);
@@ -46,40 +36,37 @@ export function parse(chars: CharsBuffer, state: TokenizerState) {
 
 function parseDeclarationContent(chars: CharsBuffer, state: TokenizerState, end: DeclarationEnd) {
   const value = chars.value();
-  const { pending, complete } = DECLARATION_END_PATTERNS[end];
 
-  if (complete.test(value)) {
-    moveIntoContentExceptLast(state, end.length);
-
+  if (value === end) {
     return parseCommentClose(state, end.length);
   }
 
-  if (pending?.test(value)) {
-    state.sourceCode.next();
-
-    return;
+  if (PENDING_DECLARATION_ENDS[end]?.test(value)) {
+    return keepPending(state, end.length - 1);
   }
 
   readAsContent(state);
+}
+
+/** Reads on while the closing characters may still follow, keeping only as many as the end needs. */
+function keepPending(state: TokenizerState, keptLength: number) {
+  moveIntoContentExceptLast(state, keptLength);
+  state.sourceCode.next();
 }
 
 function parseCommentContent(chars: CharsBuffer, state: TokenizerState) {
   const value = chars.value();
   const isAtCommentStart = !state.accumulatedContent.first();
 
-  if (isAtCommentStart && ABRUPT_EMPTY_COMMENT_END.has(value)) {
+  if (COMMENT_ENDS.has(value) || (isAtCommentStart && ABRUPT_EMPTY_COMMENT_END.has(value))) {
     return parseCommentClose(state, value.length);
   }
 
-  if (COMMENT_END.test(value)) {
-    const closeLength = value.endsWith('!>') ? '--!>'.length : '-->'.length;
-
-    moveIntoContentExceptLast(state, closeLength);
-
-    return parseCommentClose(state, closeLength);
+  if (PENDING_DASHES.test(value)) {
+    return keepPending(state, '--'.length);
   }
 
-  if (PENDING_COMMENT_END.test(value)) {
+  if (value === PENDING_BANG_END) {
     state.sourceCode.next();
 
     return;
