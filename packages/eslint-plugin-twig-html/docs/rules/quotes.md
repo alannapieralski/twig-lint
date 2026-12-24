@@ -10,8 +10,8 @@ Enabled as a warning in `configs.recommended`. Fixable.
 
 A Twig template holds two kinds of quoted text, and this rule sets the style of each separately:
 HTML attribute values get double quotes by default, and Twig string literals get single quotes. With
-the defaults, a Twig string inside an attribute never uses the attribute's quote, so
-`class="{{ 'a' }}"` reads clearly.
+the defaults, a Twig string inside an attribute uses the other quote, unless it contains one itself,
+so `class="{{ 'a' }}"` reads clearly.
 
 Examples of **incorrect** code:
 
@@ -33,30 +33,16 @@ Examples of **correct** code:
 
 ### HTML attribute values
 
-- **Every attribute of every tag** is checked, except on `<script>` and `<style>`. Attributes left
-  out of the AST by the parser option `ignoreInterpolatedAttributes`, such as `class` under
-  `eslint-plugin-twig-tailwind`'s recommended config, are still checked.
-- **Twig inside a value is opaque to HTML.** In `class='{{ "a" }}'` only the outer quotes are HTML
-  quotes, so the rule never reads quotes inside Twig as part of the value.
-- **Unquoted values** (`class=flex`, `data-id={{ id }}`) are reported. A value is wrapped in the HTML
-  quote only when it is plain text without quotes, `=`, `<`, `>` or backticks.
+- Attributes left out of the AST by the parser option `ignoreInterpolatedAttributes`, such as `class`
+  under `eslint-plugin-twig-tailwind`'s recommended config, are still checked.
+- An unquoted value is wrapped in quotes only when it is plain text without quotes, `=`, `<`, `>` or
+  backticks.
 
 ### Twig strings
 
-Every string the Twig lexer reads is checked. That includes:
-
-- **Tags that never become ESTree nodes**, such as `{% extends %}`, `{% import %}`, `{% trans %}`
-  and `{% cache %}`.
-- **Hash keys.**
-- **Strings inside `#{ }` interpolation**, each checked on its own.
-- **Twig inside `<script>`, `<style>` and HTML comments.**
-
-### Escapes
-
-- **Switching quotes removes escapes that are no longer needed**, so `'it\'s'` becomes `"it's"`.
-- **Other escapes are kept**, such as `\n` or `\x41`, because they mean the same in both kinds of
-  string.
-- **The rule never adds an escape**, so a string that would need one is left alone.
+- Strings are also checked where the parser builds no tree: in tags such as `{% trans %}` and
+  `{% cache %}`, and in Twig inside `<script>`, `<style>` and HTML comments.
+- The rule removes escapes a new quote makes unnecessary, so `'it\'s'` becomes `"it's"`. It never adds one.
 
 ## What it skips
 
@@ -86,9 +72,9 @@ The rule never changes what a template renders. It does not report:
   `class={% if a %}"a"{% else %}'b'{% endif %}`, since that Twig may print spaces, attributes or quotes
   of its own.
 - **An attribute in an open tag the parser could not read cleanly**, such as `<li id=b<span>`, where
-  the `li` open tag has no `>` of its own, a tag with a quote left in an attribute name, a tag with
-  no `>` before the end of the file, or a tag with a `/` that does not end it, since the parser has
-  misread where that tag ends. [`no-parse-errors`](no-parse-errors.md) reports the tag itself.
+  the `li` open tag has no `>` of its own, a tag with a quote left in an attribute name, or a tag with
+  no `>` before the end of the file, since the parser has misread where that tag ends.
+  [`no-parse-errors`](no-parse-errors.md) reports the tag itself.
 
 ## Options
 
@@ -109,19 +95,6 @@ The HTML half follows [`@html-eslint/quotes`](https://html-eslint.org/docs/rules
 | | `@html-eslint/quotes` | `twig-html/quotes` |
 |---|---|---|
 | Options | `'double'` or `'single'`, then `enforceTemplatedAttrValue` | `{ html, twig }` |
-| Default HTML quote | Double | Double |
-| Value containing the wanted quote | Left alone | Left alone |
 | Unquoted value | Reported and wrapped | Reported, and wrapped when that cannot change the output |
 | Value containing a template | Skipped unless `enforceTemplatedAttrValue`, which then fixes `class='{{ x }}'` whatever the Twig prints | Always checked, but fixed only when the Twig cannot print a quote: `class='a{% if b %}c{% endif %}'` is fixed, `class='{{ x }}'` is only reported |
 | Twig strings | Not read | Checked with their own style |
-
-## Testing
-
-- `test/quotes.test.ts` covers both options for each kind of quote, removing escapes, every case the
-  rule leaves alone or reports without fixing, Twig in tags that never become ESTree nodes, raw text,
-  comments, `verbatim` and attributes left out by `ignoreInterpolatedAttributes`.
-- `test/fix-safety.test.ts` fixes every parser fixture with the default and the opposite options, and
-  checks the result changes only HTML quotes, Twig string delimiters and quote escapes, still parses,
-  and has as many Twig strings and interpolations as before.
-- `npm run corpus -- --rule twig-html/quotes` does the same for real templates. The `quotes.html.twig`
-  canary checks the fixed output exactly.

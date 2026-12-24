@@ -52,32 +52,13 @@ Examples of **correct** code:
 <h2 id="a">Elements on one line stay as they are</h2>
 ```
 
-### What counts as multi-line
-
-- **Measured from the tags, not the content.** The element is multi-line when its closing tag starts on
-  a later line than its opening tag, however short the content is.
-- **Text is content.** A multi-line `<h2>` holding only text is fixed too, like an element that holds
-  other elements.
-
 ### What the fix does
 
-- **At least one line break at each edge.** A missing one is added. Blank lines are allowed by
-  default; with `allowEmptyLines: false`, more than one line break is reduced to exactly one.
 - **Whitespace-only content is not empty.** With `allowEmptyLines: false` it is reduced to one line
   break, so `>\n\n</div>` becomes `>\n</div>`. Content with no characters at all is the empty case: see
   `ignoreWhenEmpty`.
-- **Only HTML whitespace is changed** (space, tab, line feed, carriage return and form feed), so a
-  non-breaking space at the edge of the content is kept.
-- **Indentation:** a line it creates starts at the indentation of the tag's line, and when it removes
-  blank lines it keeps the indentation already there.
-- **Line endings:** the file's line endings are used, so `\r\n` stays `\r\n`.
-
-### Which elements are fixed
-
-- **Elements whose edge whitespace browsers do not render:** `div`, `p`, `li`, `table` and its parts,
-  headings, `button`, `select` and its `option`s, `title` and SVG containers, among others. A `title` is fixed even though the
-  parser reads its content as raw text, because browsers trim it.
-- **Other elements** are reported but not fixed: see What it skips.
+- **Only elements whose edge whitespace browsers do not render are fixed**, such as `div`, `p`, `li`,
+  headings, table parts, `button`, `title` and SVG containers. Others are reported but not fixed.
 
 ### Working with other rules
 
@@ -99,7 +80,7 @@ rule, as `configs.recommended` does.
 | An element whose open tag names `whitespace-pre`, `whitespace-pre-line`, `whitespace-pre-wrap` or `whitespace-break-spaces`, with or without a variant, and everything inside it | Tailwind renders its line breaks. Whitespace set in your own CSS cannot be seen: list those elements in `ignores` | Built in |
 | Tags whose name is Twig, such as `<{{ element }}>` | Twig may render them as an inline element | Built in |
 | Tags with no closing tag, such as `<img>` | They have no content | Built in |
-| The body of a Drupal `{% trans %}`, and of its `{% plural %}` section | Drupal builds the translation key from the text between the tags, so any change to its whitespace or quotes loses the stored translations. Only the whitespace at its two edges, which Drupal trims, is changed | Built in |
+| The body of a Drupal `{% trans %}`, and of its `{% plural %}` section | Drupal builds the translation key from the text between the tags, so any change to its whitespace or quotes loses the stored translations | Built in |
 
 ### Reported but not fixed
 
@@ -116,9 +97,9 @@ rule, as `configs.recommended` does.
   wrapper opened in `{% if wrap %}<div>{% endif %}` and closed in `{% if wrap %}</div>{% endif %}`.
   Moving the edges would move the Twig tags with them. Twig blocks that open and close inside the
   content are fine.
-- **An open tag the parser could not read cleanly**: no `>` before the end of the file, a quote or
-  `<` left in an attribute name or an unquoted value, or a `/` that does not end the tag. The parser
-  misreads where the tag ends. [`no-parse-errors`](no-parse-errors.md) reports the tag itself.
+- **An open tag the parser could not read cleanly**: no `>` before the end of the file, or a quote
+  or `<` left in an attribute name or an unquoted value. The parser misreads where the tag ends.
+  [`no-parse-errors`](no-parse-errors.md) reports the tag itself.
 
 ## Options
 
@@ -140,10 +121,8 @@ The rule follows `vue/multiline-html-element-content-newline`. Checked against t
 
 | | `vue` | `twig-html/multiline-html-element-content-newline` |
 |---|---|---|
-| Options | `ignores`, `ignoreWhenEmpty`, `allowEmptyLines` | Same, plus `ignoreInlineElements`. Vue lists the inline elements in the `ignores` default; here they sit behind `ignoreInlineElements`, and `ignores` starts empty |
+| Options | `ignores`, `ignoreWhenEmpty`, `allowEmptyLines`, `ignoreComments` | `ignoreInlineElements` instead of `ignoreComments`. Vue lists the inline elements in the `ignores` default; here they sit behind `ignoreInlineElements`, and `ignores` starts empty |
 | `allowEmptyLines` default | `false` | `true` |
-| Multi-line element | Closing tag starts on a later line than the opening tag | Same |
-| Message | ``Expected 1 line break after opening tag (`<div>`), but no line breaks found.`` | Same |
 | Elements fixed | Every element | Only elements whose edge whitespace browsers do not render; others are reported |
 | Indentation after the fix | Replaces the whitespace with a bare line break | Keeps the tag's indentation; `twig-html/indent` indents |
 | `pre` and `textarea` | In the `ignores` default, so they can be removed | Always ignored |
@@ -160,16 +139,3 @@ Checked against `@html-eslint/eslint-plugin` 0.67 running on Twig through `twig-
 | Child elements | A line break after the opening tag when a child element is not in `inline` (none are by default) | One line break at each edge of any multi-line element |
 | Options | `inline`, `skip` | `ignores`, `ignoreInlineElements`, `ignoreWhenEmpty`, `allowEmptyLines` |
 | Elements left alone | `pre` and `code` by default | `pre`, `textarea` and inline elements by default |
-
-## Testing
-
-- `test/multiline-html-element-content-newline.test.ts` covers the layout, empty and whitespace-only
-  elements, blank lines, each option, each edge fixed on its own, indentation left to `indent`,
-  Windows line endings, ignored elements, `pre` and `textarea`, elements that are reported but not
-  fixed, Twig branches around the content, custom and unknown tags, tags named by Twig, `script` and
-  `style`, the text of a `title`, non-breaking spaces, inline SVG, tags without a closing tag, open
-  tags missing their `>` and the interplay with `attrs-newline`.
-- `test/fix-safety.test.ts` fixes every parser fixture and checks the result changes only whitespace
-  and still parses.
-- `npm run corpus -- --rule twig-html/multiline-html-element-content-newline` does the same for real
-  templates.

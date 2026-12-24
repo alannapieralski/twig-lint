@@ -6,15 +6,12 @@ Enabled as a warning by `createConfig()`.
 
 ## Rule details
 
-`class="flex {{ modifier }}"` hides classes from every linter: nothing can know what the Twig
-produces. This rule reports Twig (`{{ }}`, `{% %}` or `{# #}`) inside `class=""` and points to the
-alternatives, `{% set classes = [...] %}` with `attributes.addClass()`, or `{ classes: [...] }`
-passed to an include.
+`class="flex {{ modifier }}"` hides classes from every linter, because nothing can know what the Twig
+produces. This rule reports Twig inside `class=""`, a Twig comment included, and Twig strings that interpolate with `#{ }`. Build the
+list in an array instead, as in the correct examples below.
 
-The same goes for a Twig string that interpolates with `#{ }`. better-tailwindcss does not understand
-`#{`, so the `twig-tailwind/twig` processor silences it and the classes in the string are never
-checked. The rule reports every such string, and every string is checked, not only class lists. A
-string inside an attribute the rule already reports is not reported again.
+Every string with `#{ }` is reported, not only class lists. One inside an attribute the rule already
+reports is not reported again.
 
 Examples of **incorrect** code:
 
@@ -34,11 +31,6 @@ Examples of **correct** code:
 {% include 'numiko:card' with { classes: ['w-full', modifier] } only %}
 ```
 
-The rule also reports attributes that the parser's `ignoreInterpolatedAttributes` option leaves out
-of the HTML AST (it reads them from the parser services). With the recommended config,
-better-tailwindcss stays quiet about `{{` and BEM fragments, and each such attribute is reported
-once by this rule.
-
 ## Options
 
 | Option | Default | Description |
@@ -48,8 +40,3 @@ once by this rule.
 ```js
 'twig-tailwind/no-twig-interpolation': ['warn', { attributes: ['class', 'style'] }],
 ```
-
-## Testing
-
-- `test/integration/recommended.test.ts` lints templates with the recommended config and checks the reports, the `attributes` option and turning the rule off.
-- `tools/corpus/canaries/twig-tailwind.html.twig` is a canary the rule must report on every corpus run.

@@ -63,7 +63,8 @@ with `createConfig()` and `createConfig({ drupal: true })`.
 The config applies to `**/*.twig` and sets:
 
 - `twig-eslint-parser` as the parser, with `ignoreInterpolatedAttributes: ['class']`;
-- the `twig-tailwind/twig` processor (see [Interpolated strings](#interpolated-strings));
+- the `twig-tailwind/twig` processor, which drops better-tailwindcss reports whose fix would break Twig
+  (see [Known limitations](#known-limitations));
 - better-tailwindcss's selectors plus `TWIG_SELECTORS`, then `DRUPAL_SELECTORS` and your `selectors`
   when asked for;
 - better-tailwindcss's recommended rules;
@@ -98,17 +99,25 @@ are reported as unknown. That is usually the first sign an alias is missing.
 
 | Twig | Selector |
 |---|---|
-| `class="..."` without Twig inside | better-tailwindcss defaults |
+| `class="..."` without Twig inside. [`no-twig-interpolation`](docs/rules/no-twig-interpolation.md) reports the others | better-tailwindcss defaults |
 | `{% set class = '...' %}`, `{% set classes = [...] %}`, `{% set title_class = '...' %}`, `{% set bgColorClass = '...' %}` | `TWIG_SELECTORS`: variables named `class` or `classes`, or ending in `_class`, `_classes`, `Class` or `Classes` |
-| `{% include 'x' with { classes: [...] } %}`, `{ wrapper_classes: '...' }`, `{ attrs: { class: '...' } }` | `TWIG_SELECTORS`: a hash value under such a key, passed to any function or tag, including `include`, `embed` and `create_attribute()` |
+| `{% include 'x' with { classes: [...] } %}`, `{ wrapper_classes: '...' }`, `{ attrs: { class: '...' } }` | `TWIG_SELECTORS`: a hash value under such a key, passed to `include`, `embed`, a function such as `create_attribute()`, or a filter such as `merge` |
 | `{% set classes = classes\|merge([...]) %}` | `TWIG_SELECTORS`: strings merged into a variable with such a name |
 | `attributes.addClass(...)`, `.removeClass(...)`, including every call in a chain | `DRUPAL_SELECTORS` (`drupal: true`): matched by method name, on any object |
 
 better-tailwindcss's default selector for variables named `style` or `styles` is left out, since
 in Twig those usually hold inline CSS or a variant name rather than classes.
 
-Not linted: `attributes.setAttribute('class', ...)`, because a selector cannot tell its `class` calls
-from every other attribute it sets.
+Classes in these places are not linted, and nothing reports them:
+
+| Twig | Why |
+|---|---|
+| `attributes.setAttribute('class', ...)` | A selector cannot tell its `class` calls from every other attribute it sets |
+| `{% set classes = size\|default('...') %}`, `{% set classes = ['...']\|join(' ') %}`, and any filter other than `merge` or function whose result is stored | The selectors do not look inside a call. Strings after `??`, `?:` and `? :` are linted |
+| `{% set card = { class: '...' } %}`, `{% with { classes: '...' } %}`, `{% set classes = { a: '...' } %}` | A hash is only read when it is passed to `include`, `embed`, a function or a filter |
+| `{% set size, classes = 1, '...' %}` | Only a tag that sets one variable is matched by name |
+| `{% set classes %}...{% endset %}` | The body is markup, not a string |
+| `{% macro card(classes = '...') %}`, `{% for class in ['...'] %}` | These names are not set with `{% set %}` |
 
 To lint classes in places of your own, such as a Twig function from a custom extension, pass
 them in `selectors`:
@@ -131,42 +140,18 @@ anyone who still wants to build the whole list by hand.
 |---|---|---|
 | [`no-twig-interpolation`](docs/rules/no-twig-interpolation.md) | Disallow Twig interpolation in attributes and strings | warn |
 
-## Interpolated strings
-
-better-tailwindcss finds interpolation by looking for JavaScript's `${` in the source text. Twig
-writes `#{`, so inside a string such as `"flex #{modifier} p-4"` it would report `#{` as an
-unknown class, and its class-order fix would move the interpolation around.
-
-The `twig-tailwind/twig` processor prevents this: it drops every better-tailwindcss message, and
-with it every fix, that starts inside a Twig string containing `#{ }`. Other strings in the file
-are linted and fixed as usual, and messages from other plugins are kept. The classes inside an
-interpolated string are therefore not checked; use an array such as `['flex', modifier]` instead
-to keep them visible. [`no-twig-interpolation`](docs/rules/no-twig-interpolation.md) reports these strings. An ESLint config applies one processor per file, so
-if you set your own processor for `.twig` files, these strings are no longer silenced.
-
-## Line wrapping in Twig strings
-
-`better-tailwindcss/enforce-consistent-line-wrapping` wraps HTML attributes such as `class=""` only.
-The `twig-tailwind/twig` processor drops its reports inside Twig strings, whatever options you give
-the rule: wrapping a string inside a Twig array or call splits it over lines within its quotes,
-which reads badly and stops `removeClass()` matching. Split a long list of classes there into more
-array items by hand.
-
-## CUBE CSS separators
-
-[CUBE CSS](https://cube.fyi) lets a class list be grouped with `[ ]` and `|` separators, as in
-`'o-section | flex flex-col [ md:flex-row md:gap-8 ] [ lg:gap-12 ]'`. better-tailwindcss reads
-`[`, `]` and `|` as classes, so its fixes would sort them away from their group, remove the second
-`[` as a duplicate, or wrap a bracket away from its classes.
-
-The `twig-tailwind/twig` processor prevents this: it drops every better-tailwindcss report about a
-delimiter itself, and every report whose fix would rewrite a class list that contains one. Fixes
-to a single class in such a list, such as a deprecated or canonical class name, still apply, and
-lists without delimiters are sorted and wrapped as usual. The order and wrapping of grouped lists
-are not checked.
-
 ## Known limitations
 
+- **Strings with `#{ }`** are not checked, because better-tailwindcss reads `#{` as a class. Use an array
+  such as `['flex', modifier]` instead.
+  [`no-twig-interpolation`](docs/rules/no-twig-interpolation.md) reports these strings.
+- **Class lists inside Twig strings are never wrapped** by
+  `better-tailwindcss/enforce-consistent-line-wrapping`, whatever options you give it: a string split over
+  lines stops `removeClass()` matching. Split a long list into more array items by hand.
+- **Lists grouped with [CUBE CSS](https://cube.fyi) `[ ]` and `|` separators** are not checked for order or
+  wrapping, because the fix would move classes out of their group. Fixes to a single class still apply.
+- **Your own processor for `.twig` files** replaces `twig-tailwind/twig`, since ESLint applies one per file,
+  and the three cases above are then reported and fixed.
 - **Classes built by concatenation** (`'c-grid--' ~ count ~ '-items'`) are only partly visible:
   the fixed fragments are separate strings, and the recommended config reports them with
   `better-tailwindcss/no-concatenated-classes`.

@@ -18,35 +18,24 @@ expressions:
 
 ## How it works
 
-1. **Twig** is tokenised by a fork of [twig-lexer](https://gitlab.com/nightlycommit/twig-lexer)
-   brought up to Twig 3.30 (see [the vendored code](#vendored-code)).
-2. **Markup** is read by an HTML parser that began as a copy of
-   [es-html-parser](https://github.com/yeonjuan/es-html-parser), the parser behind
-   [html-eslint](https://html-eslint.org) (see [Copied code](#copied-code)), so the tree has the shape
-   html-eslint rules and better-tailwindcss expect. The lexer's Twig blocks are handed to it as template
-   ranges, and the markup reader treats each one according to where it sits (see
-   [Markup](#markup)).
-3. Every `{{ }}` and `{% %}` block is read by **a grammar that follows Twig's own parser**: the
-   same operators, precedence and associativity, and the same tag syntax. It builds ESTree nodes as
-   it reads (`set` becomes a `var` declaration, `~` becomes `+`, `|filter` becomes `.filter`, `and`
-   becomes `&&`, and so on). Every node keeps the source range it has in the template, so rule
-   reports and autofixes land on the right characters. Where ESTree has no operator for Twig's,
-   `operator` holds the nearest one and `twigOperator` the real one (`~`, `in`, `starts with`,
-   `is not`), and a test keeps its whole name in `twigTest` (`same as`). `{% for %}` is a
-   `ForOfStatement`, `{% import %}` and `{% from %}` declare their names, and `{% extends %}`,
-   `{% use %}`, `{% include %}` and `{% embed %}` are calls named after the tag.
+1. A fork of [twig-lexer](https://gitlab.com/nightlycommit/twig-lexer) splits the Twig into tokens
+   (see [Vendored code](#vendored-code)).
+2. An HTML parser that began as a copy of
+   [es-html-parser](https://github.com/yeonjuan/es-html-parser) reads the markup around it, into the
+   tree [html-eslint](https://html-eslint.org) rules expect (see [Copied code](#copied-code)).
+3. A port of Twig's own grammar reads each `{{ }}` and `{% %}` block into ESTree nodes (see
+   [Ported code](#ported-code)).
+4. Both trees go into one `Program`: the HTML in `body`, the Twig in `twigBody`.
 
-   The parser reads every block Twig accepts. It does not promise to reject every block Twig
-   rejects: a block it cannot build a tree for is reported as `x-unparsed-twig`, and one with a
-   clear tree is read, such as `{% set true = 1 %}`, which only Twig itself refuses.
-4. Both trees are combined into one `Program`: the HTML in `body`, the Twig expressions in
-   `twigBody`.
+The ESTree holds positions and structure, not meaning. Twig's `~` becomes `+`, for example, and
+`|filter` becomes `.filter`. `twigOperator` holds the real operator where ESTree has none, and
+`twigTest` a test's whole name (`same as`). `{% set %}` is a `var` declaration, `{% for %}` a
+`ForOfStatement`, `{% import %}` and `{% from %}` declare their names, and `{% extends %}`, `{% use %}`, `{% include %}` and
+`{% embed %}` are calls named after the tag.
 
-The ESTree is only a vehicle for positions and structure. It does not mean what the Twig means
-(`a ~ b` looks like `a + b`), so run rules that read strings and structure on `.twig` files, not
-general JavaScript rules. Many ESLint core rules crash on Twig, so turn them all off with
-`CORE_RULES_OFF` (see [Usage](#usage)). There is also no scope analysis, so `no-undef` and
-`no-unused-vars` report nothing.
+So run rules that read strings and structure on `.twig` files, not general JavaScript rules. Many
+ESLint core rules crash on Twig: turn them all off with `CORE_RULES_OFF` (see [Usage](#usage)).
+There is no scope analysis, so `no-undef` and `no-unused-vars` report nothing.
 
 ## Installation
 
@@ -117,54 +106,33 @@ silently.
 | `omittedAttributes` | Attributes left out by `ignoreInterpolatedAttributes`, with their name, range, the `Attribute` node itself and its `owner`, the `Tag`, `ScriptTag` or `StyleTag` node it was taken from. `twig-tailwind/no-twig-interpolation` reports them, and every `twig-html` rule puts them back in their place among the owner's attributes. |
 | `strings` | Every Twig string literal, read from the lexer, with its range (quotes included), its `quote` (`'` or `"`) and whether it interpolates `#{ }`. It covers tags that never become ESTree nodes, such as `{% trans %}`, and blocks that fail to convert. `twig-html/quotes` uses it. |
 
-A problem is thrown only when the parser cannot build a tree with correct ranges: invalid Twig, such as an
-unclosed `{{`, and Twig tags that do not pair up. ESLint reports it as a parsing error with its position, and
-no rule runs. Broken markup is read on as a browser reads it, so a tag whose `>` is missing before the next
-tag takes that tag in as attributes and is noted. Every other problem, such as
-a stray closing tag, an element that is never closed or a block that is not valid Twig, is listed in `diagnostics`
-and the tree is built as usual. An unquoted attribute value that runs into the next tag (`<li id=b<span>`) is read
-as one attribute value and noted the same way. Unknown Twig tags, filters and functions are not checked: they
-depend on the extensions a site loads.
+The parser throws only when it cannot build a tree with correct ranges: Twig it cannot tokenise, such as
+an unclosed `{{`, and Twig tags that do not pair up. ESLint then shows one parsing error and no rule
+runs. Every other problem is listed in `diagnostics` and the tree is built as usual.
 
 ## Markup
 
-The markup reader knows where every Twig block is, and what kind it is, so a block means what its
-position in the markup says:
+Where a Twig block sits decides what it becomes:
 
-- Twig touching the end of a tag name is part of the open tag start (`openStart`), not an
-  attribute, whatever kind of block it is and whatever it outputs, and the name ends where it
-  starts: `<div{{ attributes }}>` is named `div`, and `<h{{ level }}>` and
-  `<h{% if big %}1{% else %}2{% endif %}>` are named `h`. Only whitespace, `/` or `>` ends the open
-  tag start. Close tags end their name the same way, so `</h{{ level }}>` closes `<h{{ level }}>`
-  and `<input{{ attr }}>` stays a void `input`. Twig with whitespace before it, as in
-  `<div {{ attributes }}>`, is an attribute. When no open element has a closing tag's name, and the
-  closing tag or the innermost open element is named by Twig alone, the two are paired, so
-  `<{{ tag }}>x</div>` and `<div>x</{{ tag }}>` are each one element. A print straight after `<` (`<{{ html_element }}>`) is
-  the tag name, kept as written; otherwise `<` opens a tag only before an ASCII letter, so `x <3` is
-  text.
-- A Twig tag ends an attribute name and becomes an attribute of its own
-  (`<span {% if x %}class="a"{% endif %}>` has the attributes `{% if x %}`, `class` and
-  `{% endif %}`); comments between attributes are skipped. A print touching an attribute name
-  continues it (`data-{{ name }}="x"`).
-- A close tag's name ends at whitespace, `/` or `>`, as in a browser: `</div class="x">` closes a
-  `div`, and `</ div>` closes nothing. Names pair ignoring whitespace inside Twig, so
-  `</{{element}}>` closes `<{{ element }}>`; Twig names keep their case. A close tag that matches an element further up closes the elements in between,
-  so one element that is never closed stays open on its own instead of taking in the rest of the
-  document. Unlike a browser, the parser does this for a tag such as `</span>` even when a block
-  element such as `div` is open in between.
-- Drupal: `<head-placeholder>`, `<css-placeholder>`, `<js-placeholder>` and
-  `<js-bottom-placeholder>` are always void elements, whatever the project, because Drupal swaps the exact opening tag and the
-  templates leave them unclosed. The list is `DRUPAL_VOID_ELEMENTS` in `src/drupal.ts`, next to the
-  rest of the parser's Drupal knowledge; everything else in this section is plain Twig and HTML.
-- `textarea` and `title` content is raw text, as in HTML, and Twig inside `script`, `style` and raw
-  text never ends the element early. Raw text ends where a browser ends it, at `</` and the
-  element's name followed by whitespace, `/` or `>`, so `x = "</";` stays inside a script.
-- A comment ends at `-->` or `--!>`, with any extra dashes before them in its text, and `<!-->` and
-  `<!--->` are empty comments, as in a browser.
-- Twig delimiters inside `{% verbatim %}` are printed as text, so they are hidden from the markup
-  reader.
+- **Touching the end of a tag name**, it is part of the open tag start (`openStart`), not an
+  attribute: `<div{{ attributes }}>` is named `div`, and `<h{{ level }}>` is named `h`. With
+  whitespace before it, as in `<div {{ attributes }}>`, it is an attribute.
+- **Straight after `<`**, a print is the tag name, kept as written (`<{{ html_element }}>`).
+- **Among the attributes**, a Twig tag is an attribute of its own, so
+  `<span {% if x %}class="a"{% endif %}>` has three. A print touching an attribute name continues the
+  name (`data-{{ name }}="x"`). Comments between attributes are left out.
 
-Every node's range, location and text are the original template's.
+The tree differs from a browser's in these cases:
+
+- A closing tag that matches an element further up closes the elements in between, so one element
+  that is never closed does not take in the rest of the document. A browser ignores a tag such as
+  `</span>` when a block element such as `div` is open in between.
+- When no open element has a closing tag's name, and the closing tag or the innermost open element is
+  named by Twig alone, the two are paired: `<{{ tag }}>x</div>` is one element.
+- `/>` closes any element, not only void ones.
+- Drupal's `<head-placeholder>`, `<css-placeholder>`, `<js-placeholder>` and
+  `<js-bottom-placeholder>` are void elements in every project. The list is `DRUPAL_VOID_ELEMENTS` in
+  `src/drupal.ts`.
 
 ## Strings
 
@@ -189,16 +157,13 @@ Rules import these instead of keeping their own copies.
 | `isOpeningTag(block)`, `isClosingTag(block)`, `isMiddleTag(block)` | Tell what a Twig block does to nesting: `{% if %}`, `{% endif %}`, `{% else %}`, `{% elseif %}` or `{% plural %}`. |
 | `depthChangeWithin(range, blocks)`, `isTwigBalancedWithin(range, blocks)` | Measure the Twig nesting inside a range. |
 | `isRangeWithin(inner, outer)` | Tell whether one range lies inside another, ends included. |
-| `isAttributeNode(value)`, `containsTwig(attribute)` | Tell an attribute node from the other nodes in an open tag, and whether its name or value holds Twig. |
+| `isAttributeNode(value)`, `isNamedAttribute(attribute)`, `containsTwig(attribute)` | Tell an attribute node from the other nodes in an open tag, whether it has a name, and whether its name or value holds Twig. |
 
 ## Known limitations
 
-- **Twig tags that do not pair up** are a parsing error ("Twig tags don't pair up: ..."), reported at
-  the first tag that is wrong. A closing tag must be `end` plus the name of the tag it closes, so an
-  `{% endif %}` with no `{% if %}`, a bare `{% end %}`, an `{% endfor %}` closing an `{% if %}` and an
-  `{% if %}` that is never closed all fail. Twig rejects these templates when it renders them. Block tags
-  are told from one-line tags by name (`if`, `for`, `trans`, `cache` and so on), and any other tag
-  counts as a block tag when an `end` tag of its name appears in the file.
+- **Twig tags that do not pair up** are a parsing error, reported at the first tag that is wrong. Block
+  tags are told from one-line tags by name, and any tag the parser does not know counts as a block tag
+  when an `end` tag of its name appears in the file.
 - **Concatenated strings** (`'c-grid--' ~ count ~ '-items'`) stay separate strings joined by `+`,
   so rules see each fixed fragment on its own.
 - **Elements opened or closed in different Twig branches**, such as
@@ -211,10 +176,13 @@ Rules import these instead of keeping their own copies.
   `<div {{ attributes }}{{ title_attributes }}>` and `<div {{ attributes }}class="a">` the parser cannot
   tell two attribute lists from one attribute name built from Twig, such as `{{ prefix }}{{ name }}="a"`.
   A space between them keeps them apart.
-- **Very deep nesting.** ESLint itself overflows the call stack at roughly 4,000 nested elements (for example
-  thousands of `<li>` without their close tags), and the run fails with "Maximum call stack size exceeded". Above
-  roughly 7,000 levels the parser stops first with a "nested too deeply" error, which ESLint reports as a
-  parsing error for the file. The thresholds vary with the Node version.
+- **A Twig tag touching an unquoted value** is read as part of the value: in
+  `<input type=checkbox{% if c %} checked{% endif %}>` the value of `type` is `checkbox{% if c %}`.
+  Quoting the value keeps them apart.
+- **A `<` straight before a print** opens a tag, in text too: `a <{{ b }}` is read as an element, because the
+  parser cannot tell it from `<{{ tag }}>`. A space after the `<` keeps it as text.
+- **Very deep nesting** fails: ESLint overflows the call stack at roughly 4,000 nested elements, and the
+  parser reports "nested too deeply" above roughly 7,000. Both vary with the Node version.
 - **Some tags never reach `twigBody`**: `apply`, `autoescape`, a `block` with a body, `deprecated`,
   `flush`, `guard`, `sandbox`, `trans`, `types`, `verbatim` and custom tags. `only`,
   `ignore missing` and the names after `use ... with` are read and not kept.
@@ -222,44 +190,18 @@ Rules import these instead of keeping their own copies.
 
 ## Supported Twig
 
-Twig 3.x syntax up to 3.30, verified against real Twig 3.30. The grammar reads the newest Twig 3
-syntax, which accepts nearly everything older Twig 3 releases accept. A template is not reported for
-syntax its own Twig lacks, such as `===` on Twig 3.19. A few blocks that older releases parse are
-reported because 3.30 is stricter, such as a test with no argument where it needs one
-(`a is same as`) or an arrow function with a unary operator before it (`-(a) => b`); Twig fails to
-render both anyway. A block using syntax newer than 3.30 is reported as `x-unparsed-twig`.
+Twig 3 syntax up to 3.30, whatever version a project uses:
 
-How this is checked:
+- **Twig newer than 3.30:** a block using its new syntax is reported as `x-unparsed-twig`.
+- **Older Twig 3:** syntax the project's own version lacks is not reported, such as `===` on Twig 3.19.
+  A few blocks that older releases parse are reported because 3.30 is stricter, such as `a is same as`
+  with no argument. Twig fails to render them anyway.
+- **Blocks Twig refuses:** not all are reported. One with a clear tree is read, such as
+  `{% set true = 1 %}`.
 
-- `test/fixtures/twig/twig-syntax.json` lists every tag, test, operator, expression form, token
-  type and punctuation character Twig 3.30 defines, read from Twig's own registries by
-  `tools/twig-oracle/syntax.php`. `test/syntax-coverage.test.ts` fails if the fixture templates
-  do not use every one of them, or a hand-kept list of forms the registries do not name (string
-  and number forms, hash keys, named arguments, whitespace control, comments, and Twig inside
-  markup), or if the parser cannot convert every operator and test.
-- Every fixture matches Twig 3.30.0's own tokens exactly, and its output passes the node-by-node
-  checks in `test/support/output-checks.ts`: ranges, locations and text match the source, every
-  string appears once, every tag and attribute is read, and every element closes.
-- The parser reads every fixture block Twig accepts. `tools/twig-oracle/parse.php` records Twig's
-  verdict on every block in `<name>.blocks.json`, and `test/parser/twig-block-verdicts.test.ts`
-  fails on a block Twig accepts and the parser does not. The corpus check `parser/block-verdicts`
-  does the same on real templates.
-- The parser reads each accepted block as Twig does: the same operators grouped the same way, with the
-  same names, values and arguments. The same three files hold and compare the trees, which
-  `tools/twig-oracle/describe-tree.php` and `test/support/describe-tree.ts` write as text, so
-  `a - b - c` reads `((a - b) - c)`. This covers `{{ }}`, `if`, `elseif`, `for`, `set`, `do`,
-  `with`, `include`, `embed` and the short form of `block`. It does not compare source ranges, and
-  it cannot tell `a|b` from `a.b`, which have the same shape in our tree. Named arguments given
-  twice are also not compared faithfully.
-- The markup in `test/fixtures/html` is es-html-parser's own examples, some with Twig in place of
-  its template syntax. `test/parser/markup-tree.test.ts` compares each tree with the one
-  es-html-parser records, kept as text in `<name>.tree.txt`. The tree of
-  `custom-tag-raw-content.html` is ours, recorded with our `rawContentTags` option, not
-  es-html-parser's. It also compares the other examples and 2,000 random nested templates with
-  parse5, which reads HTML as a browser does. That comparison covers tags, attributes and nesting.
-- On real templates (Drupal core, contributed modules and themes) the lexer matches
-  Twig on every token and the output passes the same checks, apart from elements opened or closed
-  in different Twig branches and a few templates with invalid HTML.
+Tests compare the parser with real Twig 3.30, and with parse5, which reads HTML as a browser does.
+They do not compare source ranges with Twig's, cannot tell `a|b` from `a.b`, and do not compare a named
+argument given twice faithfully.
 
 ## Upgrading Twig
 
@@ -284,9 +226,8 @@ Run these from `packages/twig-eslint-parser`.
 
 ## Ported code
 
-The grammar in `src/twig` is not vendored, because Twig's parser is PHP and builds Twig's own nodes
-without source offsets. It is a TypeScript port of the Twig 3.30 parser that builds ESTree nodes
-with exact ranges instead. Twig is licensed under the BSD 3-Clause License, kept in
+The grammar in `src/twig` is a TypeScript port of the Twig 3.30 parser, which is PHP and keeps no source
+offsets. Twig is licensed under the BSD 3-Clause License, kept in
 [`third_party/twig/LICENSE`](third_party/twig/LICENSE) and named in [NOTICE](NOTICE).
 
 | Our file | Twig 3.30 source (`src/` in [twigphp/Twig](https://github.com/twigphp/Twig/tree/v3.30.0)) |
@@ -294,31 +235,25 @@ with exact ranges instead. Twig is licensed under the BSD 3-Clause License, kept
 | `src/twig/expression-grammar.ts` | `ExpressionParser/Infix/*`, `ExpressionParser/Prefix/*` apart from literals, `ExpressionParser/Infix/ArgumentsTrait.php` |
 | `src/twig/literal-grammar.ts` | `ExpressionParser/Prefix/LiteralExpressionParser.php` (strings, sequences and mappings) |
 | `src/twig/operators.ts` | operator precedences in `ExpressionParsers.php` and `Extension/CoreExtension.php` |
-| `src/twig/tag-grammar.ts` | `TokenParser/{If,Do,With,Set,For,Macro,Block,Include,Embed}TokenParser.php` |
+| `src/twig/tag-grammar.ts` | `TokenParser/{If,Do,With,Set,For,Macro,Block,Include,Embed,Extends,Use,Import,From}TokenParser.php` |
 | `src/twig/token-stream.ts` | `TokenStream.php` and `Token.php` (`expect`, its message and the token names) |
 | `src/twig/tag-structure.ts` | `Parser.php` (`subparse` and the tag stack) |
 
-Run `npm run golden:twig` after bumping Twig. Its block verdicts show where the port and Twig differ.
-
 ## Vendored code
 
-twig-lexer is kept as a fork: the upstream files byte for byte in
-`third_party/twig-lexer/pristine`, every change a separate patch with a
-[DEP-3](https://dep-team.pages.debian.net/deps/dep3/) header in `third_party/twig-lexer/patches`, and
-[`third_party/twig-lexer/UPSTREAM.md`](third_party/twig-lexer/UPSTREAM.md) listing each change and
-the test that proves it. `npm run vendor:check` fails if the shipped copy ever differs from pristine
-plus patches. CI runs it, and the upstream test suite, on every pull request.
-
-It is version 1.0.0 (`src/lexer`), a TypeScript port of Twig's lexer that has not been released
-since April 2024, brought up to Twig 3.30.
+`src/lexer` is twig-lexer 1.0.0, a TypeScript port of Twig's lexer that has not been released since April
+2024, brought up to Twig 3.30. Never edit it by hand: it is generated from the upstream files in
+`third_party/twig-lexer/pristine` plus the patches in `third_party/twig-lexer/patches`, and
+`npm run vendor:check` fails when it differs. [`UPSTREAM.md`](third_party/twig-lexer/UPSTREAM.md) lists
+each patch.
 
 ## Copied code
 
 `src/html-parser` started as a copy of [es-html-parser](https://github.com/yeonjuan/es-html-parser)
-0.3.2, the HTML parser behind html-eslint. It is this package's own code now and is edited in place.
-It treats Twig blocks by kind and position, closes back to an open element further up, and
-reports the markup problems it reads past. Its tree keeps the node types and property names
-html-eslint rules and better-tailwindcss read. es-html-parser is licensed under the MIT License, kept
+0.3.2, and is edited in place. [`UPSTREAM.md`](third_party/es-html-parser/UPSTREAM.md) lists where it
+reads markup differently and why. Fixes made in es-html-parser since then have to be copied by hand. Keep the
+node types and property names, because html-eslint rules and better-tailwindcss read them.
+es-html-parser is licensed under the MIT License, kept
 in [`third_party/es-html-parser/LICENSE.md`](third_party/es-html-parser/LICENSE.md) and named in
 [NOTICE](NOTICE).
 
