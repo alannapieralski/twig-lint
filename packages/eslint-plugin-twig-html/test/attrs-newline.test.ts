@@ -120,11 +120,11 @@ describe('twig-html/attrs-newline', () => {
   });
 
   it.each([
-    '<div class="a" data-b{% if c %}-d{% endif %}="1">x</div>',
-    '<div class="a" {% if c %}data-{% endif %}b="1">x</div>',
-    '<option value="a" selected{% if xml %}="selected"{% endif %}>x</option>',
-  ])('reports but never splits a name that Twig may join: %s', async (code) => {
-    expect(await fixed(code)).toBe(code);
+    ['<div class="a" data-b{% if c %}-d{% endif %}="1">x</div>', '<div\n  class="a"\n  data-b{% if c %}-d{% endif %}="1"\n>x</div>'],
+    ['<div class="a" {% if c %}data-{% endif %}b="1">x</div>', '<div\n  class="a"\n  {% if c %}data-{% endif %}b="1"\n>x</div>'],
+    ['<option value="a" selected{% if xml %}="selected"{% endif %}>x</option>', '<option\n  value="a"\n  selected{% if xml %}="selected"{% endif %}\n>x</option>'],
+  ])('never splits a name that Twig may join: %s', async (code, output) => {
+    expect(await fixed(code)).toBe(output);
   });
 
   it('puts /> of a self-closing tag on its own line', async () => {
