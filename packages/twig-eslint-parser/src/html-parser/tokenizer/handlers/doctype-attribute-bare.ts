@@ -1,10 +1,10 @@
-import { TokenizerContextTypes, TokenTypes } from "../../constants/index.js";
-import { calculateTokenPosition, isWhitespace, reportEndOfInputInTag } from "../../utils/index.js";
-import type { TemplateKind, TokenizerState } from "../../types/index.js";
-import { CharsBuffer } from "../chars-buffer.js";
+import { TokenizerContextTypes, TokenTypes } from '../../constants/index.js';
+import { calculateTokenPosition, isWhitespace, reportEndOfInputInTag } from '../../utils/index.js';
+import type { CharsBuffer } from '../chars-buffer.js';
+import type { TemplateKind, TokenizerState } from '../../types/index.js';
 
 export function parse(chars: CharsBuffer, state: TokenizerState) {
-  if (isWhitespace(chars.value()) || chars.value() === ">") {
+  if (isWhitespace(chars.value()) || chars.value() === '>') {
     return parseAttributeEnd(state);
   }
 
@@ -18,7 +18,9 @@ export function parseTemplate(_kind: TemplateKind, state: TokenizerState) {
 }
 
 function parseAttributeEnd(state: TokenizerState) {
-  const position = calculateTokenPosition(state, { keepBuffer: false });
+  const position = calculateTokenPosition(state, {
+    keepBuffer: false 
+  });
 
   state.tokens.push({
     type: TokenTypes.DoctypeAttributeValue,

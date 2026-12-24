@@ -1,4 +1,4 @@
-import {
+import type {
   CommentNode,
   DoctypeNode,
   ScriptTagNode,
@@ -7,7 +7,7 @@ import {
   DocumentNode,
   AnyNode,
   AttributeNode,
-} from "./node.js";
+} from './node.js';
 
 type PartialBy<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>;
 
@@ -20,27 +20,27 @@ export type ContextualNode<T extends AnyNode, K extends keyof T> = PartialBy<
 
 export type ContextualScriptTagNode = ContextualNode<
   ScriptTagNode,
-  "close" | "openStart" | "value" | "openEnd"
+  'close' | 'openStart' | 'value' | 'openEnd'
 >;
 
 export type ContextualStyleTagNode = ContextualNode<
   StyleTagNode,
-  "openStart" | "openEnd" | "value" | "close"
+  'openStart' | 'openEnd' | 'value' | 'close'
 >;
 
 export type ContextualDoctypeNode = ContextualNode<
   DoctypeNode,
-  "open" | "close"
+  'open' | 'close'
 >;
 
 export type ContextualCommentNode = ContextualNode<
   CommentNode,
-  "open" | "close" | "value"
+  'open' | 'close' | 'value'
 >;
 
 export type ContextualTagNode = ContextualNode<
   TagNode,
-  "close" | "selfClosing" | "name" | "openEnd" | "openStart"
+  'close' | 'selfClosing' | 'name' | 'openEnd' | 'openStart'
 > & {
   children: Array<
     | ContextualScriptTagNode
@@ -48,20 +48,20 @@ export type ContextualTagNode = ContextualNode<
     | ContextualDoctypeNode
     | ContextualCommentNode
     | ContextualTagNode
-    | TagNode["children"][number]
+    | TagNode['children'][number]
   >;
   attributes: ContextualAttributeNode[];
 };
 
-export type ContextualAttributeNode = ContextualNode<AttributeNode, "key">;
+export type ContextualAttributeNode = ContextualNode<AttributeNode, 'key'>;
 
 export type ContextualDocumentNode = Omit<
   ContextualNode<DocumentNode, never>,
-  "children"
+  'children'
 > & {
   children: Array<
     | Exclude<AnyContextualNode, ContextualDocumentNode>
-    | DocumentNode["children"][number]
+    | DocumentNode['children'][number]
   >;
 };
 

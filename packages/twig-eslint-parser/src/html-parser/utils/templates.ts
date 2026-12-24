@@ -1,10 +1,10 @@
-import { TemplateInfo, TemplateKind, Token } from "../types/index.js";
-import { TokenTypes } from "../constants/index.js";
-import { PartToken, TemplateToken, TokenizerState } from "../types/index.js";
-import { Chars, CharsType } from "../tokenizer/chars.js";
+import { TokenTypes } from '../constants/index.js';
+import { CharsType } from '../tokenizer/chars.js';
+import type { Chars} from '../tokenizer/chars.js';
+import type { TemplateInfo, TemplateKind, Token, PartToken, TemplateToken, TokenizerState } from '../types/index.js';
 
 export function templateKindOf(chars: Chars): TemplateKind {
-  return chars.wrapper?.kind ?? "print";
+  return chars.wrapper?.kind ?? 'print';
 }
 
 export function readTemplateAsContent(_kind: TemplateKind, state: TokenizerState) {
@@ -21,71 +21,73 @@ export function createParts<T extends TokenTypes>(
   state: TokenizerState,
   type: T
 ): (PartToken<T> | TemplateToken<T>)[] {
-  return state.mode === "template" && state.accumulatedContent.hasTemplate()
+  return state.mode === 'template' && state.accumulatedContent.hasTemplate()
     ? state.accumulatedContent.getParts().map((chars) => {
-        if (chars.type === CharsType.HTML) {
-          const base = {
-            type: TokenTypes.Part,
-            range: chars.range,
-            loc: state.sourceCode.getLocationOf(chars.range),
-            value: chars.value,
-            partOf: type,
-          };
-          return {
-            ...base,
-            range: state.tokenAdapter.finalizeRange(base),
-            loc: state.tokenAdapter.finalizeLocation(base),
-          } as PartToken<T>;
-        }
-
-        const open: Token<TokenTypes.OpenTemplate> | undefined = chars.wrapper
-          ?.open
-          ? {
-              type: TokenTypes.OpenTemplate,
-              range: chars.wrapper.open,
-              loc: state.sourceCode.getLocationOf(chars.wrapper.open),
-              value: state.sourceCode.source.slice(
-                chars.wrapper.open[0],
-                chars.wrapper.open[1]
-              ),
-            }
-          : undefined;
-
-        const close: Token<TokenTypes.CloseTemplate> | undefined = chars.wrapper
-          ?.close
-          ? {
-              type: TokenTypes.CloseTemplate,
-              range: chars.wrapper.close,
-              loc: state.sourceCode.getLocationOf(chars.wrapper.close),
-              value: state.sourceCode.source.slice(
-                chars.wrapper.close[0],
-                chars.wrapper.close[1]
-              ),
-            }
-          : undefined;
-
+      if (chars.type === CharsType.HTML) {
         const base = {
-          type: TokenTypes.Template,
+          type: TokenTypes.Part,
           range: chars.range,
           loc: state.sourceCode.getLocationOf(chars.range),
           value: chars.value,
           partOf: type,
-          open: open && {
-            ...open,
-            range: state.tokenAdapter.finalizeRange(open),
-            loc: state.tokenAdapter.finalizeLocation(open),
-          },
-          close: close && {
-            ...close,
-            range: state.tokenAdapter.finalizeRange(close),
-            loc: state.tokenAdapter.finalizeLocation(close),
-          },
         };
+
         return {
           ...base,
           range: state.tokenAdapter.finalizeRange(base),
           loc: state.tokenAdapter.finalizeLocation(base),
-        } as TemplateToken<T>;
-      })
+        } as PartToken<T>;
+      }
+
+      const open: Token<TokenTypes.OpenTemplate> | undefined = chars.wrapper
+        ?.open
+        ? {
+          type: TokenTypes.OpenTemplate,
+          range: chars.wrapper.open,
+          loc: state.sourceCode.getLocationOf(chars.wrapper.open),
+          value: state.sourceCode.source.slice(
+            chars.wrapper.open[0],
+            chars.wrapper.open[1]
+          ),
+        }
+        : undefined;
+
+      const close: Token<TokenTypes.CloseTemplate> | undefined = chars.wrapper
+        ?.close
+        ? {
+          type: TokenTypes.CloseTemplate,
+          range: chars.wrapper.close,
+          loc: state.sourceCode.getLocationOf(chars.wrapper.close),
+          value: state.sourceCode.source.slice(
+            chars.wrapper.close[0],
+            chars.wrapper.close[1]
+          ),
+        }
+        : undefined;
+
+      const base = {
+        type: TokenTypes.Template,
+        range: chars.range,
+        loc: state.sourceCode.getLocationOf(chars.range),
+        value: chars.value,
+        partOf: type,
+        open: open && {
+          ...open,
+          range: state.tokenAdapter.finalizeRange(open),
+          loc: state.tokenAdapter.finalizeLocation(open),
+        },
+        close: close && {
+          ...close,
+          range: state.tokenAdapter.finalizeRange(close),
+          loc: state.tokenAdapter.finalizeLocation(close),
+        },
+      };
+
+      return {
+        ...base,
+        range: state.tokenAdapter.finalizeRange(base),
+        loc: state.tokenAdapter.finalizeLocation(base),
+      } as TemplateToken<T>;
+    })
     : [];
 }

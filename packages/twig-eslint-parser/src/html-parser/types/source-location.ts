@@ -1,4 +1,4 @@
-import { Position } from "./position.js";
+import type { Position } from './position.js';
 
 export interface SourceLocation {
   start: Position;

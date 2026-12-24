@@ -1,5 +1,6 @@
-import { ConstructTreeContextTypes, TokenTypes } from "../../constants/index.js";
-import {
+import { ConstructTreeContextTypes, TokenTypes } from '../../constants/index.js';
+import { createNodeFrom, updateNodeEnd } from '../../utils/index.js';
+import type {
   AnyToken,
   CloseStyleTagNode,
   ConstructTreeState,
@@ -7,8 +8,7 @@ import {
   OpenStyleTagEndNode,
   OpenStyleTagStartNode,
   StyleTagContentNode,
-} from "../../types/index.js";
-import { createNodeFrom, updateNodeEnd } from "../../utils/index.js";
+} from '../../types/index.js';
 
 const ATTRIBUTE_START_TOKENS = [
   TokenTypes.AttributeKey,

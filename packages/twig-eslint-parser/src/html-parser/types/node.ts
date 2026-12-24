@@ -1,11 +1,11 @@
-import { NodeTypes } from "../constants/index.js";
-import {
+import type { NodeTypes } from '../constants/index.js';
+import type {
   SimpleNode,
   CompositeNode,
   PartNodeBase,
   TemplateNodeBase,
-} from "./simple-node.js";
-import { BaseNode } from "./base-node.js";
+} from './simple-node.js';
+import type { BaseNode } from './base-node.js';
 
 export interface DocumentNode extends BaseNode {
   type: NodeTypes.Document;
@@ -21,6 +21,7 @@ export interface DocumentNode extends BaseNode {
 }
 
 export type TextNode = CompositeNode<NodeTypes.Text>;
+
 export type RawContentNode = CompositeNode<NodeTypes.RawContent>;
 
 export interface TagNode extends BaseNode {
@@ -73,6 +74,7 @@ export interface ScriptTagNode extends BaseNode {
   close: CloseScriptTagNode;
   value?: ScriptTagContentNode;
 }
+
 export type OpenScriptTagStartNode = SimpleNode<NodeTypes.OpenScriptTagStart>;
 
 export type CloseScriptTagNode = SimpleNode<NodeTypes.CloseScriptTag>;

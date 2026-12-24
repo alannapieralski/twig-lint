@@ -1,6 +1,6 @@
-import { Range } from "./range.js";
+import type { Range } from './range.js';
 
-export type TemplateKind = "print" | "tag" | "comment";
+export type TemplateKind = 'print' | 'tag' | 'comment';
 
 export type TemplateWrapper = {
   open: Range;

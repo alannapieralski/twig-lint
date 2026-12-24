@@ -1,7 +1,7 @@
-import { DocumentNode } from "./node.js";
-import { TokenAdapter } from "./token-adapter.js";
-import { AnyToken } from "./token.js";
-import { TemplateInfo } from "./template.js";
+import type { DocumentNode } from './node.js';
+import type { TokenAdapter } from './token-adapter.js';
+import type { AnyToken } from './token.js';
+import type { TemplateInfo } from './template.js';
 
 export type ParseResult = {
   ast: DocumentNode;

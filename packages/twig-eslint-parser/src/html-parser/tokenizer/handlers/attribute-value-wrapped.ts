@@ -1,7 +1,7 @@
-import { TokenizerContextTypes, TokenTypes } from "../../constants/index.js";
-import { calculateTokenPosition, createParts, pushContentAtEndOfInput, reportEndOfInputInTag } from "../../utils/index.js";
-import type { Range, TokenizerState } from "../../types/index.js";
-import { CharsBuffer } from "../chars-buffer.js";
+import { TokenizerContextTypes, TokenTypes } from '../../constants/index.js';
+import { calculateTokenPosition, createParts, pushContentAtEndOfInput, reportEndOfInputInTag } from '../../utils/index.js';
+import type { CharsBuffer } from '../chars-buffer.js';
+import type { Range, TokenizerState } from '../../types/index.js';
 
 export function parse(chars: CharsBuffer, state: TokenizerState) {
   const wrapperChar =
@@ -17,7 +17,10 @@ export function parse(chars: CharsBuffer, state: TokenizerState) {
 }
 
 function parseWrapper(state: TokenizerState) {
-  const position = calculateTokenPosition(state, { keepBuffer: false });
+  const position = calculateTokenPosition(state, {
+    keepBuffer: false 
+  });
+
   const endWrapperPosition = position.range[1];
 
   state.tokens.push({
@@ -29,6 +32,7 @@ function parseWrapper(state: TokenizerState) {
   });
 
   const range: Range = [endWrapperPosition, endWrapperPosition + 1];
+
   state.tokens.push({
     type: TokenTypes.AttributeValueWrapperEnd,
     value: state.decisionBuffer.value(),

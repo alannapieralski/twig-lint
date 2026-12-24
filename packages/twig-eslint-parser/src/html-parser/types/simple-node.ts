@@ -1,5 +1,5 @@
-import { NodeTypes } from "../constants/index.js";
-import { BaseNode } from "./base-node.js";
+import type { NodeTypes } from '../constants/index.js';
+import type { BaseNode } from './base-node.js';
 
 export interface SimpleNode<T extends NodeTypes> extends BaseNode {
   type: T;

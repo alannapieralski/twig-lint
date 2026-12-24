@@ -1,10 +1,12 @@
-import { TokenizerContextTypes, TokenTypes } from "../../constants/index.js";
-import { calculateTokenPosition, reportEndOfInputInTag } from "../../utils/index.js";
-import type { TemplateKind, TokenizerState } from "../../types/index.js";
-import { CharsBuffer } from "../chars-buffer.js";
+import { TokenizerContextTypes, TokenTypes } from '../../constants/index.js';
+import { calculateTokenPosition, reportEndOfInputInTag } from '../../utils/index.js';
+import type { CharsBuffer } from '../chars-buffer.js';
+import type { TemplateKind, TokenizerState } from '../../types/index.js';
 
 export function parse(chars: CharsBuffer, state: TokenizerState) {
-  const position = calculateTokenPosition(state, { keepBuffer: true });
+  const position = calculateTokenPosition(state, {
+    keepBuffer: true 
+  });
 
   state.tokens.push({
     type: TokenTypes.DoctypeClose,

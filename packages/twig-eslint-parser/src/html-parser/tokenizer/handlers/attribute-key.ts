@@ -1,5 +1,5 @@
-import { TokenizerContextTypes } from "../../constants/index.js";
-import { TokenTypes } from "../../constants/token-types.js";
+import { TokenizerContextTypes } from '../../constants/index.js';
+import { TokenTypes } from '../../constants/token-types.js';
 import {
   calculateTokenPosition,
   createParts,
@@ -10,9 +10,9 @@ import {
   reportCharacterInOpenTag,
   reportError,
   reportEndOfInputInTag,
-} from "../../utils/index.js";
-import type { Range, TemplateKind, TokenizerState } from "../../types/index.js";
-import { CharsBuffer } from "../chars-buffer.js";
+} from '../../utils/index.js';
+import type { CharsBuffer } from '../chars-buffer.js';
+import type { Range, TemplateKind, TokenizerState } from '../../types/index.js';
 
 export function parse(chars: CharsBuffer, state: TokenizerState) {
   if (isKeyBreak(chars)) {
@@ -20,7 +20,7 @@ export function parse(chars: CharsBuffer, state: TokenizerState) {
   }
 
   if (isCharacterThatBreaksAnAttribute(chars.value())) {
-    reportCharacterInOpenTag(state, "unexpected-character-in-attribute-name", state.sourceCode.index());
+    reportCharacterInOpenTag(state, 'unexpected-character-in-attribute-name', state.sourceCode.index());
   }
 
   state.accumulatedContent.concatBuffer(state.decisionBuffer);
@@ -29,29 +29,42 @@ export function parse(chars: CharsBuffer, state: TokenizerState) {
 }
 
 export function parseTemplate(kind: TemplateKind, state: TokenizerState) {
-  if (kind === "print") {
+  if (kind === 'print') {
     return readTemplateAsContent(kind, state);
   }
+
   parseKeyEnd(state);
 }
 
 function isKeyBreak(chars: CharsBuffer): boolean {
   const value = chars.value();
-  return value === "=" || value === "/" || value === ">" || isWhitespace(value);
+
+  return value === '=' || value === '/' || value === '>' || isWhitespace(value);
 }
 
 function checkForRepeatedName(state: TokenizerState, name: string, range: Range) {
   const nameRanges = state.contextParams[TokenizerContextTypes.Attributes]?.attributeNameRanges;
   const firstRange = nameRanges?.get(name);
+
   if (firstRange) {
-    reportError(state, { code: "duplicate-attribute", tagStart: state.tagStart ?? 0, range, firstRange });
+    reportError(state, {
+      code: 'duplicate-attribute',
+      tagStart: state.tagStart ?? 0,
+      range,
+      firstRange 
+    });
+
     return;
   }
+
   nameRanges?.set(name, range);
 }
 
 function parseKeyEnd(state: TokenizerState) {
-  const position = calculateTokenPosition(state, { keepBuffer: false });
+  const position = calculateTokenPosition(state, {
+    keepBuffer: false 
+  });
+
   if (!state.accumulatedContent.hasTemplate()) {
     checkForRepeatedName(state, state.accumulatedContent.value().toLowerCase(), position.range);
   }

@@ -1,1 +1,3 @@
-export { defaultTokenAdapter } from "./default-token-adapter.js";
+export {
+  defaultTokenAdapter 
+} from './default-token-adapter.js';

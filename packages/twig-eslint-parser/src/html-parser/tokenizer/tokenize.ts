@@ -1,5 +1,5 @@
-import { TokenizerContextTypes } from "../constants/index.js";
-import { AnyToken, TemplateInfo, TokenAdapter, TokenizerState } from "../types/index.js";
+import { TokenizerContextTypes } from '../constants/index.js';
+import { readTemplateAsContent, templateKindOf } from '../utils/index.js';
 import {
   attributeKey,
   attributeValueBare,
@@ -18,11 +18,10 @@ import {
   attributeValueWrapped,
   rawText,
   noop,
-} from "./handlers/index.js";
-import { TokenizeHandler } from "../types/index.js";
-import { SourceCode } from "./source-code.js";
-import { CharsBuffer } from "./chars-buffer.js";
-import { readTemplateAsContent, templateKindOf } from "../utils/index.js";
+} from './handlers/index.js';
+import { SourceCode } from './source-code.js';
+import { CharsBuffer } from './chars-buffer.js';
+import type { AnyToken, TemplateInfo, TokenAdapter, TokenizerState, TokenizeHandler } from '../types/index.js';
 
 const contextHandlers: Record<TokenizerContextTypes, TokenizeHandler> = {
   [TokenizerContextTypes.Data]: data,
@@ -49,7 +48,9 @@ function tokenizeChars(state: TokenizerState) {
   while (!state.sourceCode.isEof()) {
     const handler = contextHandlers[state.currentContext];
     const current = state.sourceCode.current();
+
     state.decisionBuffer.concat(current);
+
     if (current.isTemplate) {
       (handler.parseTemplate ?? readTemplateAsContent)(templateKindOf(current), state);
     } else {
@@ -58,6 +59,7 @@ function tokenizeChars(state: TokenizerState) {
   }
 
   const handler = contextHandlers[state.currentContext];
+
   state.sourceCode.prev();
 
   if (handler.handleContentEnd !== undefined) {
@@ -71,18 +73,22 @@ export type TokenizeOptions = {
 };
 
 export function tokenize(
-  source = "",
+  source = '',
   tokenAdapter: TokenAdapter,
   options: TokenizeOptions = {
     templateInfos: undefined,
     rawContentTags: undefined,
   }
-): { state: TokenizerState; tokens: AnyToken[] } {
+): {
+  state: TokenizerState;
+  tokens: AnyToken[] 
+} {
   const tokens: AnyToken[] = [];
+
   const state: TokenizerState = {
     currentContext: TokenizerContextTypes.Data,
     contextParams: {},
-    mode: options.templateInfos ? "template" : "default",
+    mode: options.templateInfos ? 'template' : 'default',
     templateInfos: options.templateInfos || [],
     decisionBuffer: new CharsBuffer(),
     accumulatedContent: new CharsBuffer(),
@@ -103,5 +109,8 @@ export function tokenize(
 
   tokenizeChars(state);
 
-  return { state, tokens };
+  return {
+    state,
+    tokens 
+  };
 }

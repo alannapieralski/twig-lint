@@ -1,5 +1,6 @@
-import { TokenTypes } from "../../constants/index.js";
-import {
+import { TokenTypes } from '../../constants/index.js';
+import { cloneRange, createNodeFrom, updateNodeEnd } from '../../utils/index.js';
+import type {
   AnyToken,
   ConstructTreeState,
   ContextualDoctypeNode,
@@ -7,8 +8,7 @@ import {
   DoctypeAttributeWrapperEndNode,
   DoctypeAttributeWrapperStartNode,
   Token,
-} from "../../types/index.js";
-import { cloneRange, createNodeFrom, updateNodeEnd } from "../../utils/index.js";
+} from '../../types/index.js';
 
 function getLastAttribute(state: ConstructTreeState<ContextualDoctypeNode>) {
   const attributes = state.currentNode.attributes;
@@ -35,9 +35,11 @@ function handleAttributeValue(
   }
 
   attribute.value = createNodeFrom(token) as DoctypeAttributeValueNode;
+
   if (!attribute.startWrapper) {
     attribute.range = cloneRange(token.range);
   }
+
   state.caretPosition++;
 
   return state;
@@ -74,6 +76,7 @@ function handleAttributeWrapperEnd(
   attribute.endWrapper = createNodeFrom(
     token
   ) as DoctypeAttributeWrapperEndNode;
+
   updateNodeEnd(attribute, token);
 
   state.currentContext = state.currentContext.parentRef;

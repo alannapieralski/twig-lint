@@ -1,11 +1,11 @@
-import { Range, TemplateInfo } from "../types/index.js";
-import { SourceLocation } from "../types/source-location.js";
 import {
   computeLineStartOffsets,
   getLineInfoFromOffsets,
   getRange,
-} from "../utils/index.js";
-import { Chars, CharsType } from "./chars.js";
+} from '../utils/index.js';
+import { Chars, CharsType } from './chars.js';
+import type { Range, TemplateInfo } from '../types/index.js';
+import type { SourceLocation } from '../types/source-location.js';
 
 export class SourceCode {
   private charsList: Chars[];
@@ -45,6 +45,7 @@ export class SourceCode {
 
   public index() {
     const current = this.current();
+
     return current.range[1] - 1;
   }
 
@@ -55,8 +56,10 @@ export class SourceCode {
 
     while (sourceIndex < this.source.length) {
       const info = templateInfo[templateInfoIndex];
+
       if (info) {
         const range = getRange(info);
+
         if (range[0] <= sourceIndex && sourceIndex < range[1]) {
           charsList.push(
             new Chars(
@@ -66,19 +69,23 @@ export class SourceCode {
               Array.isArray(info) ? undefined : info
             )
           );
+
           templateInfoIndex++;
           sourceIndex = range[1];
           continue;
         }
       }
+
       charsList.push(
         new Chars(CharsType.HTML, this.source[sourceIndex], [
           sourceIndex,
           sourceIndex + 1,
         ])
       );
+
       sourceIndex++;
     }
+
     return charsList;
   }
 }

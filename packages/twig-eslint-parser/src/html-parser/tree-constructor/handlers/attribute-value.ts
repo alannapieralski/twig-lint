@@ -1,5 +1,11 @@
-import { TokenTypes } from "../../constants/index.js";
+import { TokenTypes } from '../../constants/index.js';
 import {
+  cloneLocation,
+  cloneRange,
+  createNodeFrom,
+  updateNodeEnd,
+} from '../../utils/index.js';
+import type {
   AnyToken,
   AttributeValueNode,
   AttributeValueWrapperEndNode,
@@ -7,13 +13,7 @@ import {
   ConstructTreeState,
   ContextualTagNode,
   Token,
-} from "../../types/index.js";
-import {
-  cloneLocation,
-  cloneRange,
-  createNodeFrom,
-  updateNodeEnd,
-} from "../../utils/index.js";
+} from '../../types/index.js';
 
 const VALUE_END_TOKENS = [
   TokenTypes.OpenTagEnd,
@@ -33,6 +33,7 @@ function handleValueEnd(
   state: ConstructTreeState<ContextualTagNode>
 ): ConstructTreeState<any> {
   state.currentContext = state.currentContext.parentRef;
+
   return state;
 }
 
@@ -45,6 +46,7 @@ function handleAttributeValue(
   attribute.value = createNodeFrom(token) as AttributeValueNode;
   updateNodeEnd(attribute, token);
   state.caretPosition++;
+
   return state;
 }
 
@@ -62,6 +64,7 @@ function handleAttributeValueWrapperStart(
     attribute.range = cloneRange(token.range);
     attribute.loc = cloneLocation(token.loc);
   }
+
   state.caretPosition++;
 
   return state;

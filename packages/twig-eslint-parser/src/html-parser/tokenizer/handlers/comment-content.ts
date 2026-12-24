@@ -1,27 +1,31 @@
-import { TokenizerContextTypes, TokenTypes } from "../../constants/index.js";
-import { calculateTokenPosition, createParts, moveIntoContentExceptLast, pushContentAtEndOfInput, reportError } from "../../utils/index.js";
-import type { Range, TokenizerState } from "../../types/index.js";
-import { CharsBuffer } from "../chars-buffer.js";
+import { TokenizerContextTypes, TokenTypes } from '../../constants/index.js';
+import { calculateTokenPosition, createParts, moveIntoContentExceptLast, pushContentAtEndOfInput, reportError } from '../../utils/index.js';
+import type { CharsBuffer } from '../chars-buffer.js';
+import type { Range, TokenizerState } from '../../types/index.js';
 
 const PENDING_COMMENT_END = /^(?:-+|--+!)$/;
 const COMMENT_END = /^--+!?>$/;
-const ABRUPT_EMPTY_COMMENT_END: ReadonlySet<string> = new Set([">", "->"]);
+const ABRUPT_EMPTY_COMMENT_END: ReadonlySet<string> = new Set(['>', '->']);
 
 export function parse(chars: CharsBuffer, state: TokenizerState) {
   const value = chars.value();
   const isAtCommentStart = !state.accumulatedContent.first();
+
   if (isAtCommentStart && ABRUPT_EMPTY_COMMENT_END.has(value)) {
     return parseCommentClose(state, value.length);
   }
 
   if (COMMENT_END.test(value)) {
-    const closeLength = value.endsWith("!>") ? "--!>".length : "-->".length;
+    const closeLength = value.endsWith('!>') ? '--!>'.length : '-->'.length;
+
     moveIntoContentExceptLast(state, closeLength);
+
     return parseCommentClose(state, closeLength);
   }
 
   if (PENDING_COMMENT_END.test(value)) {
     state.sourceCode.next();
+
     return;
   }
 
@@ -31,7 +35,10 @@ export function parse(chars: CharsBuffer, state: TokenizerState) {
 }
 
 function parseCommentClose(state: TokenizerState, closeLength: number) {
-  const position = calculateTokenPosition(state, { keepBuffer: false });
+  const position = calculateTokenPosition(state, {
+    keepBuffer: false 
+  });
+
   const endRange: Range = [position.range[1], position.range[1] + closeLength];
 
   state.tokens.push({
@@ -41,6 +48,7 @@ function parseCommentClose(state: TokenizerState, closeLength: number) {
     loc: position.loc,
     parts: createParts(state, TokenTypes.CommentContent),
   });
+
   state.tokens.push({
     type: TokenTypes.CommentClose,
     value: state.decisionBuffer.value(),
@@ -57,8 +65,13 @@ function parseCommentClose(state: TokenizerState, closeLength: number) {
 
 export function handleContentEnd(state: TokenizerState) {
   const openRange = state.contextParams[TokenizerContextTypes.CommentContent]?.openRange;
+
   if (openRange) {
-    reportError(state, { code: "eof-in-comment", range: openRange });
+    reportError(state, {
+      code: 'eof-in-comment',
+      range: openRange 
+    });
   }
+
   pushContentAtEndOfInput(state, TokenTypes.CommentContent);
 }
