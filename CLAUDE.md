@@ -19,3 +19,13 @@ commands and the corpus run.
 - A rule that handles both keeps its markup logic in `html/` and its Twig logic in `twig/`, and
   names each case it handles in one list. `.claude/rules/rule-folders.md` has the rules and the
   `eslint-create` skill has the layout.
+
+## Pull requests stay under 100 files
+
+- A pull request changes fewer than 100 files, so that CodeRabbit can review it. Before opening one,
+  count them with `git diff --name-only <base>...HEAD | wc -l`, and split the work into stacked pull
+  requests when there are more.
+- Only changes that need no line-by-line review may go over: lint fixes and formatting, generated files
+  such as the golden JSON in `test/fixtures/twig`, and files moved or deleted without edits. Put them in a
+  pull request of their own, never with logic, and say in its description why it is large.
+- Generated files the tests need may stay with the logic while the total is under 100.
