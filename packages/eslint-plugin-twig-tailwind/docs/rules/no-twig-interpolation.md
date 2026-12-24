@@ -7,7 +7,7 @@ Enabled as a warning by `createConfig()`.
 ## Rule details
 
 `class="flex {{ modifier }}"` hides classes from every linter, because nothing can know what the Twig
-produces. This rule reports Twig inside `class=""`, and Twig strings that interpolate with `#{ }`. Build the
+produces. This rule reports Twig inside `class=""`, a Twig comment included, and Twig strings that interpolate with `#{ }`. Build the
 list in an array instead, as in the correct examples below.
 
 Every string with `#{ }` is reported, not only class lists. One inside an attribute the rule already

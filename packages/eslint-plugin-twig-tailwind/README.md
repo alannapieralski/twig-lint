@@ -100,17 +100,25 @@ are reported as unknown. That is usually the first sign an alias is missing.
 
 | Twig | Selector |
 |---|---|
-| `class="..."` without Twig inside | better-tailwindcss defaults |
+| `class="..."` without Twig inside. [`no-twig-interpolation`](docs/rules/no-twig-interpolation.md) reports the others | better-tailwindcss defaults |
 | `{% set class = '...' %}`, `{% set classes = [...] %}`, `{% set title_class = '...' %}`, `{% set bgColorClass = '...' %}` | `TWIG_SELECTORS`: variables named `class` or `classes`, or ending in `_class`, `_classes`, `Class` or `Classes` |
-| `{% include 'x' with { classes: [...] } %}`, `{ wrapper_classes: '...' }`, `{ attrs: { class: '...' } }` | `TWIG_SELECTORS`: a hash value under such a key, passed to any function or tag, including `include`, `embed` and `create_attribute()` |
+| `{% include 'x' with { classes: [...] } %}`, `{ wrapper_classes: '...' }`, `{ attrs: { class: '...' } }` | `TWIG_SELECTORS`: a hash value under such a key, passed to `include`, `embed`, a function such as `create_attribute()`, or a filter such as `merge` |
 | `{% set classes = classes\|merge([...]) %}` | `TWIG_SELECTORS`: strings merged into a variable with such a name |
 | `attributes.addClass(...)`, `.removeClass(...)`, including every call in a chain | `DRUPAL_SELECTORS` (`drupal: true`): matched by method name, on any object |
 
 better-tailwindcss's default selector for variables named `style` or `styles` is left out, since
 in Twig those usually hold inline CSS or a variant name rather than classes.
 
-Not linted: `attributes.setAttribute('class', ...)`, because a selector cannot tell its `class` calls
-from every other attribute it sets.
+Classes in these places are not linted, and nothing reports them:
+
+| Twig | Why |
+|---|---|
+| `attributes.setAttribute('class', ...)` | A selector cannot tell its `class` calls from every other attribute it sets |
+| `{% set classes = size\|default('...') %}`, `{% set classes = ['...']\|join(' ') %}`, and any filter other than `merge` or function whose result is stored | The selectors do not look inside a call. Strings after `??`, `?:` and `? :` are linted |
+| `{% set card = { class: '...' } %}`, `{% with { classes: '...' } %}`, `{% set classes = { a: '...' } %}` | A hash is only read when it is passed to `include`, `embed`, a function or a filter |
+| `{% set size, classes = 1, '...' %}` | Only a tag that sets one variable is matched by name |
+| `{% set classes %}...{% endset %}` | The body is markup, not a string |
+| `{% macro card(classes = '...') %}`, `{% for class in ['...'] %}` | These names are not set with `{% set %}` |
 
 To lint classes in places of your own, such as a Twig function from a custom extension, pass
 them in `selectors`:

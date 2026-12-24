@@ -80,10 +80,11 @@ rule, as `configs.recommended` does.
 | An element whose open tag names `whitespace-pre`, `whitespace-pre-line`, `whitespace-pre-wrap` or `whitespace-break-spaces`, with or without a variant, and everything inside it | Tailwind renders its line breaks. Whitespace set in your own CSS cannot be seen: list those elements in `ignores` | Built in |
 | Tags whose name is Twig, such as `<{{ element }}>` | Twig may render them as an inline element | Built in |
 | Tags with no closing tag, such as `<img>` | They have no content | Built in |
-| The body of a Drupal `{% trans %}`, and of its `{% plural %}` section | Drupal builds the translation key from the text between the tags, so any change to its whitespace or quotes loses the stored translations. Only the whitespace at its two edges, which Drupal trims, is changed | Built in |
+| The body of a Drupal `{% trans %}`, and of its `{% plural %}` section | Drupal builds the translation key from the text between the tags, so any change to its whitespace or quotes loses the stored translations | Built in |
 
 ### Reported but not fixed
 
+- **Anything in a template with a parse error.** [`no-parse-errors`](no-parse-errors.md) says why.
 - **Elements not known to ignore edge whitespace**, such as custom elements and unknown tags. A line
   break inside an inline element can render as a space. A tag name ends where Twig starts, so
   `<h{{ level }}>` is checked as the unknown tag `h`, and the report names it as written, with the Twig shortened to `{{ … }}`.
@@ -97,9 +98,9 @@ rule, as `configs.recommended` does.
   wrapper opened in `{% if wrap %}<div>{% endif %}` and closed in `{% if wrap %}</div>{% endif %}`.
   Moving the edges would move the Twig tags with them. Twig blocks that open and close inside the
   content are fine.
-- **An open tag the parser could not read cleanly**: no `>` before the end of the file, a quote or
-  `<` left in an attribute name or an unquoted value, or a `/` that does not end the tag. The parser
-  misreads where the tag ends. [`no-parse-errors`](no-parse-errors.md) reports the tag itself.
+- **An open tag the parser could not read cleanly**: no `>` before the end of the file, a quote
+  or `<` left in an attribute name or an unquoted value, or a `=` with no name before it. The parser misreads where the tag ends.
+  [`no-parse-errors`](no-parse-errors.md) reports the tag itself.
 
 ## Options
 
@@ -121,7 +122,7 @@ The rule follows `vue/multiline-html-element-content-newline`. Checked against t
 
 | | `vue` | `twig-html/multiline-html-element-content-newline` |
 |---|---|---|
-| Options | `ignores`, `ignoreWhenEmpty`, `allowEmptyLines` | Same, plus `ignoreInlineElements`. Vue lists the inline elements in the `ignores` default; here they sit behind `ignoreInlineElements`, and `ignores` starts empty |
+| Options | `ignores`, `ignoreWhenEmpty`, `allowEmptyLines`, `ignoreComments` | `ignoreInlineElements` instead of `ignoreComments`. Vue lists the inline elements in the `ignores` default; here they sit behind `ignoreInlineElements`, and `ignores` starts empty |
 | `allowEmptyLines` default | `false` | `true` |
 | Elements fixed | Every element | Only elements whose edge whitespace browsers do not render; others are reported |
 | Indentation after the fix | Replaces the whitespace with a bare line break | Keeps the tag's indentation; `twig-html/indent` indents |

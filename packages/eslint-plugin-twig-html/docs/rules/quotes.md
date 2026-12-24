@@ -10,8 +10,8 @@ Enabled as a warning in `configs.recommended`. Fixable.
 
 A Twig template holds two kinds of quoted text, and this rule sets the style of each separately:
 HTML attribute values get double quotes by default, and Twig string literals get single quotes. With
-the defaults, a Twig string inside an attribute never uses the attribute's quote, so
-`class="{{ 'a' }}"` reads clearly.
+the defaults, a Twig string inside an attribute uses the other quote, unless it contains one itself,
+so `class="{{ 'a' }}"` reads clearly.
 
 Examples of **incorrect** code:
 
@@ -62,6 +62,7 @@ The rule never changes what a template renders. It does not report:
 
 ### Reported but not fixed
 
+- **Anything in a template with a parse error.** [`no-parse-errors`](no-parse-errors.md) says why.
 - **An attribute whose value opens a Twig block that another attribute closes**, such as
   `class='a{% if x %}' data-x='{% endif %}'`. Fixing one half on its own would split the branch.
 - **A quoted value holding Twig that prints**, such as `{{ x }}`, `{{ 'Say "hi"'|t }}`, `|raw` or
@@ -72,9 +73,9 @@ The rule never changes what a template renders. It does not report:
   `class={% if a %}"a"{% else %}'b'{% endif %}`, since that Twig may print spaces, attributes or quotes
   of its own.
 - **An attribute in an open tag the parser could not read cleanly**, such as `<li id=b<span>`, where
-  the `li` open tag has no `>` of its own, a tag with a quote left in an attribute name, a tag with
-  no `>` before the end of the file, or a tag with a `/` that does not end it, since the parser has
-  misread where that tag ends. [`no-parse-errors`](no-parse-errors.md) reports the tag itself.
+  the `li` open tag has no `>` of its own, a tag with a quote left in an attribute name or a
+  `=` with no name before it, or a tag with no `>` before the end of the file, since the parser has misread where that tag ends.
+  [`no-parse-errors`](no-parse-errors.md) reports the tag itself.
 
 ## Options
 

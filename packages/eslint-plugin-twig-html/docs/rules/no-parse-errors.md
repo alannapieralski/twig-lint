@@ -76,7 +76,7 @@ Examples of **correct** code:
 | A closing tag inside `{% if %}`, `{% for %}`, `{% guard %}` or `{% trans %}`, and an element that opens or closes in a branch of one | The markup there may render differently or not at all, and the parser reads every branch as one document, so it cannot tell which branch closes the element | Built in |
 | A closing tag inside `{% verbatim %}`, and an element that opens or closes across its edge | Its content is usually client-side template syntax, such as Handlebars or Mustache, whose own conditions can open an element in one branch and close it in another | Built in |
 | A closing tag named like an element that an earlier closing tag closed across one of the blocks above, so that the element opens on one side of the block's edge and closes on the other | The branch may have taken the element this tag was meant to close | Built in |
-| A problem in an open tag that is written differently on different Twig branches | Each branch renders a different tag, and the parser reads them as one | Built in |
+| A problem in an open tag where a Twig block opens or branches without closing inside the tag | Each branch renders a different tag, and the parser reads them as one | Built in |
 | A quote in an unquoted value after a Twig tag, as in `class={% if a %}"x"{% else %}"y"{% endif %}` | The Twig tag decides the quoting | Built in |
 | A closing tag and the innermost open element when either is named by Twig alone, as in `<{{ tag }}>x</div>`, and no open element has the closing tag's name | What the Twig prints is unknown | Built in |
 | A problem whose code is switched off | You chose not to hear about it | Each code, default `true` |
@@ -100,11 +100,11 @@ Examples of **correct** code:
 
 ### Known gaps
 
-- **Markup problems inside `{% if %}`, `{% for %}` and the other branching blocks are not reported**,
-  because the parser reads every branch as one document.
+- **Unmatched closing tags, unclosed elements and repeated attributes inside `{% if %}`, `{% for %}` and
+  the other branching blocks are not reported**, because the parser reads every branch as one document.
 - A missing space between attributes is not reported.
 - A test with a two-word name that an extension adds, such as `a is instance of('X')`, is reported, because only Twig's own two-word tests are known.
-- `<<li` loses the attributes of the `li`, and nothing is reported.
+- `<<li` is read as text, so the `li` and its attributes are lost. Only its closing tag is reported.
 - A quote closed much later by another value's quote is only reported when it leaves a stray quote
   in an attribute name or an unquoted value.
 - A tag that takes in the markup after it leaves that markup's closing tags unmatched, so

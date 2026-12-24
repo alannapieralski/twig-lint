@@ -108,6 +108,10 @@ These lines keep whatever indentation the author wrote:
 | YAML front matter between `---` lines at the top of the file, as in Drupal help topics | It is not markup | Built in |
 | The whitespace before the first content of the file | A template prints it, so an include placed straight after text may rely on it | Built in |
 
+### Reported but not fixed
+
+- **Anything in a template with a parse error.** [`no-parse-errors`](no-parse-errors.md) says why.
+
 ### Not checked at all
 
 - **Elements opened and closed in different Twig branches**, such as a conditional wrapper:
@@ -123,8 +127,8 @@ These lines keep whatever indentation the author wrote:
 - **A tag whose own markup a Twig branch splits**, such as one ending in `>` in one branch and `/>` in
   another. The whole tag is left alone, its first line included.
 - **An open tag the parser could not read cleanly**: no `>` at the end of the file, a quote or `<`
-  left in an attribute name, markup taken in by an unquoted attribute value that runs into the
-  next tag (`<li id=b<span>`), or a `/` that does not end the tag.
+  left in an attribute name, a `=` with no name before it, or markup taken in by an unquoted attribute
+  value that runs into the next tag (`<li id=b<span>`).
   [`no-parse-errors`](no-parse-errors.md) reports the tag itself.
 - **A comment or raw-text element that runs to the end of the file**, such as `<!-- note` with no
   `-->` or `<script>` with a misspelt `</scirpt>`. The rest of the file is its text, as in a browser,
@@ -198,5 +202,5 @@ Checked against `@html-eslint/eslint-plugin` 0.67 running on Twig through `twig-
 | Twig blocks | Not known: the lines inside `{% if %}` and `{% for %}` stay at the level of the Twig tag | The body of every Twig block is one step in |
 | Attribute option | `Attribute` (at least 1, default 1) | `attribute` (at least 0, default 1) |
 | Other options | `tagChildrenIndent`, `ignoreComment`, `templateIndentBase` | `closeBracket`, `alignAttributesVertically`, `ignores` |
-| Elements left alone | `pre` and `xmp`, including their own tag lines | The content of `pre`, `textarea`, `script` and `style`, plus `ignores`; their tags are still indented |
+| Elements left alone | `pre` and `xmp`, including their own tag lines, and the content of `textarea`, `script` and `style` | The content of `pre`, `textarea`, `script` and `style`, plus `ignores`. Their tags are still indented, except the closing tags of `pre` and `textarea`. `xmp` is indented like any element |
 | Multi-line `include` parameters | Inner lines left alone | Indented one step from the line that opened the bracket |

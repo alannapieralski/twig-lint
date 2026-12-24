@@ -157,7 +157,7 @@ Rules import these instead of keeping their own copies.
 | `isOpeningTag(block)`, `isClosingTag(block)`, `isMiddleTag(block)` | Tell what a Twig block does to nesting: `{% if %}`, `{% endif %}`, `{% else %}`, `{% elseif %}` or `{% plural %}`. |
 | `depthChangeWithin(range, blocks)`, `isTwigBalancedWithin(range, blocks)` | Measure the Twig nesting inside a range. |
 | `isRangeWithin(inner, outer)` | Tell whether one range lies inside another, ends included. |
-| `isAttributeNode(value)`, `containsTwig(attribute)` | Tell an attribute node from the other nodes in an open tag, and whether its name or value holds Twig. |
+| `isAttributeNode(value)`, `isNamedAttribute(attribute)`, `containsTwig(attribute)` | Tell an attribute node from the other nodes in an open tag, whether it has a name, and whether its name or value holds Twig. |
 
 ## Known limitations
 
@@ -176,6 +176,11 @@ Rules import these instead of keeping their own copies.
   `<div {{ attributes }}{{ title_attributes }}>` and `<div {{ attributes }}class="a">` the parser cannot
   tell two attribute lists from one attribute name built from Twig, such as `{{ prefix }}{{ name }}="a"`.
   A space between them keeps them apart.
+- **A Twig tag touching an unquoted value** is read as part of the value: in
+  `<input type=checkbox{% if c %} checked{% endif %}>` the value of `type` is `checkbox{% if c %}`.
+  Quoting the value keeps them apart.
+- **A `<` straight before a print** opens a tag, in text too: `a <{{ b }}` is read as an element, because the
+  parser cannot tell it from `<{{ tag }}>`. A space after the `<` keeps it as text.
 - **Very deep nesting** fails: ESLint overflows the call stack at roughly 4,000 nested elements, and the
   parser reports "nested too deeply" above roughly 7,000. Both vary with the Node version.
 - **Some tags never reach `twigBody`**: `apply`, `autoescape`, a `block` with a body, `deprecated`,
@@ -230,7 +235,7 @@ offsets. Twig is licensed under the BSD 3-Clause License, kept in
 | `src/twig/expression-grammar.ts` | `ExpressionParser/Infix/*`, `ExpressionParser/Prefix/*` apart from literals, `ExpressionParser/Infix/ArgumentsTrait.php` |
 | `src/twig/literal-grammar.ts` | `ExpressionParser/Prefix/LiteralExpressionParser.php` (strings, sequences and mappings) |
 | `src/twig/operators.ts` | operator precedences in `ExpressionParsers.php` and `Extension/CoreExtension.php` |
-| `src/twig/tag-grammar.ts` | `TokenParser/{If,Do,With,Set,For,Macro,Block,Include,Embed}TokenParser.php` |
+| `src/twig/tag-grammar.ts` | `TokenParser/{If,Do,With,Set,For,Macro,Block,Include,Embed,Extends,Use,Import,From}TokenParser.php` |
 | `src/twig/token-stream.ts` | `TokenStream.php` and `Token.php` (`expect`, its message and the token names) |
 | `src/twig/tag-structure.ts` | `Parser.php` (`subparse` and the tag stack) |
 
@@ -245,7 +250,8 @@ each patch.
 ## Copied code
 
 `src/html-parser` started as a copy of [es-html-parser](https://github.com/yeonjuan/es-html-parser)
-0.3.2, and is edited in place. Fixes made in es-html-parser since then have to be copied by hand. Keep the
+0.3.2, and is edited in place. [`UPSTREAM.md`](third_party/es-html-parser/UPSTREAM.md) lists where it
+reads markup differently and why. Fixes made in es-html-parser since then have to be copied by hand. Keep the
 node types and property names, because html-eslint rules and better-tailwindcss read them.
 es-html-parser is licensed under the MIT License, kept
 in [`third_party/es-html-parser/LICENSE.md`](third_party/es-html-parser/LICENSE.md) and named in
