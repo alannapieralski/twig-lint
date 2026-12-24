@@ -661,6 +661,33 @@
         {
             "source": "{% macro j(...none) %}",
             "error": "You cannot assign a value to \"none\"."
+        },
+        {
+            "source": "{% for _key, value in items %}",
+            "error": null,
+            "tree": "_key, value in items"
+        },
+        {
+            "source": "{% endfor %}",
+            "error": null
+        },
+        {
+            "source": "{% for _key in items %}",
+            "error": null,
+            "tree": "_key in items"
+        },
+        {
+            "source": "{% endfor %}",
+            "error": null
+        },
+        {
+            "source": "{% for value in items %}",
+            "error": null,
+            "tree": "value in items"
+        },
+        {
+            "source": "{% endfor %}",
+            "error": null
         }
     ]
 }

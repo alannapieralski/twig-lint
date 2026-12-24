@@ -7114,10 +7114,201 @@
             "offset": 2622
         },
         {
-            "type": "end of template",
+            "type": "begin of statement block",
             "value": "",
             "line": 19,
             "offset": 2625
+        },
+        {
+            "type": "name",
+            "value": "for",
+            "line": 19,
+            "offset": 2628,
+            "end": 2631
+        },
+        {
+            "type": "name",
+            "value": "_key",
+            "line": 19,
+            "offset": 2632,
+            "end": 2636
+        },
+        {
+            "type": "punctuation",
+            "value": ",",
+            "line": 19,
+            "offset": 2636,
+            "end": 2637
+        },
+        {
+            "type": "name",
+            "value": "value",
+            "line": 19,
+            "offset": 2638,
+            "end": 2643
+        },
+        {
+            "type": "operator",
+            "value": "in",
+            "line": 19,
+            "offset": 2644,
+            "end": 2646
+        },
+        {
+            "type": "name",
+            "value": "items",
+            "line": 19,
+            "offset": 2647,
+            "end": 2652
+        },
+        {
+            "type": "end of statement block",
+            "value": "",
+            "line": 19,
+            "offset": 2653
+        },
+        {
+            "type": "begin of statement block",
+            "value": "",
+            "line": 19,
+            "offset": 2655
+        },
+        {
+            "type": "name",
+            "value": "endfor",
+            "line": 19,
+            "offset": 2658,
+            "end": 2664
+        },
+        {
+            "type": "end of statement block",
+            "value": "",
+            "line": 19,
+            "offset": 2665
+        },
+        {
+            "type": "begin of statement block",
+            "value": "",
+            "line": 19,
+            "offset": 2667
+        },
+        {
+            "type": "name",
+            "value": "for",
+            "line": 19,
+            "offset": 2670,
+            "end": 2673
+        },
+        {
+            "type": "name",
+            "value": "_key",
+            "line": 19,
+            "offset": 2674,
+            "end": 2678
+        },
+        {
+            "type": "operator",
+            "value": "in",
+            "line": 19,
+            "offset": 2679,
+            "end": 2681
+        },
+        {
+            "type": "name",
+            "value": "items",
+            "line": 19,
+            "offset": 2682,
+            "end": 2687
+        },
+        {
+            "type": "end of statement block",
+            "value": "",
+            "line": 19,
+            "offset": 2688
+        },
+        {
+            "type": "begin of statement block",
+            "value": "",
+            "line": 19,
+            "offset": 2690
+        },
+        {
+            "type": "name",
+            "value": "endfor",
+            "line": 19,
+            "offset": 2693,
+            "end": 2699
+        },
+        {
+            "type": "end of statement block",
+            "value": "",
+            "line": 19,
+            "offset": 2700
+        },
+        {
+            "type": "begin of statement block",
+            "value": "",
+            "line": 19,
+            "offset": 2702
+        },
+        {
+            "type": "name",
+            "value": "for",
+            "line": 19,
+            "offset": 2705,
+            "end": 2708
+        },
+        {
+            "type": "name",
+            "value": "value",
+            "line": 19,
+            "offset": 2709,
+            "end": 2714
+        },
+        {
+            "type": "operator",
+            "value": "in",
+            "line": 19,
+            "offset": 2715,
+            "end": 2717
+        },
+        {
+            "type": "name",
+            "value": "items",
+            "line": 19,
+            "offset": 2718,
+            "end": 2723
+        },
+        {
+            "type": "end of statement block",
+            "value": "",
+            "line": 19,
+            "offset": 2724
+        },
+        {
+            "type": "begin of statement block",
+            "value": "",
+            "line": 19,
+            "offset": 2726
+        },
+        {
+            "type": "name",
+            "value": "endfor",
+            "line": 19,
+            "offset": 2729,
+            "end": 2735
+        },
+        {
+            "type": "end of statement block",
+            "value": "",
+            "line": 19,
+            "offset": 2736
+        },
+        {
+            "type": "end of template",
+            "value": "",
+            "line": 20,
+            "offset": 2739
         }
     ]
 }

@@ -16,3 +16,4 @@
 {% if a %}{% endif b %} {% if a %}{% else b %}{% endif %} {% for a in b %}{% else x %}{% endfor %} {% if a %}{% elseif b, c %}{% endif %}
 {% block named %}{% endblock named %} {% block other %}{% endblock wrong %} {% macro mm() %}{% endmacro mm %} {% macro mn() %}{% endmacro wrong %} {% apply upper %}x{% endapply upper %}
 {% set true = 1 %} {% set NULL = 1 %} {% set none %}x{% endset %} {% for true in x %}{% endfor %} {% for k, null in x %}{% endfor %} {% set a, false = 1, 2 %} {% macro i(true) %}{% endmacro %} {% macro j(...none) %}{% endmacro %}
+{% for _key, value in items %}{% endfor %}{% for _key in items %}{% endfor %}{% for value in items %}{% endfor %}

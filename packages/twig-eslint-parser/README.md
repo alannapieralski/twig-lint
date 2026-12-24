@@ -247,9 +247,8 @@ How this is checked:
   `tools/twig-oracle/describe-tree.php` and `test/support/describe-tree.ts` write as text, so
   `a - b - c` reads `((a - b) - c)`. This covers `{{ }}`, `if`, `elseif`, `for`, `set`, `do`,
   `with`, `include`, `embed` and the short form of `block`. It does not compare source ranges, and
-  it cannot tell `a|b` from `a.b`, which have the same shape in our tree. Numbers PHP writes with
-  an exponent (`0.00001`), a loop key the template itself names `_key` and a named argument given
-  twice are also not compared faithfully.
+  it cannot tell `a|b` from `a.b`, which have the same shape in our tree. A named argument
+  given twice is also not compared faithfully.
 - On real templates (Drupal core, contributed modules and themes) the lexer matches
   Twig on every token and the output passes the same checks, apart from elements opened or closed
   in different Twig branches and a few templates with invalid HTML.

@@ -43,10 +43,11 @@ use Twig\Node\TextNode;
 use Twig\Node\WithNode;
 use Twig\Source;
 use Twig\Template;
+use Twig\Token;
+use Twig\TokenStream;
 use Twig\TwigFilter;
 use Twig\TwigFunction;
 
-const KEY_TARGET_TWIG_ADDS = '_key';
 const FILTERS_TWIG_REWRITES = ['default', 'nl2br', 'spaceless'];
 const FUNCTIONS_TWIG_REWRITES = ['attribute', 'block', 'parent'];
 
@@ -64,10 +65,18 @@ function createTreeEnvironment(): Environment
     return $environment;
 }
 
+// Writes a number as test/support/describe-tree.ts does: rounded as JavaScript rounds it, and `1e-5` instead of PHP's `1.0e-5`.
+function describeNumber(int|float $value): string
+{
+    $number = (float) $value;
+
+    return is_finite($number) ? str_replace('.0e', 'e', json_encode($number, JSON_THROW_ON_ERROR)) : 'null';
+}
+
 function describeConstant(mixed $value): string
 {
-    if (is_float($value) && !is_finite($value)) {
-        $value = null;
+    if (is_int($value) || is_float($value)) {
+        return describeNumber($value);
     }
 
     return json_encode($value, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
@@ -215,11 +224,19 @@ function describeSet(SetNode $node): string
     return $names . ' = ' . implode(', ', array_map(describeExpression(...), iterator_to_array($node->getNode('values'), false)));
 }
 
-function describeFor(ForNode $node): string
+// Tells whether the template itself names a loop key, as `{% for key, value in items %}` does.
+function hasLoopKey(TokenStream $stream): bool
+{
+    $tokensBeforeComma = 3;
+
+    return $stream->look($tokensBeforeComma)->test(Token::PUNCTUATION_TYPE, ',');
+}
+
+function describeFor(ForNode $node, bool $hasKey): string
 {
     $key = $node->getNode('key_target')->getAttribute('name');
     $value = $node->getNode('value_target')->getAttribute('name');
-    $names = $key === KEY_TARGET_TWIG_ADDS ? $value : "$key, $value";
+    $names = $hasKey ? "$key, $value" : $value;
 
     return $names . ' in ' . describeExpression($node->getNode('seq'));
 }
@@ -278,7 +295,8 @@ function describeTree(string $code, ?string $tagName): ?string
     if ($tagName !== null && !in_array($tagName, TAGS_WITH_A_TREE, true)) {
         return null;
     }
-    $module = $environment->parse($environment->tokenize(new Source($code, 'block')));
+    $source = new Source($code, 'block');
+    $module = $environment->parse($environment->tokenize($source));
 
     return match ($tagName) {
         null => describePrinted($module),
@@ -286,7 +304,7 @@ function describeTree(string $code, ?string $tagName): ?string
         'do' => describeExpression(findNode($module, DoNode::class)->getNode('expr')),
         'embed' => describeEmbed($module),
         'if', 'elseif' => describeCondition(findNode($module, IfNode::class), $tagName === 'elseif'),
-        'for' => describeFor(findNode($module, ForNode::class)),
+        'for' => describeFor(findNode($module, ForNode::class), hasLoopKey($environment->tokenize($source))),
         'include' => describeInclude(findNode($module, IncludeNode::class), findNode($module, IncludeNode::class)->getNode('expr')),
         'set' => describeSet(findNode($module, SetNode::class)),
         'with' => describeWith(findNode($module, WithNode::class)),

@@ -4,6 +4,19 @@ type NodeList = readonly EstreeNode[];
 
 const SLICE_FROM_THE_START = '0';
 const SLICE_TO_THE_END = 'null';
+const SMALLEST_NUMBER_PHP_WRITES_IN_FULL = 1e-4;
+const SMALLEST_NUMBER_PHP_WRITES_WITH_AN_EXPONENT = 1e17;
+
+function describeNumber(value: number): string {
+  const isTiny = value !== 0 && value < SMALLEST_NUMBER_PHP_WRITES_IN_FULL;
+  const isHuge = Number.isFinite(value) && value >= SMALLEST_NUMBER_PHP_WRITES_WITH_AN_EXPONENT;
+
+  return isTiny || isHuge ? value.toExponential() : JSON.stringify(value);
+}
+
+function describeLiteral(value: unknown): string {
+  return typeof value === 'number' ? describeNumber(value) : JSON.stringify(value);
+}
 
 function describeArgument(argument: EstreeNode): string {
   if (argument.type !== 'AssignmentExpression') {
@@ -187,7 +200,7 @@ export function describeExpression(node: EstreeNode): string {
     case 'Identifier':
       return String(node['name']);
     case 'Literal':
-      return JSON.stringify(node['value']);
+      return describeLiteral(node['value']);
     case 'LogicalExpression':
       return describeLogical(node);
     case 'MemberExpression':
