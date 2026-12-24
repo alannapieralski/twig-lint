@@ -72,9 +72,13 @@ export function omitInterpolatedAttributes(root: unknown, attributeNames: Readon
     return isListedName && containsTwig(attribute);
   };
 
-  const visit = (value: unknown): void => {
+  const pending: unknown[] = [root];
+
+  while (pending.length > 0) {
+    const value = pending.pop();
+
     if (typeof value !== 'object' || value === null || visited.has(value)) {
-      return;
+      continue;
     }
 
     visited.add(value);
@@ -99,12 +103,10 @@ export function omitInterpolatedAttributes(root: unknown, attributeNames: Readon
 
     for (const [key, child] of Object.entries(node)) {
       if (key !== 'parent') {
-        visit(child);
+        pending.push(child);
       }
     }
-  };
-
-  visit(root);
+  }
 
   return omitted.toSorted((first, second) => first.range[0] - second.range[0]);
 }
