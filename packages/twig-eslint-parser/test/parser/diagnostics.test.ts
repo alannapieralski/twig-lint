@@ -93,7 +93,10 @@ describe('declarations', () => {
     ['<!foo "a"><p>x</p>', '<!', 'foo "a"', '>'],
     ['<!-a><p>x</p>', '<!', '-a', '>'],
     ['<!{{ a }}><p>x</p>', '<!', '{{ a }}', '>'],
+    ['<?a ???><p>x</p>', '<?', 'a ??', '?>'],
     ['<!-- a --><p>x</p>', '<!--', ' a ', '-->'],
+    ['<!-- a ----><p>x</p>', '<!--', ' a --', '-->'],
+    ['<!-- a ----!><p>x</p>', '<!--', ' a --', '--!>'],
   ])('reads %s as a comment followed by an element', (code, open, value, close) => {
     const [document] = parseForESLint(code).ast.body;
 
@@ -118,7 +121,7 @@ describe('declarations', () => {
     expect(codesOf(code)).toEqual([]);
   });
 
-  it.each(['<?php\n\n$a->b(\'<div>\');\n', '<?PHP echo 1;', '<?= $a'])('stays quiet for PHP that runs to the end of the file, which PHP allows: %j', (code) => {
+  it.each(['<?php\n\n$a->b(\'<div>\');\n', '<?PHP echo 1;', '<?php', '<?= $a'])('stays quiet for PHP that runs to the end of the file, which PHP allows: %j', (code) => {
     expect(codesOf(code)).toEqual([]);
   });
 
@@ -131,6 +134,7 @@ describe('declarations', () => {
   it.each([
     ['<![CDATA[ a', ']]>'],
     ['<?xml a>', '?>'],
+    ['<?php-stylesheet a>', '?>'],
     ['<!foo', '>'],
     ['<!-- a', '-->'],
   ])('says how to end %s', (code, end) => {
