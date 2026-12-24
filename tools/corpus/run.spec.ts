@@ -125,6 +125,12 @@ describe.skipIf(options.list)('corpus', () => {
   });
 
   afterAll(() => {
+    const hasStarted = templates.length > 0;
+
+    if (!hasStarted) {
+      return;
+    }
+
     const rootCount = new Set(templates.map((template) => template.root)).size;
     const isExpectedFailure = (finding: Finding) => isExpectedCanaryFailure(canaryExpectations, finding);
     const reports = buildCheckReports(results, baseline, isExpectedFailure);
