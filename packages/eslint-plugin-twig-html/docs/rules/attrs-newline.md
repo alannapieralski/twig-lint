@@ -41,6 +41,8 @@ Examples of **correct** code:
   space before it to have it counted and moved.
 - **A Twig block around attributes**, such as `{% if checked %}checked disabled{% endif %}`, counts as one
   and stays on one line.
+- **Attributes that touch**, such as `data-a{% if b %}-c{% endif %}="1"`, count as one, because Twig may
+  print them as one name. A closing quote ends an attribute, so `id="a"class="b"` counts as two.
 
 ### Working with other rules
 
@@ -61,6 +63,7 @@ at the tag's own indentation.
 
 ### Reported but not fixed
 
+- **Anything in a template with a parse error.** [`no-parse-errors`](no-parse-errors.md) says why.
 - **A tag with anything other than whitespace between two attributes**, such as a Twig comment or
   a stray `/`. A fix would have to move or drop it.
 - **An open tag the parser could not read cleanly**: a quote or `<` left in an attribute name or an

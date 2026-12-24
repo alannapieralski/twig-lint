@@ -7,6 +7,16 @@ const BYTE_ORDER_MARK = '\uFEFF';
 
 const spansByFilename = new Map<string, FileSpans>();
 
+function withoutFix(message: Linter.LintMessage): Linter.LintMessage {
+  const reportedMessage = {
+    ...message 
+  };
+
+  delete reportedMessage.fix;
+
+  return reportedMessage;
+}
+
 export function createProcessor(meta: {
   name: string;
   version: string 
@@ -35,7 +45,9 @@ export function createProcessor(meta: {
         return fileMessages;
       }
 
-      return fileMessages.filter((message) => !isSilencedMessage(message, spans));
+      const reportedMessages = fileMessages.filter((message) => !isSilencedMessage(message, spans));
+
+      return spans.hasParseErrors ? reportedMessages.map(withoutFix) : reportedMessages;
     },
   };
 }

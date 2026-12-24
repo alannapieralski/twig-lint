@@ -40,7 +40,7 @@ function findReportedEnd(separator: AttributeSeparator, tag: TagNode, groups: re
 export function findAttributeProblems(tag: TagNode, source: TagSource, options: Required<Options>): Problem[] {
   const { text, lineBreak, blocks, attributesOf, isIgnored, unreadableTagStarts } = source;
   const attributes = attributesOf(tag);
-  const groups = groupAttributes(tag, attributes, blocks);
+  const groups = groupAttributes(tag, attributes, blocks, text);
 
   if (groups.length <= options.ifAttrsMoreThan || isIgnored(tag)) {
     return [];
@@ -66,7 +66,8 @@ export function findAttributeProblems(tag: TagNode, source: TagSource, options: 
     return WHITESPACE_ONLY.test(writtenSeparator);
   });
 
-  const isFixable = areAllSeparatorsWhitespace && !isOpenTagUnreadable(tag, unreadableTagStarts);
+  const isReadable = !isOpenTagUnreadable(tag, unreadableTagStarts);
+  const isFixable = areAllSeparatorsWhitespace && isReadable;
 
   return [{
     range: [firstWrongSeparator.range[1], findReportedEnd(firstWrongSeparator, tag, groups)],

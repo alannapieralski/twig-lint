@@ -43,6 +43,9 @@
   "dependencies": {
     "twig-eslint-parser": "0.0.0"
   },
+  "devDependencies": {
+    "parse5": "8.1.1"
+  },
   "peerDependencies": {
     "eslint": "^8.57.0 || ^9.0.0 || ^10.0.0"
   }

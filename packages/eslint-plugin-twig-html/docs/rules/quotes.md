@@ -62,6 +62,7 @@ The rule never changes what a template renders. It does not report:
 
 ### Reported but not fixed
 
+- **Anything in a template with a parse error.** [`no-parse-errors`](no-parse-errors.md) says why.
 - **An attribute whose value opens a Twig block that another attribute closes**, such as
   `class='a{% if x %}' data-x='{% endif %}'`. Fixing one half on its own would split the branch.
 - **A quoted value holding Twig that prints**, such as `{{ x }}`, `{{ 'Say "hi"'|t }}`, `|raw` or

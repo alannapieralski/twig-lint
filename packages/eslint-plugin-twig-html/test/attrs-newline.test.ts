@@ -92,7 +92,7 @@ describe('twig-html/attrs-newline', () => {
 
   it.each([
     ["<nav{{ attributes|without('role') }} role=\"navigation\" aria-labelledby=\"a\">x</nav>", "<nav{{ attributes|without('role') }}\n  role=\"navigation\"\n  aria-labelledby=\"a\"\n>x</nav>"],
-    ['<h{{ heading }} class="a" id="b">x</h1>', '<h{{ heading }}\n  class="a"\n  id="b"\n>x</h1>'],
+    ['<h{{ heading }} class="a" id="b">x</h{{ heading }}>', '<h{{ heading }}\n  class="a"\n  id="b"\n>x</h{{ heading }}>'],
     ['<div{% if id %} id="{{ id }}"{% endif %} class="a" role="b">x</div>', '<div{% if id %}\n    id="{{ id }}"{% endif %}\n  class="a"\n  role="b"\n>x</div>'],
     ['<legend{{ legend.attributes }} class="a" id="b">x</legend>', '<legend{{ legend.attributes }}\n  class="a"\n  id="b"\n>x</legend>'],
     ["<div{{ create_attribute({'id': 'a'}) }} class=\"b\" role=\"c\">x</div>", "<div{{ create_attribute({'id': 'a'}) }}\n  class=\"b\"\n  role=\"c\"\n>x</div>"],
@@ -116,7 +116,15 @@ describe('twig-html/attrs-newline', () => {
   });
 
   it('keeps a slash at the end of an unquoted last value in the value, as HTML reads it', async () => {
-    expect(await fixed('<svg-icon name=close size=s/>')).toBe('<svg-icon\n  name=close\n  size=s/\n>');
+    expect(await fixed('<svg-icon name=close size=s/></svg-icon>')).toBe('<svg-icon\n  name=close\n  size=s/\n></svg-icon>');
+  });
+
+  it.each([
+    ['<div class="a" data-b{% if c %}-d{% endif %}="1">x</div>', '<div\n  class="a"\n  data-b{% if c %}-d{% endif %}="1"\n>x</div>'],
+    ['<div class="a" {% if c %}data-{% endif %}b="1">x</div>', '<div\n  class="a"\n  {% if c %}data-{% endif %}b="1"\n>x</div>'],
+    ['<option value="a" selected{% if xml %}="selected"{% endif %}>x</option>', '<option\n  value="a"\n  selected{% if xml %}="selected"{% endif %}\n>x</option>'],
+  ])('never splits a name that Twig may join: %s', async (code, output) => {
+    expect(await fixed(code)).toBe(output);
   });
 
   it('puts /> of a self-closing tag on its own line', async () => {

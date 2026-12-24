@@ -84,6 +84,7 @@ rule, as `configs.recommended` does.
 
 ### Reported but not fixed
 
+- **Anything in a template with a parse error.** [`no-parse-errors`](no-parse-errors.md) says why.
 - **Elements not known to ignore edge whitespace**, such as custom elements and unknown tags. A line
   break inside an inline element can render as a space. A tag name ends where Twig starts, so
   `<h{{ level }}>` is checked as the unknown tag `h`, and the report names it as written, with the Twig shortened to `{{ … }}`.

@@ -50,9 +50,12 @@ Examples of **correct** code:
 
 ### Working with other rules
 
-- **The other `twig-html` rules never fix a tag with `eof-in-tag`,
+- **A template with any parse error is never fixed**, by these rules or by
+  `eslint-plugin-twig-tailwind`, because a mistake in one place can change how the rest is read. The other
+  rules still report. Switching a code off hides the report and does not bring the fixes back.
+- **The other `twig-html` rules skip parts of a tag with `eof-in-tag`,
   `unexpected-character-in-attribute-name`, `unexpected-character-in-unquoted-attribute-value` or
-  `unexpected-equals-sign-before-attribute-name`.** `quotes` and `attrs-newline` may still report it without a fix, and
+  `unexpected-equals-sign-before-attribute-name`.** `quotes` and `attrs-newline` may still report it, and
   `indent` and `multiline-html-element-content-newline` leave the element's content alone.
 - **A `<![CDATA[ ]]>` section, an `<?xml ?>` or `<?php ?>` block and a declaration such as `<!foo>` are read as
   comments**, so the other rules leave the HTML inside them alone.

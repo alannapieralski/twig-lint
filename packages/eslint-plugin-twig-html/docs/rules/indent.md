@@ -108,6 +108,10 @@ These lines keep whatever indentation the author wrote:
 | YAML front matter between `---` lines at the top of the file, as in Drupal help topics | It is not markup | Built in |
 | The whitespace before the first content of the file | A template prints it, so an include placed straight after text may rely on it | Built in |
 
+### Reported but not fixed
+
+- **Anything in a template with a parse error.** [`no-parse-errors`](no-parse-errors.md) says why.
+
 ### Not checked at all
 
 - **Elements opened and closed in different Twig branches**, such as a conditional wrapper:

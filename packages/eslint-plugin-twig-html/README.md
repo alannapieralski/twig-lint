@@ -51,8 +51,7 @@ Rules can be switched off from a template with [ESLint directives in Twig commen
 Gaps in a single rule are listed on its page. These cut across rules:
 
 - **Elements opened or closed in different Twig branches** are never fixed across a branch, by any rule.
-- **Open tags the parser could not read cleanly**, such as one missing its `>` at the end of the file or
-  with an unquoted value that runs into the next tag (`<li id=b<span>`), are never fixed. See
+- **A template with a parse error** is never fixed. See
   [`no-parse-errors`](docs/rules/no-parse-errors.md).
 - Other limits come from the parser: see
   [its known limitations](https://github.com/alannapieralski/twig-lint/tree/main/packages/twig-eslint-parser#known-limitations).
