@@ -46,6 +46,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
+          package-manager-cache: false
       - name: Install the packed packages in a new project
         run: |
           mkdir "$RUNNER_TEMP/project"
