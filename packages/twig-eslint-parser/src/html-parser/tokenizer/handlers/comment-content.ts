@@ -7,13 +7,63 @@ import {
   reportError,
 } from '../../utils/index.js';
 import type { CharsBuffer } from '../chars-buffer.js';
-import type { Range, TokenizerState } from '../../types/index.js';
+import type { CommentEnd, Range, TokenizerState } from '../../types/index.js';
+
+type DeclarationEnd = Exclude<CommentEnd, '-->'>;
 
 const PENDING_COMMENT_END = /^(?:-+|--+!)$/;
 const COMMENT_END = /^--+!?>$/;
+const PHP_START = /^<\?(?:php|=)/i;
+
+const DECLARATION_END_PATTERNS: Record<DeclarationEnd, {
+  readonly pending?: RegExp;
+  readonly complete: RegExp 
+}> = {
+  ']]>': {
+    pending: /^\]+$/,
+    complete: /^\]\]+>$/ 
+  },
+  '?>': {
+    pending: /^\?+$/,
+    complete: /^\?+>$/ 
+  },
+  '>': {
+    complete: /^>$/ 
+  },
+};
+
 const ABRUPT_EMPTY_COMMENT_END: ReadonlySet<string> = new Set(['>', '->']);
 
 export function parse(chars: CharsBuffer, state: TokenizerState) {
+  const end = state.contextParams[TokenizerContextTypes.CommentContent]?.end ?? '-->';
+
+  if (end === '-->') {
+    return parseCommentContent(chars, state);
+  }
+
+  parseDeclarationContent(chars, state, end);
+}
+
+function parseDeclarationContent(chars: CharsBuffer, state: TokenizerState, end: DeclarationEnd) {
+  const value = chars.value();
+  const { pending, complete } = DECLARATION_END_PATTERNS[end];
+
+  if (complete.test(value)) {
+    moveIntoContentExceptLast(state, end.length);
+
+    return parseCommentClose(state, end.length);
+  }
+
+  if (pending?.test(value)) {
+    state.sourceCode.next();
+
+    return;
+  }
+
+  readAsContent(state);
+}
+
+function parseCommentContent(chars: CharsBuffer, state: TokenizerState) {
   const value = chars.value();
   const isAtCommentStart = !state.accumulatedContent.first();
 
@@ -56,13 +106,18 @@ function parseCommentClose(state: TokenizerState, closeLength: number) {
   state.sourceCode.next();
 }
 
-export function handleContentEnd(state: TokenizerState) {
-  const openRange = state.contextParams[TokenizerContextTypes.CommentContent]?.openRange;
+function isPhp([start]: Range, state: TokenizerState): boolean {
+  return PHP_START.test(state.sourceCode.source.slice(start));
+}
 
-  if (openRange) {
+export function handleContentEnd(state: TokenizerState) {
+  const comment = state.contextParams[TokenizerContextTypes.CommentContent];
+
+  if (comment && !isPhp(comment.openRange, state)) {
     reportError(state, {
       code: 'eof-in-comment',
-      range: openRange 
+      end: comment.end,
+      range: comment.openRange 
     });
   }
 

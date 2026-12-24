@@ -1,9 +1,12 @@
 import type { OpenRawTextElement, OpenTag } from './open-node.js';
 import type { Range } from './range.js';
 
+export type CommentEnd = '-->' | ']]>' | '?>' | '>';
+
 export type ParseError =
   | {
     code: 'eof-in-comment';
+    end: CommentEnd;
     range: Range 
   }
   | {
@@ -37,4 +40,5 @@ export type ParseError =
 
 export type OpenTagCharacterErrorCode =
   | 'unexpected-character-in-attribute-name'
-  | 'unexpected-character-in-unquoted-attribute-value';
+  | 'unexpected-character-in-unquoted-attribute-value'
+  | 'unexpected-equals-sign-before-attribute-name';

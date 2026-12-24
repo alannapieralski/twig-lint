@@ -198,15 +198,13 @@ function closeRawTextElement(
   }
 }
 
-function startAttribute(
-  token: TokenOf<TokenTypes.AttributeKey | TokenTypes.AttributeAssignment>,
-  state: TreeState,
-): OpenAttribute {
+function readAttributeKey(token: TokenOf<TokenTypes.AttributeKey>, state: TreeState): void {
   const element = currentNodeOf(state);
 
   const attribute: OpenAttribute = {
     type: NodeTypes.Attribute,
     ...copyPosition(token),
+    key: createNodeFrom(token),
   };
 
   if ('openStart' in element) {
@@ -214,33 +212,15 @@ function startAttribute(
   }
 
   state.openAttribute = attribute;
-
-  return attribute;
 }
 
-function readAttributeKey(token: TokenOf<TokenTypes.AttributeKey>, state: TreeState): void {
-  const attribute = startAttribute(token, state);
-
-  attribute.key = createNodeFrom(token);
-}
-
-function readAttributeAssignment(token: TokenOf<TokenTypes.AttributeAssignment>, state: TreeState): void {
-  if (!state.openAttribute || state.openAttribute.value) {
-    startAttribute(token, state);
-  }
+function ignoreToken(): void {
+  return undefined;
 }
 
 function readAttributeStartWrapper(token: TokenOf<TokenTypes.AttributeValueWrapperStart>, state: TreeState): void {
-  const attribute = state.openAttribute;
-
-  if (!attribute) {
-    return;
-  }
-
-  attribute.startWrapper = createNodeFrom(token);
-
-  if (!attribute.key) {
-    Object.assign(attribute, copyPosition(token));
+  if (state.openAttribute) {
+    state.openAttribute.startWrapper = createNodeFrom(token);
   }
 }
 
@@ -367,7 +347,7 @@ const TOKEN_HANDLERS: TokenHandlers = {
   [TokenTypes.StyleTagContent]: readRawText,
   [TokenTypes.CloseStyleTag]: closeRawTextElement,
   [TokenTypes.AttributeKey]: readAttributeKey,
-  [TokenTypes.AttributeAssignment]: readAttributeAssignment,
+  [TokenTypes.AttributeAssignment]: ignoreToken,
   [TokenTypes.AttributeValueWrapperStart]: readAttributeStartWrapper,
   [TokenTypes.AttributeValue]: readAttributeValue,
   [TokenTypes.AttributeValueWrapperEnd]: readAttributeEndWrapper,

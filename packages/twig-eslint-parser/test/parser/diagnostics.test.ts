@@ -85,6 +85,62 @@ describe('eof-in-comment', () => {
   });
 });
 
+describe('declarations', () => {
+  it.each([
+    ['<![CDATA[ a > b <b class=\'c\'>d</b> ]] ]]]><p>x</p>', '<![CDATA[', ' a > b <b class=\'c\'>d</b> ]] ]', ']]>'],
+    ['<?xml version="{{ "1>" }}"?><p>x</p>', '<?', 'xml version="{{ "1>" }}"', '?>'],
+    ['<?php $a->b(); ?><p>x</p>', '<?', 'php $a->b(); ', '?>'],
+    ['<!foo "a"><p>x</p>', '<!', 'foo "a"', '>'],
+    ['<!-a><p>x</p>', '<!', '-a', '>'],
+    ['<!{{ a }}><p>x</p>', '<!', '{{ a }}', '>'],
+    ['<!-- a --><p>x</p>', '<!--', ' a ', '-->'],
+  ])('reads %s as a comment followed by an element', (code, open, value, close) => {
+    const [document] = parseForESLint(code).ast.body;
+
+    expect(document).toMatchObject({
+      children: [{
+        type: 'Comment',
+        open: {
+          value: open 
+        },
+        value: {
+          value 
+        },
+        close: {
+          value: close 
+        } 
+      }, {
+        type: 'Tag',
+        name: 'p' 
+      }] 
+    });
+
+    expect(codesOf(code)).toEqual([]);
+  });
+
+  it.each(['<?php\n\n$a->b(\'<div>\');\n', '<?PHP echo 1;', '<?= $a'])('stays quiet for PHP that runs to the end of the file, which PHP allows: %j', (code) => {
+    expect(codesOf(code)).toEqual([]);
+  });
+
+  it('gives ESLint only <!-- --> comments, and the Twig comments inside other declarations', () => {
+    const comments = parseForESLint('<!eslint-disable><![CDATA[ {# eslint-disable-line #} ]]><!-- a -->').ast.comments;
+
+    expect(comments?.map((comment) => comment.value.trim())).toEqual(['eslint-disable-line', 'a']);
+  });
+
+  it.each([
+    ['<![CDATA[ a', ']]>'],
+    ['<?xml a>', '?>'],
+    ['<!foo', '>'],
+    ['<!-- a', '-->'],
+  ])('says how to end %s', (code, end) => {
+    const [diagnostic] = diagnosticsOf(code);
+
+    expect(diagnostic?.code).toBe('eof-in-comment');
+    expect(diagnostic?.message).toContain(`never ends with "${end}"`);
+  });
+});
+
 describe('a / that does not end the tag', () => {
   it.each(['<div/ class="x"\n  id="y">z</div>', '<img src="a" / >', '<div {% if a %}/{% endif %} class="x">y</div>'])('is ignored, as a browser ignores it, and not reported: %j', (code) => {
     expect(codesOf(code)).toEqual([]);
@@ -136,8 +192,47 @@ describe('duplicate-attribute', () => {
     expect(codesOf('<li class="a\' data-x="y" class="z">x</li>')).toEqual(['unexpected-character-in-attribute-name']);
   });
 
-  it('never compares an attribute with a value but no name', () => {
-    expect(codesOf('<div class="a" =b =b>x</div>')).toEqual([]);
+  it('never compares attributes on a tag with a stray =', () => {
+    expect(codesOf('<div class="a" =b =b>x</div>')).toEqual(['unexpected-equals-sign-before-attribute-name']);
+  });
+});
+
+describe('unexpected-equals-sign-before-attribute-name', () => {
+  it.each([
+    ['<a =b>x</a>', ['=b']],
+    ['<div ={ attributes }}>x</div>', ['={', 'attributes', '}}']],
+    ['<a class="x" = "b">y</a>', ['class', '=', '"b"']],
+    ['<a class="x"="b">y</a>', ['class', '="b"']],
+    ['<a class=x =b>y</a>', ['class', '=b']],
+    ['<a lang/=en>x</a>', ['lang', '=en']],
+    ['<a lang / = "b">x</a>', ['lang', '=', '"b"']],
+    ['<a lang /{# note #}=en>x</a>', ['lang', '=en']],
+  ])('reads a = with no name before it as the start of a name, as a browser does: %s', (code, names) => {
+    const [document] = parseForESLint(code).ast.body as unknown as {
+      children: {
+        attributes: {
+          key: {
+            value: string 
+          } 
+        }[] 
+      }[] 
+    }[];
+
+    expect(document?.children[0]?.attributes.map((attribute) => attribute.key.value)).toEqual(names);
+    expect(codesOf(code)).toEqual(['unexpected-equals-sign-before-attribute-name']);
+  });
+
+  it.each([
+    '<a class = "b">x</a>',
+    '<a class\n= b>x</a>',
+    '<a {{ name }}="b">x</a>',
+    '<a class{# note #}="b">x</a>',
+    '<option selected{% if xml %}="selected"{% endif %}>x</option>',
+    '<a href=?a=b>x</a>',
+    '<a href="b" / title="c">x</a>',
+    '<a href="b" /{% if a %}="c"{% endif %}>x</a>',
+  ])('stays quiet when a name or a Twig tag comes before the =: %s', (code) => {
+    expect(codesOf(code)).toEqual([]);
   });
 });
 

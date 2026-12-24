@@ -7,6 +7,7 @@ export const DIAGNOSTIC_CODES = [
   'eof-in-tag',
   'unexpected-character-in-attribute-name',
   'unexpected-character-in-unquoted-attribute-value',
+  'unexpected-equals-sign-before-attribute-name',
   'x-invalid-end-tag',
   'x-misplaced-twig-tag',
   'x-unclosed-element',
@@ -55,12 +56,19 @@ function describeInvalidEndTag(error: Extract<ParseError, {
   return `${writtenEndTag} does not match the open ${openTagTextOf(error.openElement, text)}. Remove it or correct its name.`;
 }
 
+function describeUnfinishedComment({ end }: Extract<ParseError, {
+  code: 'eof-in-comment' 
+}>): string {
+  return `This comment never ends with "${end}", so the rest of the file is read as part of it. Add the "${end}".`;
+}
+
 export const MARKUP_ERROR_MESSAGES: MarkupErrorMessages = {
   'duplicate-attribute': (error, text) => `The attribute "${text.slice(...error.range).toLowerCase()}" is already set on this tag. Browsers ignore every one after the first.`,
-  'eof-in-comment': () => 'This comment never ends with "-->", so the rest of the file is read as part of it. Add the "-->".',
+  'eof-in-comment': describeUnfinishedComment,
   'eof-in-tag': () => 'This tag never ends with ">", so the markup after it is read as part of the tag. Add the ">".',
   'unexpected-character-in-attribute-name': () => 'An attribute name contains a quote or "<", so an attribute value was probably quoted wrongly. Check the quotes before it.',
   'unexpected-character-in-unquoted-attribute-value': () => 'An unquoted attribute value contains a quote or "<", so the tag takes in the markup after it. Quote the value or close the tag.',
+  'unexpected-equals-sign-before-attribute-name': () => 'An open tag has a "=" with no attribute name before it. Add the name or remove the "=".',
   'x-invalid-end-tag': describeInvalidEndTag,
   'x-unclosed-element': (error, text) => `${openTagTextOf(error.element, text)} is never closed. Add its closing tag.`,
 };

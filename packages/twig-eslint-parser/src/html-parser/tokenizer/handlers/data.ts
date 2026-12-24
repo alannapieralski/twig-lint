@@ -6,7 +6,7 @@ import {
   reportEndOfInputInTag,
   startOfDecisionBuffer,
 } from '../../utils/index.js';
-import type { Range, TemplateKind, TokenizerState } from '../../types/index.js';
+import type { CommentEnd, Range, TemplateKind, TokenizerState } from '../../types/index.js';
 import type { CharsBuffer } from '../chars-buffer.js';
 
 type MarkupStartContext =
@@ -14,7 +14,8 @@ type MarkupStartContext =
   | TokenizerContextTypes.CloseTag
   | TokenizerContextTypes.DoctypeOpen;
 
-const COMMENT_START = '<!--';
+const COMMENT_ENDS: ReadonlyMap<string, CommentEnd> = new Map([['<!--', '-->'], ['<![CDATA[', ']]>'], ['<?', '?>']]);
+const DOCTYPE_START = '<!DOCTYPE';
 const OPEN_TAG_START_PATTERN = /^<[a-zA-Z]/;
 
 export function parse(chars: CharsBuffer, state: TokenizerState) {
@@ -28,24 +29,24 @@ export function parse(chars: CharsBuffer, state: TokenizerState) {
     return startMarkup(state, TokenizerContextTypes.CloseTag);
   }
 
-  if (value === '<' || value === '<!' || value === '<!-') {
-    state.sourceCode.next();
+  const commentEnd = COMMENT_ENDS.get(value);
 
-    return;
+  if (commentEnd) {
+    return parseCommentOpen(state, commentEnd);
   }
 
-  if (value === COMMENT_START) {
-    return parseCommentOpen(state);
-  }
-
-  if (isIncompleteDoctype(value)) {
-    state.sourceCode.next();
-
-    return;
-  }
-
-  if (value.toUpperCase() === '<!DOCTYPE') {
+  if (value.toUpperCase() === DOCTYPE_START) {
     return startMarkup(state, TokenizerContextTypes.DoctypeOpen);
+  }
+
+  if (value === '<!' && !isAtKnownDeclaration(state)) {
+    return parseCommentOpen(state, '>');
+  }
+
+  if (value === '<' || value.startsWith('<!')) {
+    state.sourceCode.next();
+
+    return;
   }
 
   readAsContent(state);
@@ -89,21 +90,14 @@ function startMarkup(state: TokenizerState, context: MarkupStartContext) {
   state.sourceCode.next();
 }
 
-function isIncompleteDoctype(chars: string) {
-  const charsUpperCase = chars.toUpperCase();
+function isAtKnownDeclaration(state: TokenizerState): boolean {
+  const start = startOfDecisionBuffer(state);
+  const upcoming = state.sourceCode.source.slice(start, start + DOCTYPE_START.length);
 
-  return (
-    charsUpperCase === '<!' ||
-    charsUpperCase === '<!D' ||
-    charsUpperCase === '<!DO' ||
-    charsUpperCase === '<!DOC' ||
-    charsUpperCase === '<!DOCT' ||
-    charsUpperCase === '<!DOCTY' ||
-    charsUpperCase === '<!DOCTYP'
-  );
+  return upcoming.startsWith('<!--') || upcoming === '<![CDATA[' || upcoming.toUpperCase() === DOCTYPE_START;
 }
 
-function parseCommentOpen(state: TokenizerState) {
+function parseCommentOpen(state: TokenizerState, end: CommentEnd) {
   pushTextBeforeMarkup(state);
 
   const range: Range = [startOfDecisionBuffer(state), state.sourceCode.index() + 1];
@@ -120,7 +114,8 @@ function parseCommentOpen(state: TokenizerState) {
   state.currentContext = TokenizerContextTypes.CommentContent;
 
   state.contextParams[TokenizerContextTypes.CommentContent] = {
-    openRange: range 
+    openRange: range,
+    end 
   };
 
   state.sourceCode.next();
