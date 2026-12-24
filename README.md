@@ -154,7 +154,8 @@ npm run release
 
 release-it will:
 
-1. Check the npm login, then run the lexer drift check, typechecks and all tests.
+1. Check the npm login, then run the lexer drift check, typechecks, all tests and
+   `npm run corpus -- --slow --strict`, which needs your `corpus.config.json`.
 2. Work out the next version from the commits since the last `v*` tag (`fix` is a patch, `feat` a
    minor, a breaking change a major) and ask you to confirm it.
 3. Write `CHANGELOG.md`, bump the root and every package to that version, point both plugins at
