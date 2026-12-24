@@ -1,30 +1,18 @@
 import { TokenizerContextTypes, TokenTypes } from '../../constants/index.js';
 import {
-  calculateTokenPosition,
-  createParts,
   isCharacterThatBreaksAnAttribute,
   isWhitespace,
   pushContentAtEndOfInput,
-  readTemplateAsContent,
+  pushContentToken,
+  readAsContent,
   reportCharacterInOpenTag,
   reportEndOfInputInTag,
 } from '../../utils/index.js';
 import type { CharsBuffer } from '../chars-buffer.js';
 import type { TemplateKind, TokenizerState } from '../../types/index.js';
 
-export function parseValueEnd(state: TokenizerState) {
-  const position = calculateTokenPosition(state, {
-    keepBuffer: false 
-  });
-
-  state.tokens.push({
-    type: TokenTypes.AttributeValue,
-    value: state.accumulatedContent.value(),
-    range: position.range,
-    loc: position.loc,
-    parts: createParts(state, TokenTypes.AttributeValue),
-  });
-
+function parseValueEnd(state: TokenizerState) {
+  pushContentToken(state, TokenTypes.AttributeValue);
   state.accumulatedContent.clear();
   state.decisionBuffer.clear();
   state.currentContext = TokenizerContextTypes.Attributes;
@@ -38,7 +26,7 @@ export function parseTemplate(kind: TemplateKind, state: TokenizerState) {
     };
   }
 
-  readTemplateAsContent(kind, state);
+  readAsContent(state);
 }
 
 export function parse(chars: CharsBuffer, state: TokenizerState) {
@@ -52,9 +40,7 @@ export function parse(chars: CharsBuffer, state: TokenizerState) {
     reportCharacterInOpenTag(state, 'unexpected-character-in-unquoted-attribute-value', state.sourceCode.index());
   }
 
-  state.accumulatedContent.concatBuffer(state.decisionBuffer);
-  state.decisionBuffer.clear();
-  state.sourceCode.next();
+  readAsContent(state);
 }
 
 export function handleContentEnd(state: TokenizerState) {

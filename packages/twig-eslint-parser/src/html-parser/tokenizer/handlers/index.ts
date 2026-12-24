@@ -1,5 +1,3 @@
-import type { TokenizeHandler } from '../../types/index.js';
-
 export * as attributeKey from './attribute-key.js';
 
 export * as attributeValueBare from './attribute-value-bare.js';
@@ -22,16 +20,12 @@ export * as doctypeAttributeWrapped from './doctype-attribute-wrapped.js';
 
 export * as doctypeAttributes from './doctype-attributes.js';
 
-export * as DoctypeClose from './doctype-end.js';
+export * as doctypeClose from './doctype-end.js';
 
-export * as DoctypeOpen from './doctype-start.js';
+export * as doctypeOpen from './doctype-start.js';
 
 export * as openTagEnd from './open-tag-end.js';
 
 export * as openTagStart from './open-tag-start.js';
 
 export * as rawText from './raw-text.js';
-
-export const noop: TokenizeHandler = {
-  parse: () => void 0,
-};

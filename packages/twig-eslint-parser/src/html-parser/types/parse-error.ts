@@ -1,4 +1,4 @@
-import type { ScriptTagNode, StyleTagNode, TagNode } from './node.js';
+import type { OpenRawTextElement, OpenTag } from './open-node.js';
 import type { Range } from './range.js';
 
 export type ParseError =
@@ -26,13 +26,13 @@ export type ParseError =
     code: 'x-invalid-end-tag';
     range: Range;
     name: string;
-    openElement?: TagNode;
-    selfClosedElement?: TagNode 
+    openElement?: OpenTag | undefined;
+    selfClosedElement?: OpenTag | undefined 
   }
   | {
     code: 'x-unclosed-element';
     range: Range;
-    element: TagNode | ScriptTagNode | StyleTagNode 
+    element: OpenTag | OpenRawTextElement 
   };
 
 export type OpenTagCharacterErrorCode =

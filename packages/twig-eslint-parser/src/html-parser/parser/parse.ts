@@ -1,18 +1,14 @@
-import { constructTree } from '../tree-constructor/index.js';
-import { tokenize } from '../tokenizer/index.js';
-import { clearParent } from '../utils/index.js';
-import { defaultTokenAdapter } from '../token-adapter/index.js';
-import type { ParseResult } from '../types/index.js';
-import type { Options } from '../types/parse.js';
+import { constructTree } from '../tree-constructor/construct-tree.js';
+import { tokenize } from '../tokenizer/tokenize.js';
+import type { ParseOptions, ParseResult } from '../types/index.js';
 
-export function parse(html: string, options?: Options): ParseResult {
-  const tokenAdapter = (options && options.tokenAdapter) || defaultTokenAdapter;
-  const { state: tokenizerState, tokens } = tokenize(html, tokenAdapter, options);
-  const { state: treeState, ast } = constructTree(tokens, options?.voidElements);
+export function parse(html: string, options: ParseOptions): ParseResult {
+  const { tokens, errors: tokenErrors } = tokenize(html, options);
+  const { ast, errors: treeErrors } = constructTree(tokens, options.voidElements);
 
   return {
-    ast: clearParent(ast),
+    ast,
     tokens,
-    errors: [...tokenizerState.errors, ...treeState.errors],
+    errors: [...tokenErrors, ...treeErrors],
   };
 }

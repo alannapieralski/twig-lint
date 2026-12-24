@@ -40,7 +40,7 @@
   "scripts": {
     "build": "tsc -b tsconfig.build.json",
     "prepack": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\" && npm run build",
-    "typecheck": "tsc -b tsconfig.lexer.json tsconfig.html-parser.json && tsc -p tsconfig.json",
+    "typecheck": "tsc -b tsconfig.lexer.json && tsc -p tsconfig.json",
     "test": "vitest run",
     "test:upstream": "node scripts/vendor.ts --test",
     "golden:twig": "php tools/twig-oracle/tokenize.php test/fixtures/twig && php tools/twig-oracle/parse.php test/fixtures/twig",

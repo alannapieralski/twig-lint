@@ -1,55 +1,59 @@
 import type { TokenizerContextTypes, TokenTypes } from '../constants/index.js';
 import type { CharsBuffer } from '../tokenizer/chars-buffer.js';
 import type { SourceCode } from '../tokenizer/source-code.js';
-import type { TemplateInfo } from './template.js';
+import type { TemplateKind } from './template.js';
 import type { ParseError } from './parse-error.js';
 import type { Range } from './range.js';
 import type { AnyToken } from './token.js';
-import type { TokenAdapter } from './token-adapter.js';
 
 type ContextParams = {
   [TokenizerContextTypes.AttributeValueWrapped]?: {
     wrapper: string;
-  };
+  } | undefined;
   [TokenizerContextTypes.Attributes]?: {
     tagName: string;
     attributeNameRanges: Map<string, Range>;
-  };
+  } | undefined;
   [TokenizerContextTypes.OpenTagEnd]?: {
     tagName: string;
-  };
+  } | undefined;
   [TokenizerContextTypes.DoctypeAttributeWrapped]?: {
     wrapper: string;
-  };
+  } | undefined;
   [TokenizerContextTypes.RawText]?: {
     tagName: string;
     contentType: TokenTypes.ScriptTagContent | TokenTypes.StyleTagContent | TokenTypes.RawContent;
     closeType: TokenTypes.CloseScriptTag | TokenTypes.CloseStyleTag | TokenTypes.CloseTag;
-  };
+  } | undefined;
   [TokenizerContextTypes.AttributeValueBare]?: {
     isAfterTwigTag: boolean;
-  };
+  } | undefined;
   [TokenizerContextTypes.CommentContent]?: {
     openRange: Range;
-  };
+  } | undefined;
   [TokenizerContextTypes.CloseTag]?: {
     closeType: TokenTypes.CloseScriptTag | TokenTypes.CloseStyleTag | TokenTypes.CloseTag;
-  };
+  } | undefined;
 };
 
 export type TokenizerState = {
-  mode: 'template' | 'default';
   currentContext: TokenizerContextTypes;
   contextParams: ContextParams;
+  /** What was read since the last decision, held back until the current state knows what it is. */
   decisionBuffer: CharsBuffer;
+  /** What is already known to belong to the token being read. */
   accumulatedContent: CharsBuffer;
-  templateInfos: TemplateInfo[];
-  rawContentTags?: string[];
-  tokenAdapter: TokenAdapter;
+  rawContentTags: readonly string[];
   sourceCode: SourceCode;
-  tagStart?: number;
+  tagStart: number;
   errors: ParseError[];
-  tokens: {
-    push(token: AnyToken): void;
-  };
+  tokens: AnyToken[];
 };
+
+export interface TokenizeHandler {
+  parse(chars: CharsBuffer, state: TokenizerState): void;
+  /** Reads one whole Twig block. A state without it takes the block in as content. */
+  parseTemplate?(kind: TemplateKind, state: TokenizerState): void;
+  /** Runs when the input ends in this state. States that never wait for more input have none. */
+  handleContentEnd?(state: TokenizerState): void;
+}

@@ -3,14 +3,22 @@ import { groupTwigBlocks } from '../../src/twig/blocks.js';
 import { tokenizeTwig } from '../../src/twig/tokens.js';
 import { parseHtmlDocument } from '../../src/html/program.js';
 import { REWRITES, checkRewritesKeepTheTree } from './metamorphic.js';
+import type { TemplateInfo } from '../../src/html-parser/types/index.js';
 import type { TreeParser } from './metamorphic.js';
 
 const parseWithoutTwigKinds: TreeParser = (source) => {
   const twigBlocks = groupTwigBlocks(tokenizeTwig(source));
-  const templateInfos = twigBlocks.map((block): [number, number] => [block.start, block.end]);
+
+  const templateInfos = twigBlocks.map(({ start, end }): TemplateInfo => ({
+    open: [start, start + 2],
+    close: [end - 2, end],
+    kind: 'print' 
+  }));
 
   const program = parseHtmlDocument(source, {
-    templateInfos 
+    templateInfos,
+    rawContentTags: [],
+    voidElements: [] 
   }).program;
 
   return {

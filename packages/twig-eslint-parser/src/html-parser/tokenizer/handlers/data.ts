@@ -1,7 +1,18 @@
 import { TokenizerContextTypes, TokenTypes } from '../../constants/index.js';
-import { calculateTokenPosition, createParts, pushContentAtEndOfInput, readTemplateAsContent, reportEndOfInputInTag } from '../../utils/index.js';
-import type { Range, AnyToken, TemplateKind, TokenizerState } from '../../types/index.js';
+import {
+  pushContentAtEndOfInput,
+  pushContentToken,
+  readAsContent,
+  reportEndOfInputInTag,
+  startOfDecisionBuffer,
+} from '../../utils/index.js';
+import type { Range, TemplateKind, TokenizerState } from '../../types/index.js';
 import type { CharsBuffer } from '../chars-buffer.js';
+
+type MarkupStartContext =
+  | TokenizerContextTypes.OpenTagStart
+  | TokenizerContextTypes.CloseTag
+  | TokenizerContextTypes.DoctypeOpen;
 
 const COMMENT_START = '<!--';
 const OPEN_TAG_START_PATTERN = /^<[a-zA-Z]/;
@@ -10,11 +21,11 @@ export function parse(chars: CharsBuffer, state: TokenizerState) {
   const value = chars.value();
 
   if (OPEN_TAG_START_PATTERN.test(value)) {
-    return parseOpeningCornerBraceWithText(state);
+    return startMarkup(state, TokenizerContextTypes.OpenTagStart);
   }
 
   if (value === '</') {
-    return parseOpeningCornerBraceWithSlash(state);
+    return startMarkup(state, TokenizerContextTypes.CloseTag);
   }
 
   if (value === '<' || value === '<!' || value === '<!-') {
@@ -34,26 +45,24 @@ export function parse(chars: CharsBuffer, state: TokenizerState) {
   }
 
   if (value.toUpperCase() === '<!DOCTYPE') {
-    return parseDoctypeOpen(state);
+    return startMarkup(state, TokenizerContextTypes.DoctypeOpen);
   }
 
-  state.accumulatedContent.concatBuffer(state.decisionBuffer);
-  state.decisionBuffer.clear();
-  state.sourceCode.next();
+  readAsContent(state);
 }
 
 export function parseTemplate(kind: TemplateKind, state: TokenizerState) {
   if (kind === 'print' && isAfterLoneOpeningCornerBrace(state.decisionBuffer)) {
-    return parseOpeningCornerBraceWithText(state);
+    return startMarkup(state, TokenizerContextTypes.OpenTagStart);
   }
 
-  readTemplateAsContent(kind, state);
+  readAsContent(state);
 }
 
 function isAfterLoneOpeningCornerBrace(chars: CharsBuffer): boolean {
   const [first, ...rest] = chars.getParts();
 
-  return rest.length === 1 && first?.isTemplate === false && first.value === '<';
+  return rest.length === 1 && first?.value === '<';
 }
 
 export function handleContentEnd(state: TokenizerState) {
@@ -65,43 +74,18 @@ export function handleContentEnd(state: TokenizerState) {
   pushContentAtEndOfInput(state, TokenTypes.Text);
 }
 
-function generateTextToken(state: TokenizerState): AnyToken {
-  const position = calculateTokenPosition(state, {
-    keepBuffer: false 
-  });
-
-  return {
-    type: TokenTypes.Text,
-    value: state.accumulatedContent.value(),
-    range: position.range,
-    loc: position.loc,
-    parts: createParts(state, TokenTypes.Text),
-  };
+function pushTextBeforeMarkup(state: TokenizerState) {
+  if (state.accumulatedContent.length() !== 0) {
+    pushContentToken(state, TokenTypes.Text);
+  }
 }
 
-function parseOpeningCornerBraceWithText(state: TokenizerState) {
+function startMarkup(state: TokenizerState, context: MarkupStartContext) {
   state.tagStart = startOfDecisionBuffer(state);
-
-  if (state.accumulatedContent.length() !== 0) {
-    state.tokens.push(generateTextToken(state));
-  }
-
+  pushTextBeforeMarkup(state);
   state.accumulatedContent.replace(state.decisionBuffer);
   state.decisionBuffer.clear();
-  state.currentContext = TokenizerContextTypes.OpenTagStart;
-  state.sourceCode.next();
-}
-
-function parseOpeningCornerBraceWithSlash(state: TokenizerState) {
-  state.tagStart = startOfDecisionBuffer(state);
-
-  if (state.accumulatedContent.length() !== 0) {
-    state.tokens.push(generateTextToken(state));
-  }
-
-  state.accumulatedContent.replace(state.decisionBuffer);
-  state.decisionBuffer.clear();
-  state.currentContext = TokenizerContextTypes.CloseTag;
+  state.currentContext = context;
   state.sourceCode.next();
 }
 
@@ -119,24 +103,15 @@ function isIncompleteDoctype(chars: string) {
   );
 }
 
-function startOfDecisionBuffer(state: TokenizerState): number {
-  return state.sourceCode.index() - (state.decisionBuffer.length() - 1);
-}
-
 function parseCommentOpen(state: TokenizerState) {
-  if (state.accumulatedContent.length() !== 0) {
-    state.tokens.push(generateTextToken(state));
-  }
+  pushTextBeforeMarkup(state);
 
-  const range: Range = [
-    state.sourceCode.index() - (COMMENT_START.length - 1),
-    state.sourceCode.index() + 1,
-  ];
+  const range: Range = [startOfDecisionBuffer(state), state.sourceCode.index() + 1];
 
   state.tokens.push({
     type: TokenTypes.CommentOpen,
     value: state.decisionBuffer.value(),
-    range: range,
+    range,
     loc: state.sourceCode.getLocationOf(range),
   });
 
@@ -148,18 +123,5 @@ function parseCommentOpen(state: TokenizerState) {
     openRange: range 
   };
 
-  state.sourceCode.next();
-}
-
-function parseDoctypeOpen(state: TokenizerState) {
-  state.tagStart = startOfDecisionBuffer(state);
-
-  if (state.accumulatedContent.length() !== 0) {
-    state.tokens.push(generateTextToken(state));
-  }
-
-  state.accumulatedContent.replace(state.decisionBuffer);
-  state.decisionBuffer.clear();
-  state.currentContext = TokenizerContextTypes.DoctypeOpen;
   state.sourceCode.next();
 }

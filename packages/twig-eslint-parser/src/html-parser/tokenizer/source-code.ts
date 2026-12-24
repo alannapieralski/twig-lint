@@ -1,91 +1,65 @@
-import {
-  computeLineStartOffsets,
-  getLineInfoFromOffsets,
-  getRange,
-} from '../utils/index.js';
-import { Chars, CharsType } from './chars.js';
+import { createOffsetLocator } from '../../source-text.js';
+import { Chars } from './chars.js';
 import type { Range, TemplateInfo } from '../types/index.js';
-import type { SourceLocation } from '../types/source-location.js';
+import type { SourceLocation } from '../../source-text.js';
 
+function splitIntoChars(source: string, templateInfos: readonly TemplateInfo[]): Chars[] {
+  const charsList: Chars[] = [];
+  let offset = 0;
+  let templateIndex = 0;
+
+  while (offset < source.length) {
+    const template = templateInfos[templateIndex];
+
+    if (template && template.open[0] <= offset && offset < template.close[1]) {
+      const range: Range = [template.open[0], template.close[1]];
+
+      charsList.push(new Chars(source.slice(...range), range, template));
+      templateIndex++;
+      offset = range[1];
+      continue;
+    }
+
+    charsList.push(new Chars(source.charAt(offset), [offset, offset + 1]));
+    offset++;
+  }
+
+  return charsList;
+}
+
+/** The source as a list of single HTML characters and whole Twig blocks, read one at a time. */
 export class SourceCode {
-  private charsList: Chars[];
+  private readonly charsList: readonly Chars[];
   private charsIndex = 0;
-  private lineStartOffsets: number[];
+  private readonly positionAt: ReturnType<typeof createOffsetLocator>;
 
   public constructor(
     public readonly source: string,
-    templateInfos: TemplateInfo[]
+    templateInfos: readonly TemplateInfo[]
   ) {
-    this.charsList = this.createCharsList(templateInfos);
-    this.lineStartOffsets = computeLineStartOffsets(source);
+    this.charsList = splitIntoChars(source, templateInfos);
+    this.positionAt = createOffsetLocator(source);
   }
 
   public getLocationOf(range: Range): SourceLocation {
     return {
-      start: getLineInfoFromOffsets(this.lineStartOffsets, range[0]),
-      end: getLineInfoFromOffsets(this.lineStartOffsets, range[1]),
+      start: this.positionAt(range[0]),
+      end: this.positionAt(range[1]),
     };
   }
 
-  public current(): Chars {
+  public current(): Chars | undefined {
     return this.charsList[this.charsIndex];
   }
 
-  public next() {
+  public next(): void {
     this.charsIndex++;
   }
 
-  public prev() {
-    this.charsIndex--;
-  }
+  /** The offset of the last character read, which at the end of the input is the last one of the source. */
+  public index(): number {
+    const endOfCurrent = this.current()?.range[1] ?? this.source.length;
 
-  public isEof() {
-    return this.charsIndex >= this.charsList.length;
-  }
-
-  public index() {
-    const current = this.current();
-
-    return current.range[1] - 1;
-  }
-
-  private createCharsList(templateInfo: TemplateInfo[]) {
-    const charsList: Chars[] = [];
-    let sourceIndex = 0;
-    let templateInfoIndex = 0;
-
-    while (sourceIndex < this.source.length) {
-      const info = templateInfo[templateInfoIndex];
-
-      if (info) {
-        const range = getRange(info);
-
-        if (range[0] <= sourceIndex && sourceIndex < range[1]) {
-          charsList.push(
-            new Chars(
-              CharsType.Template,
-              this.source.slice(range[0], range[1]),
-              [range[0], range[1]],
-              Array.isArray(info) ? undefined : info
-            )
-          );
-
-          templateInfoIndex++;
-          sourceIndex = range[1];
-          continue;
-        }
-      }
-
-      charsList.push(
-        new Chars(CharsType.HTML, this.source[sourceIndex], [
-          sourceIndex,
-          sourceIndex + 1,
-        ])
-      );
-
-      sourceIndex++;
-    }
-
-    return charsList;
+    return endOfCurrent - 1;
   }
 }

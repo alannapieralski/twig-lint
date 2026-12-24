@@ -1,12 +1,13 @@
 import { TokenizerContextTypes, TokenTypes } from '../../constants/index.js';
 import {
   calculateTokenPosition,
-  createParts,
   isCharacterThatBreaksAnAttribute,
   isWhitespace,
   moveIntoContentExceptLast,
+  pushContentToken,
   reportCharacterInOpenTag,
   reportEndOfInputInTag,
+  startOfDecisionBuffer,
 } from '../../utils/index.js';
 import type { CharsBuffer } from '../chars-buffer.js';
 import type { TemplateKind, TokenizerState } from '../../types/index.js';
@@ -69,24 +70,10 @@ function parseStandaloneTemplate(state: TokenizerState) {
   state.accumulatedContent.replace(state.decisionBuffer);
   state.decisionBuffer.clear();
 
-  const position = calculateTokenPosition(state, {
-    keepBuffer: false 
-  });
-
-  state.tokens.push({
-    type: TokenTypes.AttributeKey,
-    value: state.accumulatedContent.value(),
-    range: position.range,
-    loc: position.loc,
-    parts: createParts(state, TokenTypes.AttributeKey),
-  });
+  pushContentToken(state, TokenTypes.AttributeKey);
 
   state.accumulatedContent.clear();
   state.sourceCode.next();
-}
-
-function startOfDecisionBuffer(state: TokenizerState): number {
-  return state.sourceCode.index() - (state.decisionBuffer.length() - 1);
 }
 
 function ignoreStraySolidus(state: TokenizerState) {
@@ -94,14 +81,13 @@ function ignoreStraySolidus(state: TokenizerState) {
 }
 
 function parseTagEnd(state: TokenizerState) {
-  const tagName =
-    state.contextParams[TokenizerContextTypes.Attributes]?.tagName;
+  const tagName = state.contextParams[TokenizerContextTypes.Attributes]?.tagName ?? '';
 
   state.decisionBuffer.clear();
   state.currentContext = TokenizerContextTypes.OpenTagEnd;
 
   state.contextParams[TokenizerContextTypes.OpenTagEnd] = {
-    tagName: tagName! 
+    tagName 
   };
 
   state.contextParams[TokenizerContextTypes.Attributes] = undefined;

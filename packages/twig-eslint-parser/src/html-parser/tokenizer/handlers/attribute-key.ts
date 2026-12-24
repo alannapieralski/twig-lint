@@ -1,12 +1,10 @@
-import { TokenizerContextTypes } from '../../constants/index.js';
-import { TokenTypes } from '../../constants/token-types.js';
+import { TokenizerContextTypes, TokenTypes } from '../../constants/index.js';
 import {
-  calculateTokenPosition,
-  createParts,
   isCharacterThatBreaksAnAttribute,
   isWhitespace,
   pushContentAtEndOfInput,
-  readTemplateAsContent,
+  pushContentToken,
+  readAsContent,
   reportCharacterInOpenTag,
   reportError,
   reportEndOfInputInTag,
@@ -23,14 +21,12 @@ export function parse(chars: CharsBuffer, state: TokenizerState) {
     reportCharacterInOpenTag(state, 'unexpected-character-in-attribute-name', state.sourceCode.index());
   }
 
-  state.accumulatedContent.concatBuffer(state.decisionBuffer);
-  state.decisionBuffer.clear();
-  state.sourceCode.next();
+  readAsContent(state);
 }
 
 export function parseTemplate(kind: TemplateKind, state: TokenizerState) {
   if (kind === 'print') {
-    return readTemplateAsContent(kind, state);
+    return readAsContent(state);
   }
 
   parseKeyEnd(state);
@@ -49,7 +45,7 @@ function checkForRepeatedName(state: TokenizerState, name: string, range: Range)
   if (firstRange) {
     reportError(state, {
       code: 'duplicate-attribute',
-      tagStart: state.tagStart ?? 0,
+      tagStart: state.tagStart,
       range,
       firstRange 
     });
@@ -61,21 +57,11 @@ function checkForRepeatedName(state: TokenizerState, name: string, range: Range)
 }
 
 function parseKeyEnd(state: TokenizerState) {
-  const position = calculateTokenPosition(state, {
-    keepBuffer: false 
-  });
+  const keyRange = pushContentToken(state, TokenTypes.AttributeKey);
 
   if (!state.accumulatedContent.hasTemplate()) {
-    checkForRepeatedName(state, state.accumulatedContent.value().toLowerCase(), position.range);
+    checkForRepeatedName(state, state.accumulatedContent.value().toLowerCase(), keyRange);
   }
-
-  state.tokens.push({
-    type: TokenTypes.AttributeKey,
-    value: state.accumulatedContent.value(),
-    range: position.range,
-    loc: position.loc,
-    parts: createParts(state, TokenTypes.AttributeKey),
-  });
 
   state.accumulatedContent.clear();
   state.decisionBuffer.clear();

@@ -1,33 +1,15 @@
-import type { Range, TemplateWrapper } from '../types/index.js';
+import type { Range, TemplateInfo } from '../types/index.js';
 
-export enum CharsType {
-  HTML = 'HTML',
-  OpenTemplate = 'OpenTemplate',
-  Template = 'Template',
-  CloseTemplate = 'CloseTemplate',
-}
-
+/** A run of source text read as one unit: HTML characters, or one whole Twig block when it has a template. */
 export class Chars {
-  public isTemplate: boolean;
-  constructor(
-    public type: CharsType,
+  public constructor(
     public value: string,
     public range: Range,
-    public wrapper?: TemplateWrapper
-  ) {
-    this.isTemplate = type !== CharsType.HTML;
-  }
+    public readonly template?: TemplateInfo
+  ) {}
 
   public concat(chars: Chars): void {
     this.value += chars.value;
     this.range[1] = chars.range[1];
-  }
-
-  public equals(chars: string): boolean {
-    return this.value === chars;
-  }
-
-  public length() {
-    return this.value.length;
   }
 }

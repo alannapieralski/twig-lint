@@ -38,7 +38,6 @@ export default defineConfig([
       '.claude/**',
       '**/dist/**',
       '**/third_party/**',
-      'packages/twig-eslint-parser/src/html-parser/**',
       'packages/twig-eslint-parser/src/lexer/**',
     ],
   },
