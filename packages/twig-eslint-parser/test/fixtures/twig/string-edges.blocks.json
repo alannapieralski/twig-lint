@@ -3,135 +3,168 @@
     "blocks": [
         {
             "source": "{{ '{{' }}",
-            "error": null
+            "error": null,
+            "tree": "\"{{\""
         },
         {
             "source": "{{ '}}' }}",
-            "error": null
+            "error": null,
+            "tree": "\"}}\""
         },
         {
             "source": "{{ '{%' }}",
-            "error": null
+            "error": null,
+            "tree": "\"{%\""
         },
         {
             "source": "{{ '%}' }}",
-            "error": null
+            "error": null,
+            "tree": "\"%}\""
         },
         {
             "source": "{{ '{#' }}",
-            "error": null
+            "error": null,
+            "tree": "\"{#\""
         },
         {
             "source": "{{ '#}' }}",
-            "error": null
+            "error": null,
+            "tree": "\"#}\""
         },
         {
             "source": "{{ \"{{\" }}",
-            "error": null
+            "error": null,
+            "tree": "\"{{\""
         },
         {
             "source": "{{ \"}}\" }}",
-            "error": null
+            "error": null,
+            "tree": "\"}}\""
         },
         {
             "source": "{{ \"{%\" }}",
-            "error": null
+            "error": null,
+            "tree": "\"{%\""
         },
         {
             "source": "{{ \"%}\" }}",
-            "error": null
+            "error": null,
+            "tree": "\"%}\""
         },
         {
             "source": "{{ \"{#\" }}",
-            "error": null
+            "error": null,
+            "tree": "\"{#\""
         },
         {
             "source": "{{ \"#}\" }}",
-            "error": null
+            "error": null,
+            "tree": "\"#}\""
         },
         {
             "source": "{{ \"open #} close #{ name ~ '#}' } end\" }}",
-            "error": null
+            "error": null,
+            "tree": "((\"open #} close \" ~ (name ~ \"#}\")) ~ \" end\")"
         },
         {
             "source": "{% set label = '{% endset %}' %}",
-            "error": null
+            "error": null,
+            "tree": "label = \"{% endset %}\""
         },
         {
             "source": "{{ 'x }} y' }}",
-            "error": null
+            "error": null,
+            "tree": "\"x }} y\""
         },
         {
             "source": "{{ \"-}}\" ~ '~%}' ~ '-#}' }}",
-            "error": null
+            "error": null,
+            "tree": "((\"-}}\" ~ \"~%}\") ~ \"-#}\")"
         },
         {
             "source": "{{ 'spans\ntwo {{ lines }}' }}",
-            "error": null
+            "error": null,
+            "tree": "\"spans\\ntwo {{ lines }}\""
         },
         {
             "source": "{{ \"also\ntwo {% lines %}\" }}",
-            "error": null
+            "error": null,
+            "tree": "\"also\\ntwo {% lines %}\""
         },
         {
             "source": "{{ 'it\\'s' }}",
-            "error": null
+            "error": null,
+            "tree": "\"it's\""
         },
         {
             "source": "{{ 'a \\'quoted\\' word' }}",
-            "error": null
+            "error": null,
+            "tree": "\"a 'quoted' word\""
         },
         {
             "source": "{{ \"say \\\"hi\\\"\" }}",
-            "error": null
+            "error": null,
+            "tree": "\"say \\\"hi\\\"\""
         },
         {
             "source": "{{ 'double \"inside\" single' }}",
-            "error": null
+            "error": null,
+            "tree": "\"double \\\"inside\\\" single\""
         },
         {
             "source": "{{ \"single 'inside' double\" }}",
-            "error": null
+            "error": null,
+            "tree": "\"single 'inside' double\""
         },
         {
             "source": "{{ 'ends in a backslash \\\\' }}",
-            "error": null
+            "error": null,
+            "tree": "\"ends in a backslash \\\\\""
         },
         {
             "source": "{{ \"ends in a backslash \\\\\" }}",
-            "error": null
+            "error": null,
+            "tree": "\"ends in a backslash \\\\\""
         },
         {
             "source": "{{ 'backslash then quote \\\\\\'' }}",
-            "error": null
+            "error": null,
+            "tree": "\"backslash then quote \\\\'\""
         },
         {
             "source": "{{ \"escaped \\#{not interpolated}\" }}",
-            "error": null
+            "error": null,
+            "tree": "\"escaped #{not interpolated}\""
         },
         {
             "source": "{{ \"hex \\x41\\x4a\" }}",
-            "error": null
+            "error": null,
+            "tree": "\"hex AJ\""
         },
         {
             "source": "{{ 'tab\\there' }}",
-            "error": null
+            "error": null,
+            "tree": "\"tab\\there\""
         },
         {
             "source": "{{ \"#{ '}}' }\" }}",
-            "error": null
+            "error": null,
+            "tree": "\"}}\""
         },
         {
             "source": "{{ \"#{ \"#}\" }\" }}",
-            "error": null
+            "error": null,
+            "tree": "\"#}\""
         },
         {
             "source": "{{ \"a#b\" }}",
-            "error": null
+            "error": null,
+            "tree": "\"a#b\""
         },
         {
             "source": "{{ \"#\" }}",
-            "error": null
+            "error": null,
+            "tree": "\"#\""
         }
     ]
 }

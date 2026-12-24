@@ -3,18 +3,21 @@
 declare(strict_types=1);
 
 /**
- * Records what real Twig says about each block of a template, so that the parser's own verdicts can be compared with it.
+ * Records what real Twig says about each block of a template, so that the parser's own verdicts and trees can be
+ * compared with it.
  *
  * 1. findBlockSources() tokenises the template with Twig and cuts out the source of every {{ }} and {% %} block.
  * 2. describeBlock() parses each block on its own as Twig would inside a template: an opening tag is given its end
  *    tag, an end or middle tag the opening tag it belongs to in the template, and a block Twig only rejects when it
  *    stands alone is retried inside a child template. An end tag with no opening tag Twig accepts gets no verdict.
+ *    A block Twig accepts also gets the tree Twig builds for it, written by describe-tree.php.
  * 3. The result is written to <name>.blocks.json beside each fixture (or printed with --stdin for the corpus check).
  *
  * Unknown filters, functions and tests are accepted, because which ones exist depends on the extensions a site loads.
  */
 
 require __DIR__ . '/vendor/autoload.php';
+require __DIR__ . '/describe-tree.php';
 
 use Twig\Environment;
 use Twig\Error\SyntaxError;
@@ -34,10 +37,17 @@ if ($argc !== 2 || ($argv[1] !== '--stdin' && !is_dir($argv[1]))) {
     exit(1);
 }
 
-$environment = new Environment(new ArrayLoader([]));
-$environment->registerUndefinedFilterCallback(fn (string $name) => new TwigFilter($name, fn () => null));
-$environment->registerUndefinedFunctionCallback(fn (string $name) => new TwigFunction($name, fn () => null));
-$environment->registerUndefinedTestCallback(fn (string $name) => str_contains($name, ' ') ? false : new TwigTest($name, fn () => null));
+function createEnvironment(array $options = []): Environment
+{
+    $environment = new Environment(new ArrayLoader([]), $options);
+    $environment->registerUndefinedFilterCallback(fn (string $name) => new TwigFilter($name, fn () => null));
+    $environment->registerUndefinedFunctionCallback(fn (string $name) => new TwigFunction($name, fn () => null));
+    $environment->registerUndefinedTestCallback(fn (string $name) => str_contains($name, ' ') ? false : new TwigTest($name, fn () => null));
+
+    return $environment;
+}
+
+$environment = createEnvironment();
 $twigVersion = Environment::VERSION;
 
 function findBlockSources(Environment $environment, string $code): array
@@ -106,6 +116,14 @@ function withChildTemplateRetry(Environment $environment, string $code, ?string 
     return $error;
 }
 
+function createVerdict(Environment $environment, array $block, string $code, ?string $error): array
+{
+    $finalError = withChildTemplateRetry($environment, $code, $error);
+    $tree = $finalError === null ? describeTree($code, $block['tag']) : null;
+
+    return ['source' => $block['source'], 'error' => $finalError] + ($tree === null ? [] : ['tree' => $tree]);
+}
+
 // Parses one block as Twig would inside a template: an opening tag gets its end tag, and an end or middle tag its opening tag from the template.
 function describeBlock(Environment $environment, array $block, array &$openers): ?array
 {
@@ -119,14 +137,14 @@ function describeBlock(Environment $environment, array $block, array &$openers):
         $code = $openers[$openerIndex]['source'] . $source;
         $openers = array_slice($openers, 0, $openerIndex);
 
-        return ['source' => $source, 'error' => withChildTemplateRetry($environment, $code, findParseError($environment, $code))];
+        return createVerdict($environment, $block, $code, findParseError($environment, $code));
     }
     if ($tagName !== null && isset(PARENTS_OF_MIDDLE_TAG[$tagName])) {
         $openerIndex = findOpenerIndex($environment, $openers, PARENTS_OF_MIDDLE_TAG[$tagName]);
         $opener = $openerIndex === null ? ['source' => '{% if true %}', 'tag' => 'if'] : $openers[$openerIndex];
         $code = $opener['source'] . $source . '{% end' . $opener['tag'] . ' %}';
 
-        return ['source' => $source, 'error' => withChildTemplateRetry($environment, $code, findParseError($environment, $code))];
+        return createVerdict($environment, $block, $code, findParseError($environment, $code));
     }
     if ($tagName !== null) {
         $openers[] = $block;
@@ -138,7 +156,7 @@ function describeBlock(Environment $environment, array $block, array &$openers):
         $error = findParseError($environment, $code);
     }
 
-    return ['source' => $source, 'error' => withChildTemplateRetry($environment, $code, $error)];
+    return createVerdict($environment, $block, $code, $error);
 }
 
 function describeTemplate(Environment $environment, string $code): array

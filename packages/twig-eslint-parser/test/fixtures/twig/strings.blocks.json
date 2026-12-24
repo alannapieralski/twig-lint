@@ -3,63 +3,78 @@
     "blocks": [
         {
             "source": "{{ 'single' }}",
-            "error": null
+            "error": null,
+            "tree": "\"single\""
         },
         {
             "source": "{{ \"double\" }}",
-            "error": null
+            "error": null,
+            "tree": "\"double\""
         },
         {
             "source": "{{ '' }}",
-            "error": null
+            "error": null,
+            "tree": "\"\""
         },
         {
             "source": "{{ \"\" }}",
-            "error": null
+            "error": null,
+            "tree": "\"\""
         },
         {
             "source": "{{ 'it\\'s' }}",
-            "error": null
+            "error": null,
+            "tree": "\"it's\""
         },
         {
             "source": "{{ \"say \\\"hi\\\"\" }}",
-            "error": null
+            "error": null,
+            "tree": "\"say \\\"hi\\\"\""
         },
         {
             "source": "{{ 'back\\\\slash' }}",
-            "error": null
+            "error": null,
+            "tree": "\"back\\\\slash\""
         },
         {
             "source": "{{ \"tab\\tnew\\nline\" }}",
-            "error": null
+            "error": null,
+            "tree": "\"tab\\tnew\\nline\""
         },
         {
             "source": "{{ 'escaped \\\nnewline' }}",
-            "error": null
+            "error": null,
+            "tree": "\"escaped \\nnewline\""
         },
         {
             "source": "{{ \"escaped \\\nnewline\" }}",
-            "error": null
+            "error": null,
+            "tree": "\"escaped \\nnewline\""
         },
         {
             "source": "{{ \"a-#{b}-c\" }}",
-            "error": null
+            "error": null,
+            "tree": "((\"a-\" ~ b) ~ \"-c\")"
         },
         {
             "source": "{{ \"#{ a ~ \"nested #{b}\" }\" }}",
-            "error": null
+            "error": null,
+            "tree": "(a ~ (\"nested \" ~ b))"
         },
         {
             "source": "{{ \"hash # without brace\" }}",
-            "error": null
+            "error": null,
+            "tree": "\"hash # without brace\""
         },
         {
             "source": "{{ \"#{a}#{b}\" }}",
-            "error": null
+            "error": null,
+            "tree": "(a ~ b)"
         },
         {
             "source": "{{ 'no #{interpolation} in single quotes' }}",
-            "error": null
+            "error": null,
+            "tree": "\"no #{interpolation} in single quotes\""
         }
     ]
 }

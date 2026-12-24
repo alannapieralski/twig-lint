@@ -440,10 +440,285 @@
             "offset": 175
         },
         {
-            "type": "end of template",
+            "type": "begin of print statement",
             "value": "",
             "line": 3,
             "offset": 176
+        },
+        {
+            "type": "number",
+            "value": 0.0001,
+            "line": 3,
+            "offset": 179,
+            "end": 185
+        },
+        {
+            "type": "end of print statement",
+            "value": "",
+            "line": 3,
+            "offset": 186
+        },
+        {
+            "type": "text",
+            "value": " ",
+            "line": 3,
+            "offset": 188
+        },
+        {
+            "type": "begin of print statement",
+            "value": "",
+            "line": 3,
+            "offset": 189
+        },
+        {
+            "type": "number",
+            "value": 1.0e-5,
+            "line": 3,
+            "offset": 192,
+            "end": 199
+        },
+        {
+            "type": "end of print statement",
+            "value": "",
+            "line": 3,
+            "offset": 200
+        },
+        {
+            "type": "text",
+            "value": " ",
+            "line": 3,
+            "offset": 202
+        },
+        {
+            "type": "begin of print statement",
+            "value": "",
+            "line": 3,
+            "offset": 203
+        },
+        {
+            "type": "number",
+            "value": 1.0e-7,
+            "line": 3,
+            "offset": 206,
+            "end": 215
+        },
+        {
+            "type": "end of print statement",
+            "value": "",
+            "line": 3,
+            "offset": 216
+        },
+        {
+            "type": "text",
+            "value": " ",
+            "line": 3,
+            "offset": 218
+        },
+        {
+            "type": "begin of print statement",
+            "value": "",
+            "line": 3,
+            "offset": 219
+        },
+        {
+            "type": "number",
+            "value": 1.25e-7,
+            "line": 3,
+            "offset": 222,
+            "end": 229
+        },
+        {
+            "type": "end of print statement",
+            "value": "",
+            "line": 3,
+            "offset": 230
+        },
+        {
+            "type": "text",
+            "value": "\n",
+            "line": 3,
+            "offset": 232
+        },
+        {
+            "type": "begin of print statement",
+            "value": "",
+            "line": 4,
+            "offset": 233
+        },
+        {
+            "type": "number",
+            "value": 9007199254740993,
+            "line": 4,
+            "offset": 236,
+            "end": 252
+        },
+        {
+            "type": "end of print statement",
+            "value": "",
+            "line": 4,
+            "offset": 253
+        },
+        {
+            "type": "text",
+            "value": " ",
+            "line": 4,
+            "offset": 255
+        },
+        {
+            "type": "begin of print statement",
+            "value": "",
+            "line": 4,
+            "offset": 256
+        },
+        {
+            "type": "number",
+            "value": 99999999999999999,
+            "line": 4,
+            "offset": 259,
+            "end": 276
+        },
+        {
+            "type": "end of print statement",
+            "value": "",
+            "line": 4,
+            "offset": 277
+        },
+        {
+            "type": "text",
+            "value": " ",
+            "line": 4,
+            "offset": 279
+        },
+        {
+            "type": "begin of print statement",
+            "value": "",
+            "line": 4,
+            "offset": 280
+        },
+        {
+            "type": "number",
+            "value": 100000000000000000,
+            "line": 4,
+            "offset": 283,
+            "end": 301
+        },
+        {
+            "type": "end of print statement",
+            "value": "",
+            "line": 4,
+            "offset": 302
+        },
+        {
+            "type": "text",
+            "value": " ",
+            "line": 4,
+            "offset": 304
+        },
+        {
+            "type": "begin of print statement",
+            "value": "",
+            "line": 4,
+            "offset": 305
+        },
+        {
+            "type": "number",
+            "value": 1.2345678901234568e+20,
+            "line": 4,
+            "offset": 308,
+            "end": 329
+        },
+        {
+            "type": "end of print statement",
+            "value": "",
+            "line": 4,
+            "offset": 330
+        },
+        {
+            "type": "text",
+            "value": " ",
+            "line": 4,
+            "offset": 332
+        },
+        {
+            "type": "begin of print statement",
+            "value": "",
+            "line": 4,
+            "offset": 333
+        },
+        {
+            "type": "number",
+            "value": 10000000000000000,
+            "line": 4,
+            "offset": 336,
+            "end": 340
+        },
+        {
+            "type": "end of print statement",
+            "value": "",
+            "line": 4,
+            "offset": 341
+        },
+        {
+            "type": "text",
+            "value": " ",
+            "line": 4,
+            "offset": 343
+        },
+        {
+            "type": "begin of print statement",
+            "value": "",
+            "line": 4,
+            "offset": 344
+        },
+        {
+            "type": "number",
+            "value": 1.0e+17,
+            "line": 4,
+            "offset": 347,
+            "end": 351
+        },
+        {
+            "type": "end of print statement",
+            "value": "",
+            "line": 4,
+            "offset": 352
+        },
+        {
+            "type": "text",
+            "value": " ",
+            "line": 4,
+            "offset": 354
+        },
+        {
+            "type": "begin of print statement",
+            "value": "",
+            "line": 4,
+            "offset": 355
+        },
+        {
+            "type": "number",
+            "value": 1.5e+25,
+            "line": 4,
+            "offset": 358,
+            "end": 364
+        },
+        {
+            "type": "end of print statement",
+            "value": "",
+            "line": 4,
+            "offset": 365
+        },
+        {
+            "type": "text",
+            "value": "\n",
+            "line": 4,
+            "offset": 367
+        },
+        {
+            "type": "end of template",
+            "value": "",
+            "line": 5,
+            "offset": 368
         }
     ]
 }

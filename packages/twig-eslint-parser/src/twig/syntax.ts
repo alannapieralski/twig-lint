@@ -65,5 +65,5 @@ export const TAGS_WITH_VARYING_MARKUP: ReadonlySet<string> = new Set(['if', 'for
 export const TWIG_DELIMITERS = /\{\{|\}\}|\{%|%\}|\{#|#\}/g;
 
 export const TAGS_LEFT_UNCONVERTED: ReadonlySet<string> = new Set([
-  'apply', 'autoescape', 'deprecated', 'extends', 'flush', 'from', 'guard', 'import', 'sandbox', 'types', 'use',
+  'apply', 'autoescape', 'deprecated', 'flush', 'guard', 'sandbox', 'types',
 ]);

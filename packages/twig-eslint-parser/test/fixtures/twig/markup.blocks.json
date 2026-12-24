@@ -3,35 +3,43 @@
     "blocks": [
         {
             "source": "{% set classes = ['card', is_featured ? 'card--featured'] %}",
-            "error": null
+            "error": null,
+            "tree": "classes = {0: \"card\", 1: (is_featured ? \"card--featured\" : \"\")}"
         },
         {
             "source": "{{ attributes.addClass(classes) }}",
-            "error": null
+            "error": null,
+            "tree": "attributes[\"addClass\"](classes)"
         },
         {
             "source": "{{ attributes|without('role') }}",
-            "error": null
+            "error": null,
+            "tree": "attributes[\"without\"](\"role\")"
         },
         {
             "source": "{{ 'Main'|trans }}",
-            "error": null
+            "error": null,
+            "tree": "\"Main\"[\"trans\"]"
         },
         {
             "source": "{{ legend.attributes }}",
-            "error": null
+            "error": null,
+            "tree": "legend[\"attributes\"]"
         },
         {
             "source": "{{ create_attribute({'class': ['a', 'b']}) }}",
-            "error": null
+            "error": null,
+            "tree": "create_attribute({\"class\": {0: \"a\", 1: \"b\"}})"
         },
         {
             "source": "{% if id %}",
-            "error": null
+            "error": null,
+            "tree": "id"
         },
         {
             "source": "{{ id }}",
-            "error": null
+            "error": null,
+            "tree": "id"
         },
         {
             "source": "{% endif %}",
@@ -39,7 +47,8 @@
         },
         {
             "source": "{% if checked %}",
-            "error": null
+            "error": null,
+            "tree": "checked"
         },
         {
             "source": "{% endif %}",
@@ -47,55 +56,68 @@
         },
         {
             "source": "{{ level }}",
-            "error": null
+            "error": null,
+            "tree": "level"
         },
         {
             "source": "{{ level }}",
-            "error": null
+            "error": null,
+            "tree": "level"
         },
         {
             "source": "{{ html_element }}",
-            "error": null
+            "error": null,
+            "tree": "html_element"
         },
         {
             "source": "{{ element_attributes }}",
-            "error": null
+            "error": null,
+            "tree": "element_attributes"
         },
         {
             "source": "{{ html_element }}",
-            "error": null
+            "error": null,
+            "tree": "html_element"
         },
         {
             "source": "{{ tag|default('span') }}",
-            "error": null
+            "error": null,
+            "tree": "tag[\"default\"](\"span\")"
         },
         {
             "source": "{{ tag|default('span') }}",
-            "error": null
+            "error": null,
+            "tree": "tag[\"default\"](\"span\")"
         },
         {
             "source": "{{ '}}' }}",
-            "error": null
+            "error": null,
+            "tree": "\"}}\""
         },
         {
             "source": "{{ '{{' ~ '%}' }}",
-            "error": null
+            "error": null,
+            "tree": "(\"{{\" ~ \"%}\")"
         },
         {
             "source": "{{ modifier }}",
-            "error": null
+            "error": null,
+            "tree": "modifier"
         },
         {
             "source": "{{ src }}",
-            "error": null
+            "error": null,
+            "tree": "src"
         },
         {
             "source": "{{ alt|default('') }}",
-            "error": null
+            "error": null,
+            "tree": "alt[\"default\"](\"\")"
         },
         {
             "source": "{% set markup = '<div{{ attributes }}>' %}",
-            "error": null
+            "error": null,
+            "tree": "markup = \"<div{{ attributes }}>\""
         }
     ]
 }

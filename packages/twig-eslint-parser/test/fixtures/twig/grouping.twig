@@ -1,0 +1,12 @@
+{{ a - b - c }} {{ a / b * c }} {{ a ** b ** c }} {{ a ?? b ?? c }} {{ a ?: b ?: c }} {{ a ~ b ~ c }}
+{{ a + b * c }} {{ a * b + c }} {{ (a + b) * c }} {{ a ~ b + c }} {{ a .. b + c }} {{ a // b % c }} {{ a * b ** c }}
+{{ a or b and c }} {{ a and b or c }} {{ a xor b or c }} {{ a b-or b b-and c }} {{ a == b and c != d }} {{ a in b or c }}
+{{ not a and b }} {{ not a in b }} {{ not a is defined }} {{ not a ~ b }} {{ -a + b }} {{ -a.b }} {{ -a|abs }} {{ -a ** b }}
+{{ a ? b : c ? d : e }} {{ a ? b ? c : d : e }} {{ a or b ? c : d }} {{ a ? b : c or d }} {{ a ?: b ? c : d }} {{ a == 'x' ? 'y' : 'z' }}
+{{ a ?? b ~ c }} {{ a ~ b ?? c }} {{ a ?? b|upper }} {{ a ~ b|upper }} {{ (a ~ b)|upper }} {{ a.b ~ c|join(' ') }} {{ a|nl2br }} {{ a ~ b|spaceless }}
+{{ a is same as b ~ c }} {{ a is divisible by b + c }} {{ a is same as b or c }} {{ a is not defined and b }} {{ a ~ b is empty }}
+{{ [...a ~ b, c] }} {{ [...a ? b : c] }} {{ f(...a ?? b) }} {{ {...a, (b ~ c): d ~ e} }}
+{{ a|map((value, key) => value ~ key) }} {{ a|filter(v => v.x or v.y) }} {{ a|reduce((carry, v) => carry + v * 2, 0) }}
+{{ a?.b.c?.d }} {{ a.b?.c }} {{ a[b ~ c] }} {{ a[1:b + 2] }} {{ a.b(c ~ d, e: f or g) }} {{ "x#{a ~ b}y#{c}" ~ d }} {{ a + 12.5 - 3 }}
+{% set a, b = c ~ d, e or f %} {% if a or b and c %}{% elseif not a in b %}{% endif %} {% for k, v in a ?? [] %}{% endfor %}
+{% include a ~ '.twig' with b|merge({c: d}) %} {% embed a ? 'b' : 'c' with d ?? {} %}{% endembed %} {% with {a: b ~ c} %}{% endwith %} {% do a.b(c - d - e) %} {% block a b ~ c %}

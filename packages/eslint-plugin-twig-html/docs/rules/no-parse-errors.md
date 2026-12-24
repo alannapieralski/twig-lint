@@ -63,7 +63,7 @@ Codes without a prefix are the names the HTML specification gives the error. Cod
 | `x-invalid-end-tag` | A closing tag matches no open element. The message names the element that is open there, if any. | `<p>a</p></div>` |
 | `x-unclosed-element` | An element that needs a closing tag never gets one, including a `<script>`, `<style>`, `<textarea>` or `<title>` that takes in the rest of the file. | `<div><p>a</p>` |
 | `x-misplaced-twig-tag` | `{% else %}`, `{% elseif %}` or `{% plural %}` sits where Twig rejects it: `else` outside `if`, `for` and `guard`, `elseif` outside `if`, `plural` outside `trans`, or `else` and `elseif` after an `else`. | `{% if a %}{% else %}{% elseif b %}{% endif %}` |
-| `x-unparsed-twig` | Twig itself rejects a `{{ }}` or `{% %}` block, such as two values in a row, a missing comma between array items, a comma outside brackets, a `{% for %}` with no `in` or with an `if`, an end tag or `{% else %}` with something after it (`{% endif b %}`), or an `{% endblock %}` or `{% endmacro %}` naming a different block or macro from the one it closes. The parser reads the block with Twig's grammar, so the message is the one Twig gives. No other rule reads inside it. | `{{ title subtitle }}` |
+| `x-unparsed-twig` | The parser cannot read a `{{ }}` or `{% %}` block, such as one with two names or plain strings in a row, a missing comma between two of them in an array, a comma outside brackets, a `{% for %}` with no `in` or with an `if`, an end tag or `{% else %}` with something after it (`{% endif b %}`), or an `{% endblock %}` or `{% endmacro %}` naming a different block or macro from the one it closes. The message says what the parser found and what it expected. No other rule reads inside the block. | `{{ title subtitle }}` |
 
 Each open tag gets at most one report: `eof-in-tag` when the file ends inside it, otherwise the first
 problem in the order the tag is read. Duplicate attributes are
@@ -104,6 +104,16 @@ brackets, so a code can be switched off by name.
 
 - **Unknown Twig tags, filters, functions and tests.** Which ones exist depends on the extensions the
   site loads, such as Drupal's modules, so they cannot be known from the template.
+- **Twig that can be read but that Twig refuses to compile.** The rule reports blocks the parser cannot
+  read, and leaves the rest to Twig: assigning to a reserved name (`{% set true = 1 %}`), a macro
+  default that is not constant (`{% macro m(a = b) %}`), a `{% use %}` whose template is not a string,
+  a plain argument after a spread one (`f(...a, b)`), a macro argument named twice, destructuring into
+  something other than a variable (`{% do [a.b, c] = x %}`), an empty list of targets (`{{ [] = x }}`),
+  several targets around a body (`{% set a, b %}x{% endset %}`), a parameter after a variadic one
+  (`{% macro m(...a, b) %}`), an interpolated hash key without brackets (`{"a#{b}": 1}`), calling
+  something that is not a name (`'Hello ' (name)`, `['x' (b)]`, `a[0](1)`: a forgotten `~` or comma
+  before a bracket reads as a call), or `is defined` and `??` after anything
+  but a variable, attribute or constant (`a|trim ?? b`).
 - **Errors that stop the parser.** The parser throws, ESLint shows one parsing error for the file, and
   no rule runs: Twig that cannot be tokenised (an unclosed `{{`, `{%`, `{#`, bracket or string), Twig
   tags that do not pair up (a stray `{% endif %}`).
@@ -117,6 +127,7 @@ brackets, so a code can be switched off by name.
 - **Markup problems inside `{% if %}`, `{% for %}` and the other branching blocks are not reported**,
   because the parser reads every branch as one document.
 - A missing space between attributes is not reported.
+- A test with a two-word name that an extension adds, such as `a is instance of('X')`, is reported, because only Twig's own two-word tests are known.
 - `<<li` loses the attributes of the `li`, and nothing is reported.
 - A quote closed much later by another value's quote is only reported when it leaves a stray quote
   in an attribute name or an unquoted value.
@@ -125,10 +136,6 @@ brackets, so a code can be switched off by name.
 - A block name used twice in one template is not reported.
 - More than one `{% extends %}`, or content outside blocks in a template that extends another, is not reported.
 - Wrong arguments to `flush`, `deprecated`, `autoescape`, `guard` and `types` are not reported.
-- A macro argument named twice (`{% macro m(a, a) %}`) is not reported.
-- `is defined` or `??` after anything but a variable, attribute or constant (`a|default is defined`,
-  `a|trim ?? b`) is not reported.
-- Destructuring into something other than a variable (`{% do [a.b, c] = x %}`) is not reported.
 
 ## Options
 

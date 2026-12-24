@@ -152,38 +152,20 @@ export function parseSequence(stream: TwigTokenStream): EstreeNode {
   });
 }
 
-function isInterpolatedStringAt(stream: TwigTokenStream): boolean {
-  for (let index = stream.index + 1; index < stream.tokens.length; index += 1) {
-    const type = stream.tokens[index]?.type;
-
-    if (type === 'INTERPOLATION_START') {
-      return true;
-    }
-
-    if (type === 'CLOSING_QUOTE') {
-      return false;
-    }
-  }
-
-  return false;
-}
-
 function parseMappingKey(stream: TwigTokenStream): {
   readonly key: EstreeNode;
   readonly isComputed: boolean 
 } {
-  const view = viewCurrentToken(stream);
-
-  if (view.type === 'string') {
-    if (isInterpolatedStringAt(stream)) {
-      throw new TwigGrammarError('A mapping key must be followed by a colon (:). Unexpected token "begin of string interpolation" ("punctuation" expected with value ":").');
-    }
+  if (currentToken(stream).type === 'OPENING_QUOTE') {
+    const { node } = parseQuotedString(stream, true);
 
     return {
-      key: parseQuotedString(stream, true).node,
-      isComputed: false 
+      key: node,
+      isComputed: node.type === 'TemplateLiteral' 
     };
   }
+
+  const view = viewCurrentToken(stream);
 
   if (view.type === 'number') {
     return {
@@ -199,7 +181,7 @@ function parseMappingKey(stream: TwigTokenStream): {
     };
   }
 
-  throw new TwigGrammarError(`A mapping key must be a quoted string, a number, a name, or an expression enclosed in parentheses (unexpected token "${view.type}" of value "${view.value}".`);
+  throw new TwigGrammarError('A mapping key must be a quoted string, a number, a name or an expression in parentheses.');
 }
 
 function parseProperty(stream: TwigTokenStream): EstreeNode {

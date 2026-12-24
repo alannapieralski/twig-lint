@@ -3,75 +3,93 @@
     "blocks": [
         {
             "source": "{{ true }}",
-            "error": null
+            "error": null,
+            "tree": "true"
         },
         {
             "source": "{{ false }}",
-            "error": null
+            "error": null,
+            "tree": "false"
         },
         {
             "source": "{{ null }}",
-            "error": null
+            "error": null,
+            "tree": "null"
         },
         {
             "source": "{{ none }}",
-            "error": null
+            "error": null,
+            "tree": "null"
         },
         {
             "source": "{{ TRUE }}",
-            "error": null
+            "error": null,
+            "tree": "true"
         },
         {
             "source": "{{ Null }}",
-            "error": null
+            "error": null,
+            "tree": "Null"
         },
         {
             "source": "{{ [] }}",
-            "error": null
+            "error": null,
+            "tree": "{}"
         },
         {
             "source": "{{ [1, 2, 3] }}",
-            "error": null
+            "error": null,
+            "tree": "{0: 1, 1: 2, 2: 3}"
         },
         {
             "source": "{{ ['a', \"b\", c] }}",
-            "error": null
+            "error": null,
+            "tree": "{0: \"a\", 1: \"b\", 2: c}"
         },
         {
             "source": "{{ [[1], [2, [3]]] }}",
-            "error": null
+            "error": null,
+            "tree": "{0: {0: 1}, 1: {0: 2, 1: {0: 3}}}"
         },
         {
             "source": "{{ [1, 2,] }}",
-            "error": null
+            "error": null,
+            "tree": "{0: 1, 1: 2}"
         },
         {
             "source": "{{ {} }}",
-            "error": null
+            "error": null,
+            "tree": "{}"
         },
         {
             "source": "{{ {a: 1} }}",
-            "error": null
+            "error": null,
+            "tree": "{\"a\": 1}"
         },
         {
             "source": "{{ {'a': 1, \"b\": 2} }}",
-            "error": null
+            "error": null,
+            "tree": "{\"a\": 1, \"b\": 2}"
         },
         {
             "source": "{{ {(a ~ 'x'): 1} }}",
-            "error": null
+            "error": null,
+            "tree": "{(a ~ \"x\"): 1}"
         },
         {
             "source": "{{ {1: 'one', 2: 'two'} }}",
-            "error": null
+            "error": null,
+            "tree": "{1: \"one\", 2: \"two\"}"
         },
         {
             "source": "{{ {a, b} }}",
-            "error": null
+            "error": null,
+            "tree": "{\"a\": a, \"b\": b}"
         },
         {
             "source": "{{ {a: {b: {c: 1}}} }}",
-            "error": null
+            "error": null,
+            "tree": "{\"a\": {\"b\": {\"c\": 1}}}"
         }
     ]
 }

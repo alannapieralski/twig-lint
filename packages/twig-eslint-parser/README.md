@@ -26,15 +26,18 @@ expressions:
    ranges, and the markup reader treats each one according to where it sits (see
    [Markup](#markup)).
 3. Every `{{ }}` and `{% %}` block is read by **a grammar that follows Twig's own parser**: the
-   same operators, precedence and associativity, the same tag syntax and the same error messages.
-   It builds ESTree nodes as it reads (`set` becomes a `var` declaration, `~` becomes `+`,
-   `|filter` becomes `.filter`, `and` becomes `&&`, and so on). Every node keeps the source range
-   it has in the template, so rule reports and autofixes land on the right characters. A block
-   Twig would reject is reported as `x-unparsed-twig` with Twig's message. Where ESTree has no
-   operator for Twig's, `operator` holds the nearest one and `twigOperator` the real one (`~`, `in`,
-   `starts with`, `is not`), and a test keeps its whole name in `twigTest` (`same as`). `{% for %}`
-   is a `ForOfStatement`, `{% import %}` and `{% from %}` declare their names, and `{% extends %}`,
+   same operators, precedence and associativity, and the same tag syntax. It builds ESTree nodes as
+   it reads (`set` becomes a `var` declaration, `~` becomes `+`, `|filter` becomes `.filter`, `and`
+   becomes `&&`, and so on). Every node keeps the source range it has in the template, so rule
+   reports and autofixes land on the right characters. Where ESTree has no operator for Twig's,
+   `operator` holds the nearest one and `twigOperator` the real one (`~`, `in`, `starts with`,
+   `is not`), and a test keeps its whole name in `twigTest` (`same as`). `{% for %}` is a
+   `ForOfStatement`, `{% import %}` and `{% from %}` declare their names, and `{% extends %}`,
    `{% use %}`, `{% include %}` and `{% embed %}` are calls named after the tag.
+
+   The parser reads every block Twig accepts. It does not promise to reject every block Twig
+   rejects: a block it cannot build a tree for is reported as `x-unparsed-twig`, and one with a
+   clear tree is read, such as `{% set true = 1 %}`, which only Twig itself refuses.
 4. Both trees are combined into one `Program`: the HTML in `body`, the Twig expressions in
    `twigBody`.
 
@@ -212,7 +215,7 @@ Rules import these instead of keeping their own copies.
   parsing error for the file. The thresholds vary with the Node version.
 - **Some tags never reach `twigBody`**: `apply`, `autoescape`, a `block` with a body, `deprecated`,
   `flush`, `guard`, `sandbox`, `trans`, `types`, `verbatim` and custom tags. `only`,
-  `ignore missing` and the names after `use ... with` are read and not kept, and `a[:]` reads as `a`.
+  `ignore missing` and the names after `use ... with` are read and not kept.
 - **Oxlint** cannot use this parser: it does not support custom HTML parsers yet.
 
 ## Supported Twig
@@ -235,10 +238,17 @@ How this is checked:
 - Every fixture matches Twig 3.30.0's own tokens exactly, and its output passes the node-by-node
   checks in `test/support/output-checks.ts`: ranges, locations and text match the source, every
   string appears once, every tag and attribute is read, and every element closes.
-- The parser rejects exactly the fixture blocks Twig rejects, with Twig's message.
-  `tools/twig-oracle/parse.php` records Twig's verdict on every block in `<name>.blocks.json`, and
-  `test/parser/twig-block-verdicts.test.ts` compares it with ours. The corpus check
-  `parser/block-verdicts` does the same on real templates.
+- The parser reads every fixture block Twig accepts. `tools/twig-oracle/parse.php` records Twig's
+  verdict on every block in `<name>.blocks.json`, and `test/parser/twig-block-verdicts.test.ts`
+  fails on a block Twig accepts and the parser does not. The corpus check `parser/block-verdicts`
+  does the same on real templates.
+- The parser reads each accepted block as Twig does: the same operators grouped the same way, with the
+  same names, values and arguments. The same three files hold and compare the trees, which
+  `tools/twig-oracle/describe-tree.php` and `test/support/describe-tree.ts` write as text, so
+  `a - b - c` reads `((a - b) - c)`. This covers `{{ }}`, `if`, `elseif`, `for`, `set`, `do`,
+  `with`, `include`, `embed` and the short form of `block`. It does not compare source ranges, and
+  it cannot tell `a|b` from `a.b`, which have the same shape in our tree. Named arguments given
+  twice are also not compared faithfully.
 - On real templates (Drupal core, contributed modules and themes) the lexer matches
   Twig on every token and the output passes the same checks, apart from elements opened or closed
   in different Twig branches and a few templates with invalid HTML.
@@ -250,13 +260,14 @@ Run these from `packages/twig-eslint-parser`.
 1. Set the new version in `tools/twig-oracle/composer.json` and run `composer update` there.
    Dependabot opens a pull request with this step done when Twig releases.
 2. `npm run syntax:twig` rewrites `twig-syntax.json`. Its diff is the list of new syntax.
-3. `npm run golden:twig` rewrites the fixtures' golden token and block verdict files.
+3. `npm run golden:twig` rewrites the fixtures' golden token and block verdict files. It stops with
+   the class name when Twig has a node `tools/twig-oracle/describe-tree.php` cannot describe yet.
 4. `npm test`. Each failure names what to change:
    - **Syntax coverage:** add the new syntax to a fixture in `test/fixtures/twig`, then rerun
      step 3.
    - **Lexer parity:** the lexer tokenises something differently from Twig. Add a patch to
      `third_party/twig-lexer` (see its `UPSTREAM.md`).
-   - **Block verdicts:** the parser accepts or rejects a block differently from Twig.
+   - **Block verdicts:** the parser cannot read a block Twig accepts, or groups it differently.
    - **Operators, tests and tags:** operators with their precedence live in
      `src/twig/operators.ts`, the grammar of each converted tag in `src/twig/tag-grammar.ts`, and
      tests that take one argument without brackets and the tags deliberately left unconverted in
@@ -276,7 +287,7 @@ with exact ranges instead. Twig is licensed under the BSD 3-Clause License, kept
 | `src/twig/literal-grammar.ts` | `ExpressionParser/Prefix/LiteralExpressionParser.php` (strings, sequences and mappings) |
 | `src/twig/operators.ts` | operator precedences in `ExpressionParsers.php` and `Extension/CoreExtension.php` |
 | `src/twig/tag-grammar.ts` | `TokenParser/{If,Do,With,Set,For,Macro,Block,Include,Embed}TokenParser.php` |
-| `src/twig/token-stream.ts` | `TokenStream.php` and `Token.php` (`expect`, the messages and token names) |
+| `src/twig/token-stream.ts` | `TokenStream.php` and `Token.php` (`expect`, its message and the token names) |
 | `src/twig/tag-structure.ts` | `Parser.php` (`subparse` and the tag stack) |
 
 Run `npm run golden:twig` after bumping Twig. Its block verdicts show where the port and Twig differ.

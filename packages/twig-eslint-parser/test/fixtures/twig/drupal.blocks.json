@@ -3,39 +3,48 @@
     "blocks": [
         {
             "source": "{%\n  set classes = [\n    'node',\n    'node--type-' ~ node.bundle|clean_class,\n    node.isPromoted() ? 'node--promoted',\n    view_mode ? 'node--view-mode-' ~ view_mode|clean_class,\n    'gap-fl-sm-lg',\n  ]\n%}",
-            "error": null
+            "error": null,
+            "tree": "classes = {0: \"node\", 1: (\"node--type-\" ~ node[\"bundle\"][\"clean_class\"]), 2: (node[\"isPromoted\"]() ? \"node--promoted\" : \"\"), 3: (view_mode ? (\"node--view-mode-\" ~ view_mode[\"clean_class\"]) : \"\"), 4: \"gap-fl-sm-lg\"}"
         },
         {
             "source": "{{ attach_library('numiko/card') }}",
-            "error": null
+            "error": null,
+            "tree": "attach_library(\"numiko/card\")"
         },
         {
             "source": "{{ attributes.addClass(classes).setAttribute('role', 'article') }}",
-            "error": null
+            "error": null,
+            "tree": "attributes[\"addClass\"](classes)[\"setAttribute\"](\"role\", \"article\")"
         },
         {
             "source": "{{ content_attributes.addClass(['grid', 'md:grid-cols-2']).removeClass('hidden') }}",
-            "error": null
+            "error": null,
+            "tree": "content_attributes[\"addClass\"]({0: \"grid\", 1: \"md:grid-cols-2\"})[\"removeClass\"](\"hidden\")"
         },
         {
             "source": "{{ content|without('field_image', 'links') }}",
-            "error": null
+            "error": null,
+            "tree": "content[\"without\"](\"field_image\", \"links\")"
         },
         {
             "source": "{% set image_attributes = create_attribute({'class': ['size-full', 'object-cover']}) %}",
-            "error": null
+            "error": null,
+            "tree": "image_attributes = create_attribute({\"class\": {0: \"size-full\", 1: \"object-cover\"}})"
         },
         {
             "source": "{% include 'numiko:card' with { classes: ['w-full', 'h-full'], title: label|t } only %}",
-            "error": null
+            "error": null,
+            "tree": "\"numiko:card\" with {\"classes\": {0: \"w-full\", 1: \"h-full\"}, \"title\": label[\"t\"]}"
         },
         {
             "source": "{{ is_active ? 'font-bold' }}",
-            "error": null
+            "error": null,
+            "tree": "(is_active ? \"font-bold\" : \"\")"
         },
         {
             "source": "{{ 'Read more'|t }}",
-            "error": null
+            "error": null,
+            "tree": "\"Read more\"[\"t\"]"
         }
     ]
 }

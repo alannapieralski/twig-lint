@@ -3,67 +3,83 @@
     "blocks": [
         {
             "source": "{{ a is null }}",
-            "error": null
+            "error": null,
+            "tree": "(a is null)"
         },
         {
             "source": "{{ a is not null }}",
-            "error": null
+            "error": null,
+            "tree": "(not (a is null))"
         },
         {
             "source": "{{ a is\nnot\nnull }}",
-            "error": null
+            "error": null,
+            "tree": "(not (a is null))"
         },
         {
             "source": "{{ a is  not  null }}",
-            "error": null
+            "error": null,
+            "tree": "(not (a is null))"
         },
         {
             "source": "{{ a not in b }}",
-            "error": null
+            "error": null,
+            "tree": "(a not in b)"
         },
         {
             "source": "{{ a not\nin b }}",
-            "error": null
+            "error": null,
+            "tree": "(a not in b)"
         },
         {
             "source": "{{ not a in b }}",
-            "error": null
+            "error": null,
+            "tree": "((not a) in b)"
         },
         {
             "source": "{{ not (a in b) }}",
-            "error": null
+            "error": null,
+            "tree": "(not (a in b))"
         },
         {
             "source": "{{ a starts with 'x' }}",
-            "error": null
+            "error": null,
+            "tree": "(a starts with \"x\")"
         },
         {
             "source": "{{ a starts\nwith 'x' }}",
-            "error": null
+            "error": null,
+            "tree": "(a starts with \"x\")"
         },
         {
             "source": "{{ a ends with 'y' }}",
-            "error": null
+            "error": null,
+            "tree": "(a ends with \"y\")"
         },
         {
             "source": "{{ a is same as(b) }}",
-            "error": null
+            "error": null,
+            "tree": "(a is same as(b))"
         },
         {
             "source": "{{ a is not same as(b) }}",
-            "error": null
+            "error": null,
+            "tree": "(not (a is same as(b)))"
         },
         {
             "source": "{{ a is divisible by(3) }}",
-            "error": null
+            "error": null,
+            "tree": "(a is divisible by(3))"
         },
         {
             "source": "{{ a is not divisible by(3) }}",
-            "error": null
+            "error": null,
+            "tree": "(not (a is divisible by(3)))"
         },
         {
             "source": "{% if a is defined and a is not null and b is not same as(c) and d is divisible\nby(2) %}",
-            "error": null
+            "error": null,
+            "tree": "((((a is defined) and (not (a is null))) and (not (b is same as(c)))) and (d is divisible by(2)))"
         },
         {
             "source": "{% endif %}",
@@ -71,55 +87,68 @@
         },
         {
             "source": "{{ 1_000 }}",
-            "error": null
+            "error": null,
+            "tree": "1000"
         },
         {
             "source": "{{ 1_000_000.25 }}",
-            "error": null
+            "error": null,
+            "tree": "1000000.25"
         },
         {
             "source": "{{ 0.5 }}",
-            "error": null
+            "error": null,
+            "tree": "0.5"
         },
         {
             "source": "{{ 1e3 }}",
-            "error": null
+            "error": null,
+            "tree": "1000"
         },
         {
             "source": "{{ 1e-3 }}",
-            "error": null
+            "error": null,
+            "tree": "0.001"
         },
         {
             "source": "{{ 1E+3 }}",
-            "error": null
+            "error": null,
+            "tree": "1000"
         },
         {
             "source": "{{ 1_0.0_1e1_0 }}",
-            "error": null
+            "error": null,
+            "tree": "100100000000"
         },
         {
             "source": "{{ 3.14e0 }}",
-            "error": null
+            "error": null,
+            "tree": "3.14"
         },
         {
             "source": "{{ 1_000|abs }}",
-            "error": null
+            "error": null,
+            "tree": "1000[\"abs\"]"
         },
         {
             "source": "{{ items[1_0] }}",
-            "error": null
+            "error": null,
+            "tree": "items[10]"
         },
         {
             "source": "{{ 2e3 * 1_000 }}",
-            "error": null
+            "error": null,
+            "tree": "(2000 * 1000)"
         },
         {
             "source": "{{ -1_5 }}",
-            "error": null
+            "error": null,
+            "tree": "(-15)"
         },
         {
             "source": "{{ 1.e3 }}",
-            "error": null
+            "error": null,
+            "tree": "1[\"e3\"]"
         }
     ]
 }

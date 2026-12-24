@@ -44,20 +44,6 @@ const ARROW_PARAMETERS = 'TwigArrowParameters';
 const ARROW_ARGUMENT_MESSAGE = 'The arrow function argument must be a list of variables or a single variable.';
 const LITERAL_VALUE_BY_NAME: ReadonlyMap<string, boolean | null> = new Map([['true', true], ['TRUE', true], ['false', false], ['FALSE', false], ['none', null], ['NONE', null], ['null', null], ['NULL', null]]);
 
-const TWIG_EXPRESSION_NAMESPACE = 'Twig\\Node\\Expression\\';
-const TWIG_FALLBACK_CLASS = `${TWIG_EXPRESSION_NAMESPACE}AbstractExpression`;
-
-const TWIG_CLASS_BY_NODE_TYPE: Readonly<Partial<Record<string, string>>> = {
-  Literal: `${TWIG_EXPRESSION_NAMESPACE}ConstantExpression`,
-  TemplateLiteral: `${TWIG_EXPRESSION_NAMESPACE}ConstantExpression`,
-  MemberExpression: `${TWIG_EXPRESSION_NAMESPACE}GetAttrExpression`,
-  CallExpression: `${TWIG_EXPRESSION_NAMESPACE}FunctionExpression`,
-};
-
-function twigClassOf(node: EstreeNode): string {
-  return TWIG_CLASS_BY_NODE_TYPE[node.type] ?? TWIG_FALLBACK_CLASS;
-}
-
 function findInfixOperator(stream: TwigTokenStream): InfixOperator | undefined {
   const view = viewCurrentToken(stream);
 
@@ -131,7 +117,7 @@ function parseInfix(stream: TwigTokenStream, left: EstreeNode, operator: string)
     case '|':
       return parseFilter(stream, left);
     case '(':
-      return parseFunctionCall(stream, left);
+      return parseCall(stream, left, false);
     case '[':
       return parseSubscript(stream, left);
     case '=>':
@@ -141,19 +127,8 @@ function parseInfix(stream: TwigTokenStream, left: EstreeNode, operator: string)
   }
 }
 
-function checkAssignmentTarget(target: EstreeNode): void {
-  const isVariable = target.type === 'Identifier';
-  const isList = target.type === 'ArrayExpression' || target.type === 'ObjectExpression';
-
-  if (!isVariable && !isList) {
-    throw new TwigGrammarError(`Cannot assign to "${twigClassOf(target)}", only variables can be assigned.`);
-  }
-
-  const entries = (target['elements'] ?? target['properties'] ?? []) as (EstreeNode | null)[];
-
-  if (isList && entries.every((entry) => entry === null)) {
-    throw new TwigGrammarError('Cannot destructure to an empty list of variables.');
-  }
+function isAssignable(target: EstreeNode): boolean {
+  return target.type === 'Identifier' || target.type === 'ArrayExpression' || target.type === 'ObjectExpression';
 }
 
 function toPattern(target: EstreeNode): EstreeNode {
@@ -198,8 +173,8 @@ function toPropertyPattern(property: EstreeNode): EstreeNode {
 function parseBinary(stream: TwigTokenStream, left: EstreeNode, twigOperator: string): EstreeNode {
   const operator = BINARY_OPERATORS[twigOperator] as BinaryOperator;
 
-  if (operator.nodeType === 'AssignmentExpression') {
-    checkAssignmentTarget(left);
+  if (operator.nodeType === 'AssignmentExpression' && !isAssignable(left)) {
+    throw new TwigGrammarError('Only variables can be assigned.');
   }
 
   const rightPrecedence = operator.associativity === 'left' ? operator.precedence + 1 : operator.precedence;
@@ -271,63 +246,6 @@ function parseTestArguments(stream: TwigTokenStream, testName: string): ParsedAr
   };
 }
 
-/** Counts the single-character insertions, deletions and substitutions that turn one word into the other. */
-function measureEditDistance(from: string, to: string): number {
-  let previousRow = Array.from({
-    length: to.length + 1,
-  }, (_, toLength) => toLength);
-
-  for (const [fromIndex, fromCharacter] of [...from].entries()) {
-    const currentRow = [fromIndex + 1];
-
-    for (const [toIndex, toCharacter] of [...to].entries()) {
-      const substitutionCost = fromCharacter === toCharacter ? 0 : 1;
-      const afterSubstitution = (previousRow[toIndex] ?? 0) + substitutionCost;
-      const afterDeletion = (previousRow[toIndex + 1] ?? 0) + 1;
-      const afterInsertion = (currentRow[toIndex] ?? 0) + 1;
-
-      currentRow.push(Math.min(afterDeletion, afterInsertion, afterSubstitution));
-    }
-
-    previousRow = currentRow;
-  }
-
-  return previousRow[to.length] ?? 0;
-}
-
-/**
- * Words the "Did you mean" part of an unknown-test message, as Twig's SyntaxError::addSuggestions() does: every core
- * test within a third of the name's length in edits, or that contains the name, closest first and in Twig's order on a
- * tie.
- *
- * @param testName - The test name Twig does not know.
- * @returns The sentence to append, or "" when no test is close.
- */
-function suggestCoreTests(testName: string): string {
-  const coreTestNames = [...CORE_TESTS.keys()];
-
-  const candidates = coreTestNames.map((name) => ({
-    name,
-    distance: measureEditDistance(testName, name),
-  }));
-
-  const maximumDistance = testName.length / 3;
-
-  const closeCandidates = candidates.filter(
-    ({ name, distance }) => distance <= maximumDistance || name.includes(testName),
-  );
-
-  if (closeCandidates.length === 0) {
-    return '';
-  }
-
-  closeCandidates.sort((first, second) => first.distance - second.distance);
-
-  const suggestedNames = closeCandidates.map(({ name }) => name).join('", "');
-
-  return ` Did you mean "${suggestedNames}"?`;
-}
-
 function readSecondWordOfTest(stream: TwigTokenStream, firstWord: TwigToken): TwigToken | undefined {
   if (!isAt(stream, 'name')) {
     return undefined;
@@ -336,7 +254,7 @@ function readSecondWordOfTest(stream: TwigTokenStream, firstWord: TwigToken): Tw
   const testName = `${firstWord.value} ${currentToken(stream).value}`;
 
   if (!CORE_TESTS.has(testName)) {
-    throw new TwigGrammarError(`Unknown "${testName}" test.${suggestCoreTests(testName)}`);
+    throw new TwigGrammarError(`Unknown "${testName}" test.`);
   }
 
   return consumeToken(stream);
@@ -450,41 +368,22 @@ function parseFilter(stream: TwigTokenStream, subject: EstreeNode): EstreeNode {
   return parseCallIfOpened(stream, member);
 }
 
-function parseFunctionCall(stream: TwigTokenStream, callee: EstreeNode): EstreeNode {
-  if (callee.type !== 'Identifier') {
-    throw new TwigGrammarError('Function name must be an identifier.');
-  }
-
-  return parseCall(stream, callee, false);
-}
-
 function parseSubscript(stream: TwigTokenStream, object: EstreeNode): EstreeNode {
-  const isSliceFromStart = isAt(stream, 'punctuation', ':');
-  const from = isSliceFromStart ? undefined : parseExpression(stream);
-  const isSlice = nextIf(stream, 'punctuation', ':') !== undefined;
-  const length = isSlice && !isAt(stream, 'punctuation', ']') ? parseExpression(stream) : undefined;
+  const from = isAt(stream, 'punctuation', ':') ? undefined : parseExpression(stream);
+  const colon = nextIf(stream, 'punctuation', ':');
+  const length = colon && !isAt(stream, 'punctuation', ']') ? parseExpression(stream) : undefined;
   const closing = expect(stream, 'punctuation', ']');
-  const parts = [from, length].filter((part) => part !== undefined);
-  const [first] = parts;
+  let property = from;
 
-  if (!first) {
-    return object;
-  }
+  if (colon) {
+    const { start } = from ?? length ?? colon;
+    const { end } = length ?? from ?? colon;
 
-  const last = parts.at(-1) as EstreeNode;
-
-  const sliceBounds = {
-    twigOperator: ':',
-    hasSliceStart: from !== undefined,
-    hasSliceLength: length !== undefined 
-  };
-
-  let property = first;
-
-  if (isSlice) {
-    property = createNode(stream, 'SequenceExpression', first.start, last.end, {
-      expressions: parts,
-      ...sliceBounds,
+    property = createNode(stream, 'SequenceExpression', start, end, {
+      expressions: [from, length].filter((bound) => bound !== undefined),
+      twigOperator: ':',
+      hasSliceStart: from !== undefined,
+      hasSliceLength: length !== undefined,
     });
   }
 
@@ -656,7 +555,7 @@ function parseArgument(stream: TwigTokenStream): EstreeNode {
   }
 
   if (value.type !== 'Identifier') {
-    throw new TwigGrammarError(`A parameter name must be a string, "${twigClassOf(value)}" given.`);
+    throw new TwigGrammarError('An argument name must be a plain name.');
   }
 
   const right = parseExpression(stream);
@@ -680,20 +579,7 @@ function parseArguments(stream: TwigTokenStream, shouldReadOpening: boolean): Pa
     expect(stream, 'operator', '(', 'A list of arguments must begin with an opening parenthesis');
   }
 
-  let hasSpread = false;
-
-  const args = parseDelimitedList(stream, ')', 'Arguments must be separated by a comma', () => {
-    const argument = parseArgument(stream);
-
-    if (argument.type === 'SpreadElement') {
-      hasSpread = true;
-    } else if (hasSpread) {
-      throw new TwigGrammarError('Normal arguments must be placed before argument unpacking.');
-    }
-
-    return argument;
-  });
-
+  const args = parseDelimitedList(stream, ')', 'Arguments must be separated by a comma', () => parseArgument(stream));
   const closing = expect(stream, 'punctuation', ')', 'A list of arguments must be closed by a parenthesis');
 
   return {
