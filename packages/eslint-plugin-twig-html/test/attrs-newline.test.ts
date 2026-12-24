@@ -119,6 +119,14 @@ describe('twig-html/attrs-newline', () => {
     expect(await fixed('<svg-icon name=close size=s/></svg-icon>')).toBe('<svg-icon\n  name=close\n  size=s/\n></svg-icon>');
   });
 
+  it.each([
+    '<div class="a" data-b{% if c %}-d{% endif %}="1">x</div>',
+    '<div class="a" {% if c %}data-{% endif %}b="1">x</div>',
+    '<option value="a" selected{% if xml %}="selected"{% endif %}>x</option>',
+  ])('reports but never splits a name that Twig may join: %s', async (code) => {
+    expect(await fixed(code)).toBe(code);
+  });
+
   it('puts /> of a self-closing tag on its own line', async () => {
     expect(await fixed('<img src="{{ src }}" alt="" loading="lazy" />')).toBe('<img\n  src="{{ src }}"\n  alt=""\n  loading="lazy"\n/>');
   });

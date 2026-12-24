@@ -143,7 +143,7 @@ such as `'class'` in `{'class': ...}`, which cannot be template literals, and st
 backtick or `${`, which a template literal would read differently.
 
 `findTwigStrings(code)` returns the range and quote of every Twig string, and whether it contains
-`#{ }`, using only the lexer. `eslint-plugin-twig-tailwind`'s processor uses it.
+`#{ }`, using only the lexer.
 
 ## Helpers for rules
 

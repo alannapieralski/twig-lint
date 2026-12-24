@@ -143,8 +143,12 @@ anyone who still wants to build the whole list by hand.
   lines stops `removeClass()` matching. Split a long list into more array items by hand.
 - **Lists grouped with [CUBE CSS](https://cube.fyi) `[ ]` and `|` separators** are not checked for order or
   wrapping, because the fix would move classes out of their group. Fixes to a single class still apply.
+- **A template with a parse error** is never fixed.
+  [`twig-html/no-parse-errors`](../eslint-plugin-twig-html/docs/rules/no-parse-errors.md) reports the error. The
+  parser's `rawContentTags` option is not known here, so markup inside those tags can count as an error, or
+  an error it causes can be missed.
 - **Your own processor for `.twig` files** replaces `twig-tailwind/twig`, since ESLint applies one per file,
-  and the three cases above are then reported and fixed.
+  and the cases above are then reported and fixed.
 - **Classes built by concatenation** (`'c-grid--' ~ count ~ '-items'`) are only partly visible:
   the fixed fragments are separate strings, and the recommended config reports them with
   `better-tailwindcss/no-concatenated-classes`.
