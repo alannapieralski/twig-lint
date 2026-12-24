@@ -28,7 +28,8 @@
     "third_party/twig/LICENSE",
     "third_party/twig-lexer/LICENSE",
     "third_party/twig-lexer/UPSTREAM.md",
-    "third_party/es-html-parser/LICENSE.md"
+    "third_party/es-html-parser/LICENSE.md",
+    "third_party/es-html-parser/UPSTREAM.md"
   ],
   "keywords": [
     "eslint",

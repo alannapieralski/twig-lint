@@ -79,6 +79,17 @@ the left and the rule under comparison on the right, one row per difference that
 what is the same. Check each row by running the model rule, not from memory. Omit the heading only when no
 similar rule exists.
 
+The model rules come from `@html-eslint/eslint-plugin` and `eslint-plugin-vue`. Neither is a dependency
+of this repository, because only these tables need them. To check a table:
+
+1. Install the version named above the table in a folder outside the repository:
+   `npm install --ignore-scripts @html-eslint/eslint-plugin@0.67 eslint-plugin-vue@10`.
+2. Run both rules on the same snippets, and compare the reports and the fixed output. Run
+   `@html-eslint` rules on Twig with `twig-eslint-parser` as the parser, and `vue` rules on a `.vue` file
+   with the `flat/recommended` preset.
+3. When you check against a newer version, recheck every row of the table and update the version above
+   it.
+
 ## Package READMEs
 
 Installation, Usage, Rules (a table with one-line descriptions that link to the rule pages),
