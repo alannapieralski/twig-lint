@@ -20,9 +20,10 @@ expressions:
 
 1. **Twig** is tokenised by a fork of [twig-lexer](https://gitlab.com/nightlycommit/twig-lexer)
    brought up to Twig 3.30 (see [the vendored code](#vendored-code)).
-2. **Markup** is read by a fork of [es-html-parser](https://github.com/yeonjuan/es-html-parser), the
-   parser behind [html-eslint](https://html-eslint.org), so the tree has the shape html-eslint
-   rules and better-tailwindcss expect. The lexer's Twig blocks are handed to it as template
+2. **Markup** is read by an HTML parser that began as a copy of
+   [es-html-parser](https://github.com/yeonjuan/es-html-parser), the parser behind
+   [html-eslint](https://html-eslint.org) (see [Copied code](#copied-code)), so the tree has the shape
+   html-eslint rules and better-tailwindcss expect. The lexer's Twig blocks are handed to it as template
    ranges, and the markup reader treats each one according to where it sits (see
    [Markup](#markup)).
 3. Every `{{ }}` and `{% %}` block is read by **a grammar that follows Twig's own parser**: the
@@ -148,8 +149,9 @@ position in the markup says:
 - A close tag's name ends at whitespace, `/` or `>`, as in a browser: `</div class="x">` closes a
   `div`, and `</ div>` closes nothing. Names pair ignoring whitespace inside Twig, so
   `</{{element}}>` closes `<{{ element }}>`; Twig names keep their case. A close tag that matches an element further up closes the elements in between,
-  as a browser does, so one element that is never closed stays open on its own instead of
-  taking in the rest of the document.
+  so one element that is never closed stays open on its own instead of taking in the rest of the
+  document. Unlike a browser, the parser does this for a tag such as `</span>` even when a block
+  element such as `div` is open in between.
 - Drupal: `<head-placeholder>`, `<css-placeholder>`, `<js-placeholder>` and
   `<js-bottom-placeholder>` are always void elements, whatever the project, because Drupal swaps the exact opening tag and the
   templates leave them unclosed. The list is `DRUPAL_VOID_ELEMENTS` in `src/drupal.ts`, next to the
@@ -300,19 +302,25 @@ Run `npm run golden:twig` after bumping Twig. Its block verdicts show where the 
 
 ## Vendored code
 
-Two upstream projects are kept as forks, each the same way: the upstream files byte for byte in
-`third_party/<name>/pristine`, every change a separate patch with a
-[DEP-3](https://dep-team.pages.debian.net/deps/dep3/) header in `third_party/<name>/patches`, and
-`third_party/<name>/UPSTREAM.md` listing each change and the test that proves it.
-`npm run vendor:check` fails if the shipped copy ever differs from pristine plus patches. CI runs it,
-and both upstream test suites, on every pull request.
+twig-lexer is kept as a fork: the upstream files byte for byte in
+`third_party/twig-lexer/pristine`, every change a separate patch with a
+[DEP-3](https://dep-team.pages.debian.net/deps/dep3/) header in `third_party/twig-lexer/patches`, and
+[`third_party/twig-lexer/UPSTREAM.md`](third_party/twig-lexer/UPSTREAM.md) listing each change and
+the test that proves it. `npm run vendor:check` fails if the shipped copy ever differs from pristine
+plus patches. CI runs it, and the upstream test suite, on every pull request.
 
-- **twig-lexer 1.0.0** (`src/lexer`), a TypeScript port of Twig's lexer that has not been released
-  since April 2024, brought up to Twig 3.30. See
-  [`third_party/twig-lexer/UPSTREAM.md`](third_party/twig-lexer/UPSTREAM.md).
-- **es-html-parser 0.3.2** (`src/es-html-parser`), the HTML parser behind html-eslint, taught to
-  treat Twig blocks by kind and position and to close back to an open element as browsers do. See
-  [`third_party/es-html-parser/UPSTREAM.md`](third_party/es-html-parser/UPSTREAM.md).
+It is version 1.0.0 (`src/lexer`), a TypeScript port of Twig's lexer that has not been released
+since April 2024, brought up to Twig 3.30.
+
+## Copied code
+
+`src/html-parser` started as a copy of [es-html-parser](https://github.com/yeonjuan/es-html-parser)
+0.3.2, the HTML parser behind html-eslint. It is this package's own code now and is edited in place.
+It treats Twig blocks by kind and position, closes back to an open element further up, and
+reports the markup problems it reads past. Its tree keeps the node types and property names
+html-eslint rules and better-tailwindcss read. es-html-parser is licensed under the MIT License, kept
+in [`third_party/es-html-parser/LICENSE.md`](third_party/es-html-parser/LICENSE.md) and named in
+[NOTICE](NOTICE).
 
 ## Development
 
@@ -321,10 +329,10 @@ Run these from the repository root; see the [root README](https://github.com/ala
 | Command | What it does |
 |---|---|
 | `npm test -w twig-eslint-parser` | Unit, parity and ESLint tests. |
-| `npm run typecheck -w twig-eslint-parser` | Type-checks the vendored code (with upstream's settings) and everything else (strict). |
+| `npm run typecheck -w twig-eslint-parser` | Type-checks the lexer and the HTML parser (with their upstreams' settings) and everything else (strict). |
 | `npm run build -w twig-eslint-parser` | Compiles to `dist`. |
-| `npm run test:upstream -w twig-eslint-parser` | Runs twig-lexer's and es-html-parser's own test suites against the patched code. |
-| `npm run vendor:check -w twig-eslint-parser` / `vendor:write` | Checks or regenerates `src/lexer` and `src/es-html-parser` from pristine plus patches. |
+| `npm run test:upstream -w twig-eslint-parser` | Runs twig-lexer's own test suite against the patched code. |
+| `npm run vendor:check -w twig-eslint-parser` / `vendor:write` | Checks or regenerates `src/lexer` from pristine plus patches. |
 | `npm run golden:twig -w twig-eslint-parser` | Regenerates the fixture golden files with real Twig (needs PHP and `composer install` in `tools/twig-oracle`). |
 | `npm run syntax:twig -w twig-eslint-parser` | Regenerates `twig-syntax.json` from the installed Twig (same requirements). |
 | `npm run corpus -w twig-eslint-parser` | Checks the lexer against real Twig, and the parser's output node by node, on every template in your corpus (the lexer and HTML oracle checks need PHP). See the root README. |

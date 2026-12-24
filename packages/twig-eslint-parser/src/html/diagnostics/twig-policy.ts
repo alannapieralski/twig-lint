@@ -1,8 +1,8 @@
-import { pairingKeyOf } from '../../es-html-parser/utils/tag-name.js';
+import { pairingKeyOf } from '../../html-parser/utils/tag-name.js';
 import { isRangeWithin } from '../../range.js';
 import { findTwigBranchSpans, isInsideTwigBranch, isSameOnEveryTwigBranch } from '../../twig/balance.js';
 import { openTagRangeOf } from './markup-elements.js';
-import type { ParseError } from '../../es-html-parser/types/index.js';
+import type { ParseError } from '../../html-parser/types/index.js';
 import type { Range } from '../../range.js';
 import type { TwigBlockSummary } from '../../twig/blocks.js';
 import type { MarkupElement } from './markup-elements.js';

@@ -11,6 +11,6 @@
     "tsBuildInfoFile": ".tsbuild/build.tsbuildinfo"
   },
   "include": ["src"],
-  "exclude": ["src/lexer", "src/es-html-parser"],
-  "references": [{ "path": "./tsconfig.lexer.json" }, { "path": "./tsconfig.es-html-parser.json" }]
+  "exclude": ["src/lexer", "src/html-parser"],
+  "references": [{ "path": "./tsconfig.lexer.json" }, { "path": "./tsconfig.html-parser.json" }]
 }

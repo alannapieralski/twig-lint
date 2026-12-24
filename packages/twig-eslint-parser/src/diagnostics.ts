@@ -1,4 +1,4 @@
-import type { ParseError } from './es-html-parser/types/index.js';
+import type { ParseError } from './html-parser/types/index.js';
 import type { Range } from './range.js';
 
 export const DIAGNOSTIC_CODES = [

@@ -10,9 +10,9 @@ made to it is recorded in third_party/twig-lexer/UPSTREAM.md.
 This product includes software derived from es-html-parser 0.3.2
 (https://github.com/yeonjuan/es-html-parser, revision 0dd4a9c),
 Copyright (c) 2022 YeonJuan, licensed under the MIT License.
-The licence text is in third_party/es-html-parser/LICENSE.md and every change
-made to it is recorded in third_party/es-html-parser/UPSTREAM.md.
-The examples in test/fixtures/html come from its test suite.
+The licence text is in third_party/es-html-parser/LICENSE.md. The code was copied
+into src/html-parser and has been changed since. The examples in test/fixtures/html
+come from its test suite.
 
 The Twig grammar in src/twig (expression-grammar.ts, literal-grammar.ts, tag-grammar.ts,
 token-stream.ts, operators.ts and tag-structure.ts) is a TypeScript port of the parser in Twig 3.30
@@ -22,4 +22,5 @@ the ported files are listed in the package README.
 
 The HTML and CSS visitor keys in src/html/visitor-keys.ts follow
 @html-eslint/parser 0.66.0 (https://github.com/yeonjuan/html-eslint),
-Copyright (c) 2020 YeonJuan, licensed under the MIT License.
+Copyright (c) 2020 YeonJuan, licensed under the MIT License, whose text is in
+third_party/es-html-parser/LICENSE.md.
