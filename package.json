@@ -81,7 +81,8 @@
         "npm run vendor:check -w twig-eslint-parser",
         "npm run typecheck",
         "npm test",
-        "npm run test:upstream -w twig-eslint-parser"
+        "npm run test:upstream -w twig-eslint-parser",
+        "npm run corpus -- --slow --strict"
       ],
       "after:bump": [
         "npm version ${version} --workspaces --no-git-tag-version --no-workspaces-update",

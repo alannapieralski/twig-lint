@@ -1,8 +1,11 @@
+const LINEAR_CONGRUENTIAL_MULTIPLIER = 1664525;
+const LINEAR_CONGRUENTIAL_INCREMENT = 1013904223;
+
 export function createRandom(seed: number): () => number {
   let state = seed;
 
   return () => {
-    state = (state * 1664525 + 1013904223) >>> 0;
+    state = (state * LINEAR_CONGRUENTIAL_MULTIPLIER + LINEAR_CONGRUENTIAL_INCREMENT) >>> 0;
 
     return state / 2 ** 32;
   };

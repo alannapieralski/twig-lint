@@ -7,9 +7,9 @@ description: Run the parser and every rule against the real Twig templates liste
 
 - After adding or changing a rule: `npm run corpus -- --rule <name> --sample 20`.
 - After changing one package: `npm run corpus -w <package>`.
-- After changing the lexer or parser: `npm run corpus` (about 3 minutes).
-- Before a release: `npm run corpus -- --slow --strict` (adds the whole-config checks, about 15
-  minutes, and fails on large swings against the last run).
+- After changing the lexer or parser: `npm run corpus` (under a minute).
+- Before a release: `npm run corpus -- --slow --strict` (adds the whole-config checks, about a
+  minute, and fails on large swings against the last run). `npm run release` runs it too.
 - For a fast pass while iterating: `npm run corpus -- --quick`.
 - On a Dependabot pull request that updates `eslint-plugin-better-tailwindcss`: run
   `npm run corpus -w eslint-plugin-twig-tailwind` on `main`, then on the pull request branch, and

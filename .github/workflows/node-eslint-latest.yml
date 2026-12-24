@@ -1,0 +1,37 @@
+name: Latest Node and ESLint
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Find the latest ESLint
+        id: eslint
+        working-directory: ${{ runner.temp }}
+        run: echo "version=$(npm view eslint version)" >> "$GITHUB_OUTPUT"
+      - uses: ./.github/actions/compatibility
+        with:
+          node: latest
+          eslint: ${{ steps.eslint.outputs.version }}
+      - name: Open an issue
+        if: failure() && steps.eslint.outputs.version != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ESLINT_VERSION: ${{ steps.eslint.outputs.version }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          TITLE="Compatibility check fails on ESLint $ESLINT_VERSION and Node $(node --version)"
+          if [ -z "$(gh issue list --state open --search "\"$TITLE\" in:title" --json number --jq '.[].number')" ]; then
+            gh issue create --title "$TITLE" --body "The weekly run against the latest Node and ESLint failed: $RUN_URL
+
+          npm refuses a new ESLint major version until the peer ranges allow it. Test it and fix what fails before widening them."
+          fi

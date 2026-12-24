@@ -1,0 +1,41 @@
+name: Compatibility
+description: Install the packed packages in a new project and lint the canaries with them
+
+inputs:
+  node:
+    description: Node version to lint with
+    required: true
+  eslint:
+    description: ESLint version to install
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with:
+        node-version-file: .nvmrc
+        cache: npm
+    - run: npm ci
+      shell: bash
+    - run: npm pack --workspaces --pack-destination "$RUNNER_TEMP"
+      shell: bash
+    - uses: actions/setup-node@v7
+      with:
+        node-version: ${{ inputs.node }}
+        package-manager-cache: false
+    - name: Install the packed packages in a new project
+      shell: bash
+      env:
+        ESLINT_VERSION: ${{ inputs.eslint }}
+      run: |
+        mkdir "$RUNNER_TEMP/project"
+        cp tools/compatibility/check.js "$RUNNER_TEMP/project"
+        cd "$RUNNER_TEMP/project"
+        npm init --yes
+        npm pkg set type=module
+        npm install "eslint@$ESLINT_VERSION"
+        npm install ../*.tgz
+    - run: node check.js "$GITHUB_WORKSPACE/tools/corpus/canaries"
+      shell: bash
+      working-directory: ${{ runner.temp }}/project

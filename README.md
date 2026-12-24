@@ -135,6 +135,9 @@ Installs only accept package versions published at least 7 days ago (`min-releas
 instead of silently ignoring it. Every dependency is pinned to an exact version and upgraded by
 hand.
 
+Weekly workflows test the packages with the latest Node, ESLint and better-tailwindcss, and open an
+issue when one fails. Widen a peer range only once that version passes.
+
 ## Releasing
 
 Releases use [release-it](https://github.com/release-it/release-it) from the repository root. One
@@ -154,7 +157,8 @@ npm run release
 
 release-it will:
 
-1. Check the npm login, then run the lexer drift check, typechecks and all tests.
+1. Check the npm login, then run the lexer drift check, typechecks, all tests and
+   `npm run corpus -- --slow --strict`, which needs your `corpus.config.json`.
 2. Work out the next version from the commits since the last `v*` tag (`fix` is a patch, `feat` a
    minor, a breaking change a major) and ask you to confirm it.
 3. Write `CHANGELOG.md`, bump the root and every package to that version, point both plugins at
