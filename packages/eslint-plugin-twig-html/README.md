@@ -17,7 +17,7 @@ ESLint rules for the HTML layout and quoting in Twig templates, read through
 npm install --save-dev eslint-plugin-twig-html eslint
 ```
 
-Requires Node.js 20.19, 22.13 or 24 and later, and ESLint 8.57 or later, using flat config. The package is ESM only. `twig-eslint-parser` is
+Requires Node.js 20.19, 22.13 or 24 and later, and ESLint 8.57, 9 or 10, using flat config. The package is ESM only. `twig-eslint-parser` is
 installed with it.
 
 ## Usage
