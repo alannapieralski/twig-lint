@@ -919,6 +919,17 @@ describe('large templates', () => {
     expect(performance.now() - start).toBeLessThan(1000);
   });
 
+  it.each([
+    ['<![CDATA[', ']'],
+    ['<?', '?'],
+    ['<!--', '-'],
+  ])('reads 100,000 closing characters after %s in well under a second', (open, character) => {
+    const start = performance.now();
+
+    parse(`${open}${character.repeat(100_000)}a`);
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
+
   it('groups 50,000 Twig blocks in linear time', () => {
     const code = '<p>{{ a }}{% if b %}c{% endif %}{# d #}</p>\n'.repeat(12_500);
     const { services } = parse(code);

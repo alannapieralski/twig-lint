@@ -35,7 +35,7 @@ export function parse(chars: CharsBuffer, state: TokenizerState) {
     return parseTagEnd(state);
   }
 
-  if (value === '=') {
+  if (value === '=' && isAfterAttributeName(state)) {
     return parseEqual(state);
   }
 
@@ -49,6 +49,7 @@ export function parse(chars: CharsBuffer, state: TokenizerState) {
 
 export function parseTemplate(kind: TemplateKind, state: TokenizerState) {
   if (state.decisionBuffer.value().startsWith('/')) {
+    recordStraySolidus(state);
     state.decisionBuffer.removeFirst();
   }
 
@@ -76,7 +77,16 @@ function parseStandaloneTemplate(state: TokenizerState) {
   state.sourceCode.next();
 }
 
+function recordStraySolidus(state: TokenizerState) {
+  const params = state.contextParams[TokenizerContextTypes.Attributes];
+
+  if (params) {
+    params.lastStraySolidus = startOfDecisionBuffer(state);
+  }
+}
+
 function ignoreStraySolidus(state: TokenizerState) {
+  recordStraySolidus(state);
   state.decisionBuffer.clear();
 }
 
@@ -93,7 +103,18 @@ function parseTagEnd(state: TokenizerState) {
   state.contextParams[TokenizerContextTypes.Attributes] = undefined;
 }
 
+function isAfterAttributeName(state: TokenizerState): boolean {
+  const lastToken = state.tokens.at(-1);
+  const lastStraySolidus = state.contextParams[TokenizerContextTypes.Attributes]?.lastStraySolidus ?? -1;
+
+  return lastToken?.type === TokenTypes.AttributeKey && lastToken.range[0] > lastStraySolidus;
+}
+
 function parseNoneWhitespace(chars: CharsBuffer, state: TokenizerState) {
+  if (chars.value() === '=') {
+    reportCharacterInOpenTag(state, 'unexpected-equals-sign-before-attribute-name', startOfDecisionBuffer(state));
+  }
+
   if (isCharacterThatBreaksAnAttribute(chars.value())) {
     reportCharacterInOpenTag(state, 'unexpected-character-in-attribute-name', startOfDecisionBuffer(state));
   }

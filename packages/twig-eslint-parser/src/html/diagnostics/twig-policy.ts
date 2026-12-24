@@ -79,6 +79,7 @@ function isKeptByPolicy(error: Exclude<ParseError, DuplicateAttribute>, policy: 
     case 'eof-in-tag':
     case 'unexpected-character-in-attribute-name':
     case 'unexpected-character-in-unquoted-attribute-value':
+    case 'unexpected-equals-sign-before-attribute-name':
       return isOpenTagSameOnEveryBranch(error.tagStart, policy);
     case 'x-invalid-end-tag':
       return isEndTagKept(error, policy);

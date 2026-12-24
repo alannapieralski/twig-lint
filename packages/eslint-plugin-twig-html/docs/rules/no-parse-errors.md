@@ -51,8 +51,11 @@ Examples of **correct** code:
 ### Working with other rules
 
 - **The other `twig-html` rules never fix a tag with `eof-in-tag`,
-  `unexpected-character-in-attribute-name` or `unexpected-character-in-unquoted-attribute-value`.** `quotes` and `attrs-newline` may still report it without a fix, and
+  `unexpected-character-in-attribute-name`, `unexpected-character-in-unquoted-attribute-value` or
+  `unexpected-equals-sign-before-attribute-name`.** `quotes` and `attrs-newline` may still report it without a fix, and
   `indent` and `multiline-html-element-content-newline` leave the element's content alone.
+- **A `<![CDATA[ ]]>` section, an `<?xml ?>` or `<?php ?>` block and a declaration such as `<!foo>` are read as
+  comments**, so the other rules leave the HTML inside them alone.
 - **A comment or raw-text element that runs to the end of the file holds the rest of the file as its
   text**, as in a browser, so the other rules leave that text alone. `indent` also leaves alone a
   tag cut off by the end of the file.
@@ -115,10 +118,11 @@ codes that start with `x-` are the parser's own. Each report names its code in b
 | Option | Reported when | Example |
 |---|---|---|
 | `duplicate-attribute` | A tag repeats an attribute name, ignoring case. Browsers keep the first. Attributes in a Twig branch, or with Twig in the name, are never compared. | `<div class="a" class="b">` |
-| `eof-in-comment` | A comment has no `-->` before the end of the file. | `<!-- note` |
+| `eof-in-comment` | A comment has no `-->`, or a `<![CDATA[` section, `<?xml` line or `<!` declaration has no end, before the end of the file. `<?php` and `<?=` may run to the end. | `<!-- note` |
 | `eof-in-tag` | A tag has no `>` before the end of the file. | `<div class="a"` |
 | `unexpected-character-in-attribute-name` | An attribute name holds a quote or `<`, usually from a wrong quote or a missing `=` or `>` before it. | `<button type"button">` |
 | `unexpected-character-in-unquoted-attribute-value` | An unquoted value holds a quote or `<`, so the tag takes in the markup after it. | `<li id=b<span>x</span></li>` |
+| `unexpected-equals-sign-before-attribute-name` | An open tag has a `=` with no attribute name before it. | `<a ="b">` |
 | `x-invalid-end-tag` | A closing tag matches no open element. | `<p>a</p></div>` |
 | `x-unclosed-element` | An element that needs a closing tag never gets one. | `<div><p>a</p>` |
 | `x-misplaced-twig-tag` | `else`, `elseif` or `plural` sits where Twig rejects it. | `{% if a %}{% else %}{% elseif b %}{% endif %}` |

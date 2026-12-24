@@ -97,8 +97,8 @@ rule, as `configs.recommended` does.
   wrapper opened in `{% if wrap %}<div>{% endif %}` and closed in `{% if wrap %}</div>{% endif %}`.
   Moving the edges would move the Twig tags with them. Twig blocks that open and close inside the
   content are fine.
-- **An open tag the parser could not read cleanly**: no `>` before the end of the file, or a quote
-  or `<` left in an attribute name or an unquoted value. The parser misreads where the tag ends.
+- **An open tag the parser could not read cleanly**: no `>` before the end of the file, a quote
+  or `<` left in an attribute name or an unquoted value, or a `=` with no name before it. The parser misreads where the tag ends.
   [`no-parse-errors`](no-parse-errors.md) reports the tag itself.
 
 ## Options

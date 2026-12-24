@@ -2,7 +2,7 @@ import type { TokenizerContextTypes, TokenTypes } from '../constants/index.js';
 import type { CharsBuffer } from '../tokenizer/chars-buffer.js';
 import type { SourceCode } from '../tokenizer/source-code.js';
 import type { TemplateKind } from './template.js';
-import type { ParseError } from './parse-error.js';
+import type { CommentEnd, ParseError } from './parse-error.js';
 import type { Range } from './range.js';
 import type { AnyToken } from './token.js';
 
@@ -13,6 +13,7 @@ type ContextParams = {
   [TokenizerContextTypes.Attributes]?: {
     tagName: string;
     attributeNameRanges: Map<string, Range>;
+    lastStraySolidus?: number;
   } | undefined;
   [TokenizerContextTypes.OpenTagEnd]?: {
     tagName: string;
@@ -30,6 +31,7 @@ type ContextParams = {
   } | undefined;
   [TokenizerContextTypes.CommentContent]?: {
     openRange: Range;
+    end: CommentEnd;
   } | undefined;
   [TokenizerContextTypes.CloseTag]?: {
     closeType: TokenTypes.CloseScriptTag | TokenTypes.CloseStyleTag | TokenTypes.CloseTag;

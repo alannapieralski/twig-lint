@@ -104,19 +104,33 @@ function parseStylesheet(content: Node): CssNodePlain {
   return stylesheet;
 }
 
+/** Reads a `<!-- -->` comment, the only markup ESLint takes directives from. */
+function findEslintComment(node: Node): Comment[] {
+  const { open, value: content } = node as Node & {
+    open: Comment;
+    value?: Comment 
+  };
+
+  if (!content || open.value !== '<!--') {
+    return [];
+  }
+
+  return [{
+    type: content.type,
+    range: content.range,
+    loc: content.loc,
+    value: content.value 
+  }];
+}
+
 export function parseHtmlDocument(text: string, options: ParseOptions): HtmlDocument {
   const { ast, tokens, errors } = parseMarkupTree(text, options);
   const document = ast as unknown as Node;
   const comments: Comment[] = [];
 
   visit(document, htmlVisitorKeys, (node) => node.type, (node) => {
-    if (node.type === 'CommentContent') {
-      comments.push({
-        type: node.type,
-        range: node.range,
-        loc: node.loc,
-        value: node['value'] 
-      });
+    if (node.type === 'Comment') {
+      comments.push(...findEslintComment(node));
     }
 
     if (node.type === 'StyleTagContent') {
