@@ -23,3 +23,45 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run test:upstream -w twig-eslint-parser
+      - name: Run the corpus checks on the canaries
+        run: npm run corpus -- --slow
+        env:
+          TWIG_CORPUS: ${{ runner.temp }}
+
+  compatibility:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20.19.0, 22.13.0, 24]
+        eslint: [8.57.0, 9.0.0, 10.0.0]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm pack --workspaces --pack-destination "$RUNNER_TEMP"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Install the packed packages in a new project
+        run: |
+          mkdir "$RUNNER_TEMP/project"
+          cp tools/compatibility/check.js "$RUNNER_TEMP/project"
+          cd "$RUNNER_TEMP/project"
+          npm init --yes
+          npm pkg set type=module
+          npm install eslint@${{ matrix.eslint }}
+          npm install ../*.tgz
+      - run: node check.js "$GITHUB_WORKSPACE/tools/corpus/canaries"
+        working-directory: ${{ runner.temp }}/project
+
+  ci-passed:
+    if: always()
+    needs: [test, compatibility]
+    runs-on: ubuntu-latest
+    steps:
+      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
