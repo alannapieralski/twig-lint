@@ -36,7 +36,7 @@
   ],
   "scripts": {
     "build": "tsc -b tsconfig.build.json",
-    "prepack": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\" && npm run build",
+    "prepack": "node -e \"for (const folder of ['dist', '.tsbuild']) fs.rmSync(folder, { recursive: true, force: true })\" && npm run build",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "corpus": "node ../../tools/corpus/cli.ts --package eslint-plugin-twig-tailwind"
