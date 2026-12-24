@@ -848,7 +848,6 @@ describe('subscripts', () => {
 
 describe('blocks Twig refuses that still have a clear tree', () => {
   it.each([
-    ['a call of something other than a name', '{{ a[0](1) }}', undefined, 'a[0](1)'],
     ['a plain argument after a spread one', '{{ f(...a, b) }}', undefined, 'f((...a), b)'],
     ['an empty list of targets', '{{ [] = x }}', undefined, '({} = x)'],
     ['a reserved name as a target', '{% set true = 1 %}', 'set', 'true = 1'],
@@ -888,6 +887,16 @@ describe('end tags and else with something after them', () => {
   });
 
   it.each(['{% if a %}{% endif %}', '{% block a %}x{% endblock %}', '{% block a %}x{% endblock a %}', '{% macro f() %}{% endmacro f %}', '{%- if a -%}{%- else -%}{%- endif -%}'])('accepts %s', (code) => {
+    expect(parse(code).services.diagnostics).toEqual([]);
+  });
+});
+
+describe('brackets after something that is not a name', () => {
+  it.each(["{{ 'Hello ' (name) }}", "{{ ['x' (b)] }}", "{{ {a: 'x' (b)} }}", '{{ a[0](1) }}', '{{ a.b(1)(2) }}', '{{ (a ~ b)(1) }}', '{{ true(1) }}', "{% set a = 'x' (b) %}"])('reports %s with the message Twig 3.30 gives', (code) => {
+    expect(unparsedTwig(parse(code).services).map((diagnostic) => diagnostic.message)).toEqual(['This Twig block could not be parsed: Function name must be an identifier.']);
+  });
+
+  it.each(['{{ a(1) }}', '{{ (a)(1) }}', '{{ a.b(1) }}', '{{ a|b(1) }}', '{{ a.(b)(1) }}', "{{ 'Hello ' ~ (name) }}"])('accepts %s', (code) => {
     expect(parse(code).services.diagnostics).toEqual([]);
   });
 });

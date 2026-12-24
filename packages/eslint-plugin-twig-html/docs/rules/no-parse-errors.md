@@ -63,7 +63,7 @@ Codes without a prefix are the names the HTML specification gives the error. Cod
 | `x-invalid-end-tag` | A closing tag matches no open element. The message names the element that is open there, if any. | `<p>a</p></div>` |
 | `x-unclosed-element` | An element that needs a closing tag never gets one, including a `<script>`, `<style>`, `<textarea>` or `<title>` that takes in the rest of the file. | `<div><p>a</p>` |
 | `x-misplaced-twig-tag` | `{% else %}`, `{% elseif %}` or `{% plural %}` sits where Twig rejects it: `else` outside `if`, `for` and `guard`, `elseif` outside `if`, `plural` outside `trans`, or `else` and `elseif` after an `else`. | `{% if a %}{% else %}{% elseif b %}{% endif %}` |
-| `x-unparsed-twig` | The parser cannot read a `{{ }}` or `{% %}` block, such as one with two names or plain strings in a row, a missing comma between two of them in an array, a comma outside brackets, a `{% for %}` with no `in` or with an `if`, an end tag or `{% else %}` with something after it (`{% endif b %}`), or an `{% endblock %}` or `{% endmacro %}` naming a different block or macro from the one it closes. The message says what the parser found and what it expected. No other rule reads inside the block. | `{{ title subtitle }}` |
+| `x-unparsed-twig` | The parser cannot read a `{{ }}` or `{% %}` block, such as one with two names or plain strings in a row, a missing comma between two of them in an array, a comma outside brackets, a `(` after something that is not a name, usually a forgotten `~` or comma (`'Hello ' (name)`), a `{% for %}` with no `in` or with an `if`, an end tag or `{% else %}` with something after it (`{% endif b %}`), or an `{% endblock %}` or `{% endmacro %}` naming a different block or macro from the one it closes. The message says what the parser found and what it expected. No other rule reads inside the block. | `{{ title subtitle }}` |
 
 Each open tag gets at most one report: `eof-in-tag` when the file ends inside it, otherwise the first
 problem in the order the tag is read. Duplicate attributes are
@@ -110,10 +110,8 @@ brackets, so a code can be switched off by name.
   a plain argument after a spread one (`f(...a, b)`), a macro argument named twice, destructuring into
   something other than a variable (`{% do [a.b, c] = x %}`), an empty list of targets (`{{ [] = x }}`),
   several targets around a body (`{% set a, b %}x{% endset %}`), a parameter after a variadic one
-  (`{% macro m(...a, b) %}`), an interpolated hash key without brackets (`{"a#{b}": 1}`), calling
-  something that is not a name (`'Hello ' (name)`, `['x' (b)]`, `a[0](1)`: a forgotten `~` or comma
-  before a bracket reads as a call), or `is defined` and `??` after anything
-  but a variable, attribute or constant (`a|trim ?? b`).
+  (`{% macro m(...a, b) %}`), an interpolated hash key without brackets (`{"a#{b}": 1}`), or
+  `is defined` and `??` after anything but a variable, attribute or constant (`a|trim ?? b`).
 - **Errors that stop the parser.** The parser throws, ESLint shows one parsing error for the file, and
   no rule runs: Twig that cannot be tokenised (an unclosed `{{`, `{%`, `{#`, bracket or string), Twig
   tags that do not pair up (a stray `{% endif %}`).

@@ -117,7 +117,7 @@ function parseInfix(stream: TwigTokenStream, left: EstreeNode, operator: string)
     case '|':
       return parseFilter(stream, left);
     case '(':
-      return parseCall(stream, left, false);
+      return parseFunctionCall(stream, left);
     case '[':
       return parseSubscript(stream, left);
     case '=>':
@@ -332,6 +332,14 @@ function parseCall(stream: TwigTokenStream, callee: EstreeNode, shouldReadOpenin
     arguments: args,
     optional: false,
   });
+}
+
+function parseFunctionCall(stream: TwigTokenStream, callee: EstreeNode): EstreeNode {
+  if (callee.type !== 'Identifier') {
+    throw new TwigGrammarError('Function name must be an identifier.');
+  }
+
+  return parseCall(stream, callee, false);
 }
 
 function parseCallIfOpened(stream: TwigTokenStream, callee: EstreeNode): EstreeNode {
